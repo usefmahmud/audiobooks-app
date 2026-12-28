@@ -1,5 +1,6 @@
 import { createRootRoute, createRoute, createRouter, Link, Outlet } from '@tanstack/react-router'
 import { AppShell } from './components/AppShell'
+import { SignInPage } from './pages/SignInPage'
 
 function Placeholder({ title, note }: { title: string; note: string }) {
   return (
@@ -51,7 +52,7 @@ const adminRoute = createRoute({
 const signinRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/signin',
-  component: () => <Placeholder title="تسجيل الدخول" note="تسجيل الدخول قادم." />,
+  component: SignInPage,
 })
 const bookRoute = createRoute({
   getParentRoute: () => rootRoute,
