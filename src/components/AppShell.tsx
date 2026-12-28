@@ -7,11 +7,13 @@ import {
   Home,
   LibraryBig,
   LogIn,
+  LogOut,
   Moon,
   Search,
   Settings,
   Sun,
 } from 'lucide-react'
+import { useAuth } from '../lib/auth'
 import { Logo } from './Logo'
 
 const navItems = [
@@ -35,6 +37,9 @@ function useTheme() {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { theme, toggle } = useTheme()
+  const { user, profile, signOut } = useAuth()
+  const visibleNav = navItems.filter((item) => item.to !== '/admin' || profile?.role === 'admin')
+  const initial = (profile?.name || user?.email || 'أ').trim().charAt(0)
 
   return (
     <div className="app-shell">
@@ -43,7 +48,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Logo />
         </Link>
         <nav className="sidebar-nav">
-          {navItems.map(({ to, label, icon: Icon }) => (
+          {visibleNav.map(({ to, label, icon: Icon }) => (
             <Link key={to} to={to} className="sidebar-link" activeProps={{ 'aria-current': 'page' }} aria-label={label} title={label}>
               <Icon size={20} aria-hidden="true" />
               <span>{label}</span>
@@ -54,9 +59,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           <button type="button" className="sidebar-icon-btn" onClick={toggle} aria-label={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'} title={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}>
             {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
           </button>
-          <Link to="/signin" className="sidebar-icon-btn" aria-label="تسجيل الدخول" title="تسجيل الدخول">
-            <LogIn size={19} />
-          </Link>
+          {user ? (
+            <button type="button" className="sidebar-icon-btn" onClick={() => void signOut()} aria-label="تسجيل الخروج" title="تسجيل الخروج">
+              <LogOut size={19} />
+            </button>
+          ) : (
+            <Link to="/signin" className="sidebar-icon-btn" aria-label="تسجيل الدخول" title="تسجيل الدخول">
+              <LogIn size={19} />
+            </Link>
+          )}
         </div>
       </aside>
 
@@ -72,8 +83,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button type="button" className="icon-button" aria-label="الإشعارات">
               <Bell size={19} />
             </button>
-            <Link to="/signin" className="avatar-button" aria-label="الحساب">
-              <span>أ</span>
+            <Link to="/signin" className="avatar-button" aria-label={user ? `الحساب — ${profile?.name || user.email}` : 'الحساب'} title={profile?.name || user?.email || 'الحساب'}>
+              <span>{initial}</span>
             </Link>
           </div>
         </header>
@@ -81,13 +92,13 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main className="page-content">{children}</main>
 
         <nav className="mobile-nav" aria-label="التنقل">
-          {navItems.slice(0, 3).map(({ to, label, icon: Icon }) => (
+          {visibleNav.slice(0, 3).map(({ to, label, icon: Icon }) => (
             <Link key={to} to={to} className="mobile-nav-link" activeProps={{ 'aria-current': 'page' }}>
               <Icon size={21} aria-hidden="true" />
               <span>{label}</span>
             </Link>
           ))}
-          <Link to="/signin" className="mobile-nav-link">
+          <Link to={user ? '/library' : '/signin'} className="mobile-nav-link">
             <LogIn size={21} aria-hidden="true" />
             <span>حسابي</span>
           </Link>
