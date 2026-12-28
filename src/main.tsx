@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { RouterProvider } from '@tanstack/react-router'
 import { router } from './router'
 import './styles.css'
+import './styles/layout.css'
+import './styles/pages.css'
 
 const queryClient = new QueryClient({
   defaultOptions: {
