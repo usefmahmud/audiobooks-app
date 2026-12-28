@@ -1,0 +1,107 @@
+import { useEffect, useState, type ReactNode } from 'react'
+import { Link } from '@tanstack/react-router'
+import {
+  Bell,
+  Compass,
+  Headphones,
+  Home,
+  LibraryBig,
+  LogIn,
+  Moon,
+  Search,
+  Settings,
+  Sun,
+} from 'lucide-react'
+import { Logo } from './Logo'
+
+const navItems = [
+  { to: '/', label: 'الرئيسية', icon: Home },
+  { to: '/explore', label: 'استكشف', icon: Compass },
+  { to: '/library', label: 'مكتبتي', icon: LibraryBig },
+  { to: '/admin', label: 'الإدارة', icon: Settings },
+] as const
+
+function useTheme() {
+  const [theme, setTheme] = useState<'dark' | 'light'>(() => {
+    const saved = localStorage.getItem('audiobooks-theme')
+    return saved === 'light' ? 'light' : 'dark'
+  })
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('audiobooks-theme', theme)
+  }, [theme])
+  return { theme, toggle: () => setTheme((v) => (v === 'dark' ? 'light' : 'dark')) }
+}
+
+export function AppShell({ children }: { children: ReactNode }) {
+  const { theme, toggle } = useTheme()
+
+  return (
+    <div className="app-shell">
+      <aside className="sidebar" aria-label="التنقل الرئيسي">
+        <Link to="/" className="sidebar-brand" aria-label="أصداء — الرئيسية">
+          <Logo />
+        </Link>
+        <nav className="sidebar-nav">
+          {navItems.map(({ to, label, icon: Icon }) => (
+            <Link key={to} to={to} className="sidebar-link" activeProps={{ 'aria-current': 'page' }} aria-label={label} title={label}>
+              <Icon size={20} aria-hidden="true" />
+              <span>{label}</span>
+            </Link>
+          ))}
+        </nav>
+        <div className="sidebar-foot">
+          <button type="button" className="sidebar-icon-btn" onClick={toggle} aria-label={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'} title={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}>
+            {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
+          </button>
+          <Link to="/signin" className="sidebar-icon-btn" aria-label="تسجيل الدخول" title="تسجيل الدخول">
+            <LogIn size={19} />
+          </Link>
+        </div>
+      </aside>
+
+      <div className="main-column">
+        <header className="topbar">
+          <Link to="/" className="mobile-brand" aria-label="أصداء — الرئيسية">
+            <Logo />
+          </Link>
+          <div className="topbar-actions">
+            <Link to="/explore" className="icon-button" aria-label="بحث">
+              <Search size={19} />
+            </Link>
+            <button type="button" className="icon-button" aria-label="الإشعارات">
+              <Bell size={19} />
+            </button>
+            <Link to="/signin" className="avatar-button" aria-label="الحساب">
+              <span>أ</span>
+            </Link>
+          </div>
+        </header>
+
+        <main className="page-content">{children}</main>
+
+        <nav className="mobile-nav" aria-label="التنقل">
+          {navItems.slice(0, 3).map(({ to, label, icon: Icon }) => (
+            <Link key={to} to={to} className="mobile-nav-link" activeProps={{ 'aria-current': 'page' }}>
+              <Icon size={21} aria-hidden="true" />
+              <span>{label}</span>
+            </Link>
+          ))}
+          <Link to="/signin" className="mobile-nav-link">
+            <LogIn size={21} aria-hidden="true" />
+            <span>حسابي</span>
+          </Link>
+        </nav>
+      </div>
+
+      <aside className="player-column" aria-label="المشغل">
+        <div className="player-empty">
+          <span className="player-empty-icon" aria-hidden="true">
+            <Headphones size={24} />
+          </span>
+          <p>اختر كتابًا وابدأ الاستماع</p>
+        </div>
+      </aside>
+    </div>
+  )
+}
