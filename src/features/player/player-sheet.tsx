@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
 import { useIsMobile } from '@/features/player/use-is-mobile'
+import { useBackDismiss } from '@/features/player/use-back-dismiss'
 
 type PlayerSheetProps = {
   open: boolean
@@ -17,6 +18,7 @@ type PlayerSheetProps = {
  */
 export function PlayerSheet({ open, onOpenChange, title, description, children }: PlayerSheetProps) {
   const isMobile = useIsMobile()
+  useBackDismiss(open, () => onOpenChange(false))
 
   if (isMobile) {
     return (
