@@ -1,8 +1,8 @@
 import { Link } from '@tanstack/react-router'
 import { Play } from 'lucide-react'
-import type { Book } from '@/shared/lib/types'
-import { CoverArt } from '@/features/catalog/cover-art'
-import { bookAuthors } from '@/shared/lib/format'
+import type { Book } from '@/libs/domain/types'
+import { CoverArt } from '@/shared-features/catalog-ui'
+import { bookAuthors } from '@/libs/domain/format'
 
 export function BookCard({ book, onPlay }: { book: Book; onPlay?: (book: Book) => void }) {
   return (

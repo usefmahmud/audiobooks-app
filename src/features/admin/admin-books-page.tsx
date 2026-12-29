@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { deleteBook, fetchAdminBooks, setBookStatus, type AdminBook } from '@/features/admin/admin-api'
 import { errorMessage, filterAdminBooks, type StatusFilter } from '@/features/admin/admin-utils'
-import { CoverArt } from '@/features/catalog/cover-art'
+import { CoverArt } from '@/shared-features/catalog-ui'
 
 export function AdminBooksPage() {
   const queryClient = useQueryClient()

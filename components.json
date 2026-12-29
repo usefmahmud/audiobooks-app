@@ -5,16 +5,16 @@
   "tsx": true,
   "tailwind": {
     "config": "",
-    "css": "src/styles/tailwind.css",
+    "css": "src/libs/ui/styles/tailwind.css",
     "baseColor": "zinc",
     "cssVariables": true
   },
   "aliases": {
-    "components": "@/shared/components",
-    "utils": "@/shared/lib/utils",
-    "ui": "@/shared/components/ui",
-    "lib": "@/shared/lib",
-    "hooks": "@/shared/hooks"
+    "components": "@/libs/ui/components",
+    "utils": "@/libs/ui/lib/utils",
+    "ui": "@/libs/ui/components/ui",
+    "lib": "@/libs/ui/lib",
+    "hooks": "@/libs/ui/hooks"
   },
   "iconLibrary": "lucide"
 }

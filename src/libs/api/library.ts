@@ -1,0 +1,84 @@
+import { supabase } from '@/libs/api/client'
+import type { Bookmark, Favorite, Progress } from '@/libs/domain/types'
+
+const CHAPTER_SELECT = 'id, book_id, title, position, audio_path, duration_sec, peaks'
+const BOOK_SELECT = '*, authors(name), narrators(name), book_genres(genres(name, slug))'
+
+export async function fetchFavorites(userId: string): Promise<Favorite[]> {
+  const { data, error } = await supabase
+    .from('favorites')
+    .select(`user_id, book_id, created_at, books(${BOOK_SELECT})`)
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return (data ?? []) as unknown as Favorite[]
+}
+
+export async function fetchProgress(userId: string): Promise<Progress[]> {
+  const { data, error } = await supabase
+    .from('progress')
+    .select(`user_id, chapter_id, position_sec, completed, updated_at, chapters(${CHAPTER_SELECT}, books(title, slug, cover_path, authors(name)))`)
+    .eq('user_id', userId)
+    .order('updated_at', { ascending: false })
+  if (error) throw error
+  return (data ?? []) as unknown as Progress[]
+}
+
+export async function fetchBookmarks(userId: string): Promise<Bookmark[]> {
+  const { data, error } = await supabase
+    .from('bookmarks')
+    .select(`id, user_id, chapter_id, position_sec, note, created_at, chapters(${CHAPTER_SELECT}, books(title, slug, cover_path, authors(name)))`)
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+  if (error) throw error
+  return (data ?? []) as unknown as Bookmark[]
+}
+
+export async function fetchUserProgressForBook(userId: string, bookId: string): Promise<Progress[]> {
+  const rows = await fetchProgress(userId)
+  return rows.filter((row) => row.chapters?.book_id === bookId)
+}
+
+export async function saveProgress(input: { userId: string; chapterId: string; positionSec: number; completed?: boolean }) {
+  const { error } = await supabase.from('progress').upsert(
+    {
+      user_id: input.userId,
+      chapter_id: input.chapterId,
+      position_sec: Math.max(0, Math.round(input.positionSec)),
+      completed: input.completed ?? false,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: 'user_id,chapter_id' },
+  )
+  if (error) throw error
+}
+
+export async function toggleFavorite(userId: string, bookId: string, isFavorite: boolean) {
+  if (isFavorite) {
+    const { error } = await supabase.from('favorites').delete().eq('user_id', userId).eq('book_id', bookId)
+    if (error) throw error
+    return
+  }
+  const { error } = await supabase.from('favorites').insert({ user_id: userId, book_id: bookId })
+  if (error) throw error
+}
+
+export async function addBookmark(input: { userId: string; chapterId: string; positionSec: number; note?: string }) {
+  const { error } = await supabase.from('bookmarks').insert({
+    user_id: input.userId,
+    chapter_id: input.chapterId,
+    position_sec: Math.max(0, Math.round(input.positionSec)),
+    note: input.note ?? '',
+  })
+  if (error) throw error
+}
+
+export async function deleteBookmark(userId: string, bookmarkId: string) {
+  const { error } = await supabase.from('bookmarks').delete().eq('user_id', userId).eq('id', bookmarkId)
+  if (error) throw error
+}
+
+export async function recordPlay(userId: string, chapterId: string) {
+  const { error } = await supabase.from('play_events').insert({ user_id: userId, chapter_id: chapterId })
+  if (error) throw error
+}
