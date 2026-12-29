@@ -27,6 +27,7 @@ export function TransportControls({ variant = 'panel' }: TransportControlsProps)
   const {
     isPlaying,
     loading,
+    buffering,
     shuffle,
     repeat,
     skipBackward,
@@ -40,6 +41,7 @@ export function TransportControls({ variant = 'panel' }: TransportControlsProps)
   } = usePlayer()
 
   const stage = variant === 'stage'
+  const busy = loading || buffering
   const secondarySize = 'size-11' // 44px touch target
   const playSize = stage ? 'size-[60px] sm:size-16' : 'size-[60px]'
   const playIcon = stage ? 28 : 25
@@ -94,14 +96,14 @@ export function TransportControls({ variant = 'panel' }: TransportControlsProps)
         type="button"
         onClick={togglePlay}
         aria-label={isPlaying ? 'إيقاف' : 'تشغيل'}
-        aria-busy={loading}
+        aria-busy={busy}
         className={cn(
           'grid shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-all duration-200 hover:scale-[1.04] hover:bg-primary/90 active:scale-95',
           'shadow-[0_16px_36px_-12px_rgba(244,113,79,0.65)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
           playSize,
         )}
       >
-        {loading ? (
+        {busy ? (
           <LoaderCircle size={playIcon} className="animate-spin" aria-hidden="true" />
         ) : isPlaying ? (
           <Pause size={playIcon} fill="currentColor" aria-hidden="true" />
