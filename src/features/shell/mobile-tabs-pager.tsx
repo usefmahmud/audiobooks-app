@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import useEmblaCarousel from 'embla-carousel-react'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { LoadingState } from '@/components'
@@ -32,6 +32,15 @@ function tabIndexFor(pathname: string) {
   return TAB_ROUTES.indexOf(pathname as TabRoute)
 }
 
+// Stable reference: useEmblaCarousel re-inits when options change, so a fresh
+// callback on every render would reset the pager mid-transition.
+function watchPagerDrag(_api: unknown, event: Event) {
+  const target = event.target instanceof Element ? event.target : null
+  if (target?.closest('input, textarea, select, [contenteditable="true"], [role="slider"], [data-swipe-ignore]')) return false
+  if (isHorizontalShelf(target)) return false
+  return true
+}
+
 /** Four real tab screens inside Embla on mobile; desktop keeps the normal router outlet. */
 export function MobileTabsPager() {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
@@ -39,19 +48,22 @@ export function MobileTabsPager() {
   const activeIndex = Math.max(0, tabIndexFor(pathname))
   const pathnameRef = useRef(pathname)
   pathnameRef.current = pathname
+  // Capture only the initial index. Changing startIndex later would make Embla
+  // re-init and jump to the new page instead of animating the release.
+  const [initialIndex] = useState(activeIndex)
 
   const [viewportRef, emblaApi] = useEmblaCarousel({
     direction: 'rtl',
     loop: false,
     align: 'start',
-    startIndex: activeIndex,
+    containScroll: 'trimSnaps',
+    startIndex: initialIndex,
     slidesToScroll: 1,
-    watchDrag: (_api, event) => {
-      const target = event.target instanceof Element ? event.target : null
-      if (target?.closest('input, textarea, select, [contenteditable="true"], [role="slider"], [data-swipe-ignore]')) return false
-      if (isHorizontalShelf(target)) return false
-      return true
-    },
+    // Embla's default 25ms tween is nearly instant; 220ms lets the release settle smoothly.
+    duration: 25,
+    dragThreshold: 6,
+    skipSnaps: false,
+    watchDrag: watchPagerDrag,
   })
 
   // Keep the pager in sync when navigation happens outside a swipe (bottom nav, topbar search, redirects).
@@ -75,8 +87,8 @@ export function MobileTabsPager() {
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col" dir="rtl" data-mobile-tabs-pager>
-      <div ref={viewportRef} className="min-h-0 flex-1 overflow-hidden">
-        <div className="flex h-full items-stretch">
+      <div ref={viewportRef} className="min-h-0 flex-1 touch-pan-y overflow-hidden select-none">
+        <div className="flex h-full items-stretch [will-change:transform]">
           {TAB_ROUTES.map((route) => {
             const Page = PAGE_BY_TAB[route]
             return (
