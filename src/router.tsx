@@ -1,6 +1,7 @@
 import { createRootRoute, createRoute, createRouter, Link, Outlet } from '@tanstack/react-router'
 import { AppShell } from './components/AppShell'
 import { SignInPage } from './pages/SignInPage'
+import { NowPlayingPage } from './pages/NowPlayingPage'
 
 function Placeholder({ title, note }: { title: string; note: string }) {
   return (
@@ -67,7 +68,7 @@ const albumRoute = createRoute({
 const nowPlayingRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/now-playing',
-  component: () => <Placeholder title="يُشغَّل الآن" note="المشغل قادم." />,
+  component: NowPlayingPage,
 })
 
 export const router = createRouter({
