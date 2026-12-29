@@ -13,6 +13,7 @@ type CoverArtProps = {
   coverPath?: string | null
   className?: string
   style?: CSSProperties
+  showTitle?: boolean
 }
 
 const gradients = [
@@ -30,7 +31,7 @@ function hash(value: string) {
   return n
 }
 
-export function CoverArt({ title, coverPath, className, style }: CoverArtProps) {
+export function CoverArt({ title, coverPath, className, style, showTitle = true }: CoverArtProps) {
   const src = coverUrl(coverPath)
   if (src) {
     return (
@@ -46,16 +47,15 @@ export function CoverArt({ title, coverPath, className, style }: CoverArtProps) 
   const [from, to] = gradients[hash(title) % gradients.length]
   return (
     <div
-      className={cn(
-        'flex aspect-[3/4.2] w-full flex-col items-center justify-center gap-2 rounded-md bg-surface-raised p-3 text-center font-display text-[13px] text-[#fff8ef]',
-        className,
-      )}
+      className={cn('relative aspect-[3/4.2] w-full overflow-hidden rounded-md bg-surface-raised', className)}
       style={{ background: `linear-gradient(145deg, ${from}, ${to})`, ...style }}
       role="img"
       aria-label={`غلاف ${title}`}
     >
-      <BookOpen size={22} aria-hidden="true" />
-      <span>{title}</span>
+      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 overflow-hidden p-2.5 text-center font-display text-[13px] leading-snug text-[#fff8ef]">
+        <BookOpen size={22} aria-hidden="true" className="shrink-0" />
+        {showTitle && <span className="line-clamp-3 max-w-full break-words">{title}</span>}
+      </div>
     </div>
   )
 }
