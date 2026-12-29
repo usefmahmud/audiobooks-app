@@ -58,7 +58,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isAdminArea = pathname === '/admin' || pathname.startsWith('/admin/')
   const isNowPlaying = pathname === '/now-playing'
   const mainRef = useRef<HTMLElement>(null)
-  useSwipeNavigation()
+  useSwipeNavigation(mainRef)
 
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 })
@@ -162,7 +162,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             'mx-auto w-full min-w-0 max-w-[1320px] flex-1 px-4 pb-[calc(176px+env(safe-area-inset-bottom))] pt-2 min-[761px]:px-6 min-[761px]:pb-12 min-[761px]:pt-6 min-[1181px]:px-8 min-[1181px]:pb-14 min-[1181px]:pt-7',
             isNowPlaying
               ? 'max-[760px]:h-dvh max-[760px]:max-w-none max-[760px]:overflow-hidden max-[760px]:p-0'
-              : 'max-[760px]:min-h-0 max-[760px]:overflow-y-auto max-[760px]:overscroll-y-none max-[760px]:[scrollbar-width:none] max-[760px]:[&::-webkit-scrollbar]:hidden',
+              : 'max-[760px]:min-h-0 max-[760px]:overflow-y-auto max-[760px]:overflow-x-hidden max-[760px]:overscroll-y-none max-[760px]:[scrollbar-width:none] max-[760px]:[&::-webkit-scrollbar]:hidden',
           )}
         >
           {children}
