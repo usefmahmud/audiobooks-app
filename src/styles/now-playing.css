@@ -1,0 +1,209 @@
+.now-playing-page {
+  width: min(100%, 560px);
+  margin: 0 auto;
+  padding: 8px 0 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.np-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.np-head .back-link {
+  margin: 0;
+}
+
+.np-head .eyebrow {
+  margin: 0;
+}
+
+.np-cover-stage {
+  position: relative;
+  width: min(72vw, 300px);
+  aspect-ratio: 1;
+  margin: 8px auto 0;
+  display: grid;
+  place-items: center;
+}
+
+.np-ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.np-ring-track,
+.np-ring-progress {
+  fill: none;
+  stroke-width: 3;
+}
+
+.np-ring-track {
+  stroke: var(--border);
+}
+
+.np-ring-progress {
+  stroke: var(--accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 200ms linear;
+}
+
+.np-cover {
+  position: relative;
+  z-index: 1;
+  width: 62%;
+  aspect-ratio: 3 / 3.8;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-soft);
+}
+
+.np-meta {
+  text-align: center;
+}
+
+.np-meta h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 5vw, 30px);
+  line-height: 1.25;
+}
+
+.np-meta p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.waveform {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 66px;
+  padding: 4px 0;
+  cursor: pointer;
+  direction: ltr;
+}
+
+.waveform-bar {
+  flex: 1;
+  min-width: 2px;
+  border-radius: 2px;
+  background: var(--border);
+  transition: background 120ms linear;
+}
+
+.waveform-bar.is-played {
+  background: var(--accent);
+}
+
+.np-times {
+  margin-top: -12px;
+}
+
+.np-controls {
+  gap: 4px;
+  justify-content: space-between;
+}
+
+.np-play {
+  width: 62px;
+  height: 62px;
+}
+
+.np-options {
+  min-height: 36px;
+}
+
+.np-next {
+  color: var(--muted);
+  font-size: 11px;
+  text-align: end;
+}
+
+.np-bookmark {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.np-bookmark label {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.np-bookmark-row {
+  display: flex;
+  gap: 8px;
+}
+
+.np-bookmark-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  outline: 0;
+}
+
+.np-bookmark-row input:focus {
+  border-color: var(--accent);
+}
+
+.np-bookmark-row .secondary-btn {
+  min-height: 44px;
+  padding: 0 14px;
+  white-space: nowrap;
+}
+
+.np-bookmark-state {
+  margin: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.np-queue {
+  border-top: 1px solid var(--border);
+  padding-top: 14px;
+}
+
+.np-queue .queue-list {
+  max-height: none;
+}
+
+.np-empty {
+  max-width: 480px;
+  margin: 60px auto;
+  text-align: center;
+}
+
+.np-empty h1 {
+  font-family: var(--font-display);
+  font-size: 30px;
+  margin: 0 0 8px;
+}
+
+.np-empty p {
+  color: var(--muted);
+}
+
+.np-empty .primary-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (min-width: 900px) {
+  .now-playing-page {
+    padding-top: 20px;
+  }
+}
