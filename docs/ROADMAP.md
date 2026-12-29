@@ -7,7 +7,7 @@
 - Feature-based source layout, kebab-case files, shadcn primitives, Tailwind v4.
 - Arabic-normalized search.
 - PWA manifest, icons and shell offline fallback.
-- Mobile: swipeable hero and rows, swipe navigation between primary tabs, bottom-drawer queue, full-screen now-playing, compact book hero, 2-column catalogue, sticky search, motion, safe areas and 44px touch targets.
+- Mobile: locked viewport shell with one internal scroll body, swipeable hero and rows, swipe navigation between primary tabs, bottom-drawer queue, full-screen now-playing, compact book hero, 2-column catalogue, sticky search, motion, safe areas and 44px touch targets.
 - Route-level code splitting for non-home pages.
 
 ## Next (priority order)
