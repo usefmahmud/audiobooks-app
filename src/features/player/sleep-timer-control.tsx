@@ -3,7 +3,9 @@ import { Moon } from 'lucide-react'
 import { usePlayer } from '@/features/player/player-provider'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
+import { Input } from '@/components/ui/input'
 import { formatDuration } from '@/utils/format'
+import { cn } from '@/utils/cn'
 
 const PRESETS = [5, 15, 30, 45, 60, 90]
 
@@ -28,13 +30,13 @@ export function SleepTimerControl({ className = '' }: { className?: string }) {
     <>
       <Button
         type="button"
-        variant={sleepTimer.mode === 'off' ? 'ghost' : 'secondary'}
+        variant="ghost"
         size="default"
-        className={`sleep-trigger ${className}`}
+        className={cn('gap-1.5 whitespace-nowrap', sleepTimer.mode !== 'off' && 'text-accent-text', className)}
         onClick={() => setOpen(true)}
         aria-label={sleepTimer.mode === 'off' ? 'مؤقت النوم' : `مؤقت النوم — ${label}`}
       >
-        <Moon aria-hidden="true" />
+        <Moon size={16} aria-hidden="true" />
         <span>{label}</span>
       </Button>
 
@@ -46,8 +48,8 @@ export function SleepTimerControl({ className = '' }: { className?: string }) {
           </SheetHeader>
 
           {sleepTimer.mode !== 'off' && (
-            <div className="sleep-active">
-              <span>
+            <div className="mb-3 flex items-center justify-between gap-3 rounded-[14px] border border-accent/25 bg-accent/10 px-3.5 py-3">
+              <span className="text-xs text-foreground">
                 {sleepTimer.mode === 'end'
                   ? 'هيقف في نهاية الفصل الحالي'
                   : `فاضل ${formatDuration(sleepTimer.remainingSec)}`}
@@ -58,11 +60,12 @@ export function SleepTimerControl({ className = '' }: { className?: string }) {
             </div>
           )}
 
-          <div className="sleep-options" role="group" aria-label="مدة مؤقت النوم">
+          <div className="grid grid-cols-2 gap-2" role="group" aria-label="مدة مؤقت النوم">
             <Button
               type="button"
               variant={sleepTimer.mode === 'end' ? 'default' : 'secondary'}
               size="lg"
+              className="text-xs"
               onClick={() => choose('end')}
             >
               نهاية الفصل
@@ -73,6 +76,7 @@ export function SleepTimerControl({ className = '' }: { className?: string }) {
                 type="button"
                 variant={sleepTimer.mode === 'minutes' && sleepTimer.minutes === minutes ? 'default' : 'secondary'}
                 size="lg"
+                className="text-xs"
                 onClick={() => choose('minutes', minutes)}
               >
                 {minutes} دقيقة
@@ -80,9 +84,9 @@ export function SleepTimerControl({ className = '' }: { className?: string }) {
             ))}
           </div>
 
-          <div className="sleep-custom">
-            <label htmlFor="sleep-custom-minutes">وقت مخصص (5–120 دقيقة)</label>
-            <div className="sleep-custom-row">
+          <div className="mt-4 border-t border-border pt-4">
+            <label htmlFor="sleep-custom-minutes" className="mb-2 block text-xs text-muted-foreground">وقت مخصص (5–120 دقيقة)</label>
+            <div className="flex items-center gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -92,15 +96,16 @@ export function SleepTimerControl({ className = '' }: { className?: string }) {
               >
                 −
               </Button>
-              <input
+              <Input
                 id="sleep-custom-minutes"
                 type="number"
                 min={5}
                 max={120}
                 step={5}
                 value={customMinutes}
-                onChange={(event) => setCustomMinutes(Math.min(120, Math.max(5, Number(event.target.value) || 5)))}
                 dir="ltr"
+                className="h-11 flex-1 text-center"
+                onChange={(event) => setCustomMinutes(Math.min(120, Math.max(5, Number(event.target.value) || 5)))}
               />
               <Button
                 type="button"
