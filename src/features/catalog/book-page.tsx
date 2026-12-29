@@ -11,13 +11,13 @@ import {
   fetchFavorites,
   fetchUserProgressForBook,
   toggleFavorite,
-} from '@/shared/lib/api'
-import { useAuth } from '@/features/auth/auth-provider'
-import { bookAuthors, bookGenres, formatDuration, formatLongDuration } from '@/shared/lib/format'
-import { usePlayActions } from '@/features/player/player-actions'
-import { CoverArt } from '@/features/catalog/cover-art'
-import { ErrorState, LoadingState } from '@/features/catalog/states'
-import { usePlayer } from '@/features/player/player-provider'
+} from '@/libs/api'
+import { useAuth } from '@/features/auth'
+import { bookAuthors, bookGenres, formatDuration, formatLongDuration } from '@/libs/domain/format'
+import { usePlayActions } from '@/features/player'
+import { CoverArt } from '@/shared-features/catalog-ui'
+import { ErrorState, LoadingState } from '@/shared-features/catalog-ui'
+import { usePlayer } from '@/features/player'
 
 export function BookPage() {
   const { slug } = useParams({ strict: false }) as { slug: string }

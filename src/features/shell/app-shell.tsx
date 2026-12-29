@@ -12,10 +12,10 @@ import {
   Settings,
   Sun,
 } from 'lucide-react'
-import { useAuth } from '@/features/auth/auth-provider'
+import { useAuth } from '@/features/auth'
 import { Logo } from '@/features/shell/logo'
-import { MiniPlayer } from '@/features/player/mini-player'
-import { PlayerPanel } from '@/features/player/player-panel'
+import { TopbarSearch } from '@/features/shell/topbar-search'
+import { MiniPlayer, PlayerPanel, usePlayer } from '@/features/player'
 
 const navItems = [
   { to: '/', label: 'الرئيسية', icon: Home },
@@ -39,13 +39,14 @@ function useTheme() {
 export function AppShell({ children }: { children: ReactNode }) {
   const { theme, toggle } = useTheme()
   const { user, profile, signOut } = useAuth()
+  const { current } = usePlayer()
   const visibleNav = navItems.filter((item) => item.to !== '/admin' || profile?.role === 'admin')
   const initial = (profile?.name || user?.email || 'أ').trim().charAt(0)
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const isAdminArea = pathname === '/admin' || pathname.startsWith('/admin/')
 
   return (
-    <div className={`app-shell${isAdminArea ? ' app-shell--admin' : ''}`}>
+    <div className={`app-shell${isAdminArea ? ' app-shell--admin' : ''}${current ? ' app-shell--playing' : ''}`}>
       <aside className="sidebar" aria-label="التنقل الرئيسي">
         <Link to="/" className="sidebar-brand" aria-label="أصداء — الرئيسية">
           <Logo />
@@ -59,16 +60,19 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="sidebar-foot">
-          <button type="button" className="sidebar-icon-btn" onClick={toggle} aria-label={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'} title={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}>
-            {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
+          <button type="button" className="sidebar-icon-btn sidebar-action" onClick={toggle} aria-label={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'} title={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}>
+            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+            <span>{theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}</span>
           </button>
           {user ? (
-            <button type="button" className="sidebar-icon-btn" onClick={() => void signOut()} aria-label="تسجيل الخروج" title="تسجيل الخروج">
-              <LogOut size={19} />
+            <button type="button" className="sidebar-icon-btn sidebar-action" onClick={() => void signOut()} aria-label="تسجيل الخروج" title="تسجيل الخروج">
+              <LogOut size={18} />
+              <span>تسجيل الخروج</span>
             </button>
           ) : (
-            <Link to="/signin" className="sidebar-icon-btn" aria-label="تسجيل الدخول" title="تسجيل الدخول">
-              <LogIn size={19} />
+            <Link to="/signin" className="sidebar-icon-btn sidebar-action" aria-label="تسجيل الدخول" title="تسجيل الدخول">
+              <LogIn size={18} />
+              <span>تسجيل الدخول</span>
             </Link>
           )}
         </div>
@@ -79,9 +83,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           <Link to="/" className="mobile-brand" aria-label="أصداء — الرئيسية">
             <Logo />
           </Link>
+          <TopbarSearch />
           <div className="topbar-actions">
             {pathname !== '/explore' && (
-              <Link to="/explore" className="icon-button" aria-label="بحث">
+              <Link to="/explore" className="icon-button mobile-search-link" aria-label="بحث">
                 <Search size={19} />
               </Link>
             )}
@@ -111,9 +116,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         </nav>
       </div>
 
-      <aside className="player-column" aria-label="المشغل">
-        <PlayerPanel />
-      </aside>
+      {current && (
+        <aside className="player-column" aria-label="المشغل">
+          <PlayerPanel />
+        </aside>
+      )}
     </div>
   )
 }

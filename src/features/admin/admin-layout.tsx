@@ -9,7 +9,7 @@ import {
   ShieldAlert,
   Tags,
 } from 'lucide-react'
-import { useAuth } from '@/features/auth/auth-provider'
+import { useAuth } from '@/features/auth'
 
 type AdminTab = {
   to: '/admin' | '/admin/books' | '/admin/albums' | '/admin/taxonomy'
