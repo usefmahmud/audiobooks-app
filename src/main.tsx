@@ -11,6 +11,8 @@ import './styles/pages.css'
 import './styles/auth.css'
 import './styles/player.css'
 import './styles/now-playing.css'
+import './styles/home.css'
+import './styles/catalog.css'
 
 const queryClient = new QueryClient({
   defaultOptions: {
