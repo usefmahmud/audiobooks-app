@@ -69,8 +69,8 @@ No file in a module imports `../../` parents or deep entries of another feature.
 |---|---|---|
 | Search query, filters, tabs | URL / router | shareable, back-button friendly where possible |
 | Server data (books, progress, bookmarks) | TanStack Query | keyed by user + entity; invalidate after mutations |
-| Session/profile | `libs/auth` provider | single listener for auth changes |
-| Playback queue, position, speed, sleep | `libs/playback` provider | one persistent `<audio>` element; progress saved on lifecycle events |
+| Session/profile | `features/auth` provider | single listener for auth changes |
+| Playback queue, position, speed, sleep | `features/player` provider | one persistent `<audio>` element; progress saved on lifecycle events |
 | Theme | localStorage + document dataset | `audiobooks-theme` key |
 | Local UI (open sheet, input draft) | component | never global |
 
