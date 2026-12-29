@@ -5,7 +5,7 @@ Goal: on phones (≤760px) أصداء should feel like an installed app, not a r
 ## Progress
 
 - **Phase 1 — done:** mobile shell locks the viewport (`100dvh`), scrolls only inside `<main>`, hides scrollbars, blocks overscroll/pull-to-refresh, handles the top safe area, and resets the scroll body on route changes. Desktop remains a normal scrolling page.
-- **Phase 2 — in progress:** swipe between tabs works from content and hands off at horizontal shelf edges; interactive drag-follow pager is pending.
+- **Phase 2 — in progress:** tab swipe is now interactive — content follows the finger, snaps back below threshold, and hands off from horizontal shelves at their edges (including mid-gesture); adjacent-page peek and route transition polish pending.
 - **Phase 3 — in progress:** queue uses a draggable bottom drawer; snap points and a shared `Drawer` primitive are pending.
 
 ## Current gaps
