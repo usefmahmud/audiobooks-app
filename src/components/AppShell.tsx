@@ -3,7 +3,6 @@ import { Link } from '@tanstack/react-router'
 import {
   Bell,
   Compass,
-  Headphones,
   Home,
   LibraryBig,
   LogIn,
@@ -15,6 +14,8 @@ import {
 } from 'lucide-react'
 import { useAuth } from '../lib/auth'
 import { Logo } from './Logo'
+import { MiniPlayer } from './MiniPlayer'
+import { PlayerPanel } from './PlayerPanel'
 
 const navItems = [
   { to: '/', label: 'الرئيسية', icon: Home },
@@ -91,6 +92,8 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <main className="page-content">{children}</main>
 
+        <MiniPlayer />
+
         <nav className="mobile-nav" aria-label="التنقل">
           {visibleNav.slice(0, 3).map(({ to, label, icon: Icon }) => (
             <Link key={to} to={to} className="mobile-nav-link" activeProps={{ 'aria-current': 'page' }}>
@@ -106,12 +109,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       </div>
 
       <aside className="player-column" aria-label="المشغل">
-        <div className="player-empty">
-          <span className="player-empty-icon" aria-hidden="true">
-            <Headphones size={24} />
-          </span>
-          <p>اختر كتابًا وابدأ الاستماع</p>
-        </div>
+        <PlayerPanel />
       </aside>
     </div>
   )
