@@ -15,6 +15,7 @@ import {
 import { useAuth } from '@/features/auth'
 import { Logo } from '@/features/shell/logo'
 import { TopbarSearch } from '@/features/shell/topbar-search'
+import { useSwipeNavigation } from '@/features/shell/use-swipe-navigation'
 import { MiniPlayer, PlayerPanel, usePlayer } from '@/features/player'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utils/cn'
@@ -56,6 +57,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const isAdminArea = pathname === '/admin' || pathname.startsWith('/admin/')
   const isNowPlaying = pathname === '/now-playing'
+  useSwipeNavigation()
 
   return (
     <div

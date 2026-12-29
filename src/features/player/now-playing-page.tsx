@@ -13,10 +13,10 @@ import { SpeedControl } from '@/features/player/speed-control'
 import { TransportControls } from '@/features/player/transport-controls'
 import { VolumeControl } from '@/features/player/volume-control'
 import { PlayerError } from '@/features/player/player-error'
+import { useIsMobile } from '@/features/player/use-is-mobile'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
-import { cn } from '@/utils/cn'
 
 export function NowPlayingPage() {
   const { user } = useAuth()
@@ -38,6 +38,7 @@ export function NowPlayingPage() {
   const [note, setNote] = useState('')
   const [bookmarkState, setBookmarkState] = useState('')
   const [bookmarkOpen, setBookmarkOpen] = useState(false)
+  const isMobile = useIsMobile()
 
   if (!current) {
     return (
@@ -186,16 +187,20 @@ export function NowPlayingPage() {
         </div>
       </div>
 
-      {queueOpen && (
-        <div
-          className={cn(
-            'absolute inset-0 z-30 flex min-h-0 flex-col overflow-hidden bg-background p-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]',
-            'lg:relative lg:inset-auto lg:z-[1] lg:max-h-[420px] lg:rounded-[18px] lg:border lg:border-border lg:bg-background/60 lg:p-0',
-          )}
-        >
+      {queueOpen && !isMobile && (
+        <div className="relative z-[1] flex max-h-[420px] min-h-0 flex-col overflow-hidden rounded-[18px] border border-border bg-background/60">
           <QueuePanel onClose={() => setQueueOpen(false)} />
         </div>
       )}
+
+      <Sheet open={isMobile && queueOpen} onOpenChange={setQueueOpen}>
+        <SheetContent showClose={false} className="flex h-[86dvh] max-h-[86dvh] flex-col overflow-hidden rounded-t-3xl p-0 pb-0">
+          <div className="mx-auto mt-2 h-1.5 w-10 flex-none rounded-full bg-border" aria-hidden="true" />
+          <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)]">
+            <QueuePanel onClose={() => setQueueOpen(false)} />
+          </div>
+        </SheetContent>
+      </Sheet>
 
       <Sheet open={bookmarkOpen} onOpenChange={setBookmarkOpen}>
         <SheetContent>
