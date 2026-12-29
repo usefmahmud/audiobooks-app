@@ -3,6 +3,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { LoaderCircle, Pause, Play, SkipForward } from 'lucide-react'
 import { usePlayer } from '@/features/player/player-provider'
 import { CoverArt } from '@/components/artwork/cover-art'
+import { haptic } from '@/utils/haptics'
 
 type SwipeGesture = {
   pointerId: number
@@ -172,6 +173,7 @@ export function MiniPlayer() {
       const velocity = dx / elapsed
       const passed = Math.abs(dx) >= SWIPE_DISTANCE || (Math.abs(velocity) >= SWIPE_VELOCITY && Math.abs(dx) >= 24)
       if (passed) {
+        haptic(8)
         dismissHint()
         if (dx < 0) {
           if (canGoNext) next()
@@ -184,6 +186,7 @@ export function MiniPlayer() {
       const velocity = dy / elapsed
       if (dy <= -OPEN_DISTANCE || (velocity <= -OPEN_VELOCITY && dy <= -28)) {
         opened = true
+        haptic(10)
         openNowPlaying()
       }
     }
