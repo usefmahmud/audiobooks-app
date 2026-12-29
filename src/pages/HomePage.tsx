@@ -143,7 +143,9 @@ export function HomePage() {
                   </Link>
                   <div className="continue-body">
                     <Link to="/books/$slug" params={{ slug: book.slug }} className="continue-title">{book.title}</Link>
-                    <p>{chapter.title} · {formatDuration(row.position_sec)} / {formatDuration(chapter.duration_sec)}</p>
+                    <p>
+                      {chapter.title} · <span dir="ltr">{formatDuration(row.position_sec)} / {formatDuration(chapter.duration_sec)}</span>
+                    </p>
                     <div className="progress-track" aria-label={`تقدم ${book.title}`}><span style={{ width: `${percent}%` }} /></div>
                   </div>
                   <button type="button" className="continue-play" onClick={() => void resumeRow(row)} aria-label={`أكمل ${book.title}`}>

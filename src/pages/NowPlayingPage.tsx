@@ -36,6 +36,8 @@ export function NowPlayingPage() {
     repeat,
     shuffle,
     queueOpen,
+    queue,
+    currentIndex,
     togglePlay,
     seek,
     skip,
@@ -132,7 +134,7 @@ export function NowPlayingPage() {
 
       <div className="np-options">
         <button type="button" className="chip-btn" onClick={() => setSpeed(speed >= 2 ? 0.75 : Number((speed + 0.25).toFixed(2)))} aria-label="سرعة التشغيل">{speed}x</button>
-        <span className="np-next">التالي: {nextTitle(current.bookTitle)}</span>
+        <span className="np-next">التالي: {queue[currentIndex + 1]?.title || (repeat === 'queue' ? queue[0]?.title : 'نهاية القائمة')}</span>
       </div>
 
       <div className="np-bookmark">
@@ -149,8 +151,4 @@ export function NowPlayingPage() {
       {queueOpen && <div className="np-queue"><QueuePanel onClose={() => setQueueOpen(false)} /></div>}
     </section>
   )
-}
-
-function nextTitle(fallback: string) {
-  return fallback
 }
