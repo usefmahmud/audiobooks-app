@@ -228,7 +228,7 @@ export function NowPlayingPage() {
         <div className="flex items-center gap-1">
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-full bg-surface-raised text-muted-foreground transition-colors hover:bg-accent/15 hover:text-accent-text lg:hidden"
+            className="grid size-11 place-items-center rounded-full border border-border/70 bg-surface-raised text-foreground/80 transition-colors hover:bg-accent/15 hover:text-accent-text lg:hidden"
             onClick={() => {
               setBookmarkState('')
               setBookmarkOpen(true)
@@ -240,7 +240,7 @@ export function NowPlayingPage() {
           </button>
           <button
             type="button"
-            className="grid size-11 place-items-center rounded-full bg-surface-raised text-muted-foreground transition-colors hover:bg-accent/15 hover:text-accent-text"
+            className="grid size-11 place-items-center rounded-full border border-border/70 bg-surface-raised text-foreground/80 transition-colors hover:bg-accent/15 hover:text-accent-text"
             onClick={() => setQueueOpen(!queueOpen)}
             aria-label="القائمة"
             aria-pressed={queueOpen}
@@ -255,20 +255,20 @@ export function NowPlayingPage() {
         <div className="relative mx-auto aspect-square size-[160px] flex-none lg:size-auto lg:w-full lg:max-w-[360px]">
           <div className="pointer-events-none absolute inset-6 rounded-full bg-accent/25 blur-[70px]" aria-hidden="true" />
           <svg className="absolute inset-0 z-[1] size-full -rotate-90" viewBox="0 0 300 300" aria-hidden="true">
-            <circle cx="150" cy="150" r={radius} className="fill-none stroke-muted-foreground/25" strokeWidth="3" />
+            <circle cx="150" cy="150" r={radius} className="fill-none stroke-muted-foreground/35" strokeWidth="3" />
             <circle
               cx="150"
               cy="150"
               r={radius}
               className="fill-none stroke-primary transition-[stroke-dashoffset] duration-500"
-              strokeWidth="2.5"
+              strokeWidth="3"
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={circumference * (1 - progress)}
             />
           </svg>
           <div
-            className="absolute inset-y-[20px] left-1/2 z-[2] aspect-[3/4.2] -translate-x-1/2 overflow-hidden rounded-[18px] shadow-[0_30px_70px_-20px_rgba(0,0,0,0.8)] lg:inset-y-[32px]"
+            className="absolute inset-y-[16px] left-1/2 z-[2] aspect-[3/4.2] -translate-x-1/2 overflow-hidden rounded-[18px] shadow-[0_30px_70px_-20px_rgba(0,0,0,0.8)] lg:inset-y-[30px]"
             style={{ viewTransitionName: 'player-cover' }}
           >
             <CoverArt title={current.bookTitle} coverPath={current.coverPath} className="h-full w-full rounded-[18px]" />
