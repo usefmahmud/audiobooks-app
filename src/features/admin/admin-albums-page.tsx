@@ -20,6 +20,28 @@ import {
 } from '@/features/admin/admin-api'
 import { errorMessage } from '@/features/admin/admin-utils'
 import { CoverArt } from '@/components'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+
+const ALERT_ERROR =
+  'flex items-center justify-between gap-2.5 rounded-[var(--radius-sm)] bg-red-500/15 px-2.5 py-2 text-xs leading-normal text-red-200 [[data-theme=light]_&]:text-[#9f1c14]'
+const LINK_BTN =
+  'cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 text-[11.5px] font-semibold text-current underline underline-offset-[3px]'
+const EMPTY =
+  'rounded-[var(--radius-md)] border border-dashed border-border bg-card/55 px-3.5 py-[22px] text-center text-[12.5px] text-muted-foreground'
+const TABLE =
+  'w-full border-collapse text-[12.5px] [&_tbody_tr:last-child_td]:border-b-0 [&_tbody_tr:hover]:bg-foreground/[0.03]'
+const TH =
+  'whitespace-nowrap border-b border-border bg-foreground/5 px-3 py-2 text-start text-[11px] font-semibold text-muted-foreground'
+const TD = 'border-b border-border/70 px-3 py-2 align-middle'
+const ICON_BTN =
+  'size-[30px] rounded-[var(--radius-sm)] text-muted-foreground hover:bg-surface-raised hover:text-foreground [&_svg]:size-[15px]'
+const ICON_BTN_DANGER =
+  'size-[30px] rounded-[var(--radius-sm)] text-muted-foreground hover:bg-red-500/15 hover:text-[#ff8f8f] [[data-theme=light]_&]:hover:text-[#b42318] [&_svg]:size-[15px]'
+const TITLE_LINK =
+  'text-[12.5px] font-semibold leading-[1.45] text-foreground hover:text-accent-text'
 
 export function AdminAlbumsPage() {
   const queryClient = useQueryClient()
@@ -78,92 +100,106 @@ export function AdminAlbumsPage() {
 
   return (
     <>
-      <div className="admin-page-head">
+      <div className="flex flex-wrap items-end justify-between gap-3 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-1.5">
         <div>
-          <h2>الألبومات</h2>
-          <p className="admin-sub">ألبومات تجمع كتب بالترتيب اللي يناسبك.</p>
+          <h2 className="m-0 font-display text-[clamp(20px,2.2vw,24px)] font-bold leading-[1.3]">
+            الألبومات
+          </h2>
+          <p className="mt-0.5 text-xs leading-normal text-muted-foreground">
+            ألبومات تجمع كتب بالترتيب اللي يناسبك.
+          </p>
         </div>
-        <div className="admin-actions">
-          <Link to="/admin/albums/new" className="admin-btn admin-btn--primary">
-            <Plus size={15} aria-hidden="true" />
-            ألبوم جديد
-          </Link>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button asChild size="sm">
+            <Link to="/admin/albums/new">
+              <Plus size={15} aria-hidden="true" />
+              ألبوم جديد
+            </Link>
+          </Button>
         </div>
       </div>
 
-      <div className="admin-toolbar">
-        <div className="admin-search">
-          <Search size={15} aria-hidden="true" />
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex min-w-0 flex-[1_1_220px] items-center max-[760px]:basis-full">
+          <Search
+            size={15}
+            className="pointer-events-none absolute start-2.5 text-muted-foreground"
+            aria-hidden="true"
+          />
           <label className="sr-only" htmlFor="admin-albums-search">
             ابحث في الألبومات
           </label>
-          <input
+          <Input
             id="admin-albums-search"
             type="search"
-            className="admin-input"
+            className="h-9 rounded-[var(--radius-sm)] bg-background ps-8 text-[12.5px]"
             placeholder="ابحث بالعنوان أو المعرّف…"
             value={search}
             onChange={(event) => setSearch(event.target.value)}
           />
         </div>
-        <span className="admin-count">
+        <span className="ms-auto whitespace-nowrap text-[11.5px] text-muted-foreground max-[760px]:ms-0">
           {albums.length} من {allAlbums.length}
         </span>
-        <button
+        <Button
           type="button"
-          className="admin-btn admin-btn--ghost admin-btn--sm"
+          variant="ghost"
+          size="sm"
+          className="h-[30px] gap-[5px] px-2.5 text-[11.5px] text-muted-foreground"
           onClick={() => void albumsQuery.refetch()}
           disabled={albumsQuery.isFetching}
         >
           <RefreshCw
             size={13}
-            className={albumsQuery.isFetching ? 'admin-spin' : undefined}
+            className={albumsQuery.isFetching ? 'animate-spin' : undefined}
             aria-hidden="true"
           />
           تحديث
-        </button>
+        </Button>
       </div>
 
       {actionError && (
-        <div className="admin-alert admin-alert--error" role="alert">
-          <span>
+        <div className={ALERT_ERROR} role="alert">
+          <span className="inline-flex items-start gap-1.5">
             <AlertTriangle size={15} aria-hidden="true" /> {actionError}
           </span>
-          <button type="button" className="admin-link-btn" onClick={() => setActionError('')}>
+          <button type="button" className={LINK_BTN} onClick={() => setActionError('')}>
             إخفاء
           </button>
         </div>
       )}
 
       {albumsQuery.isPending ? (
-        <div className="admin-empty">جارٍ تحميل الألبومات…</div>
+        <div className={EMPTY}>جارٍ تحميل الألبومات…</div>
       ) : albumsQuery.isError ? (
-        <div className="admin-alert admin-alert--error" role="alert">
-          <span>تعذر تحميل الألبومات: {errorMessage(albumsQuery.error)}</span>
+        <div className={ALERT_ERROR} role="alert">
+          <span className="inline-flex items-start gap-1.5">
+            تعذر تحميل الألبومات: {errorMessage(albumsQuery.error)}
+          </span>
           <button
             type="button"
-            className="admin-link-btn"
+            className={LINK_BTN}
             onClick={() => void albumsQuery.refetch()}
           >
             إعادة المحاولة
           </button>
         </div>
       ) : albums.length === 0 ? (
-        <div className="admin-card admin-card--pad admin-empty">
+        <Card className="rounded-[var(--radius-md)] border-dashed bg-card/55 px-3.5 py-[22px] text-center text-[12.5px] text-muted-foreground shadow-none">
           {allAlbums.length === 0
             ? 'لسه مفيش ألبومات. ابدأ بإنشاء أول ألبوم.'
             : 'مفيش نتايج مطابقة للبحث.'}
-        </div>
+        </Card>
       ) : (
-        <div className="admin-table-wrap">
-          <table className="admin-table">
+        <div className="overflow-x-auto rounded-[var(--radius-md)] border border-border bg-card">
+          <table className={TABLE}>
             <caption className="sr-only">ألبومات المكتبة</caption>
             <thead>
               <tr>
-                <th scope="col">الألبوم</th>
-                <th scope="col">الكتب</th>
-                <th scope="col">الحالة</th>
-                <th scope="col">إجراءات</th>
+                <th scope="col" className={TH}>الألبوم</th>
+                <th scope="col" className={TH}>الكتب</th>
+                <th scope="col" className={TH}>الحالة</th>
+                <th scope="col" className={TH}>إجراءات</th>
               </tr>
             </thead>
             <tbody>
@@ -175,51 +211,60 @@ export function AdminAlbumsPage() {
                   deleteMutation.isPending && deleteMutation.variables?.id === album.id
                 return (
                   <tr key={album.id}>
-                    <td>
-                      <div className="admin-book-cell">
+                    <td className={TD}>
+                      <div className="flex min-w-[190px] items-center gap-2.5">
                         <CoverArt
                           title={album.title}
                           coverPath={album.cover_path}
-                          className="admin-cover"
+                          className="w-[34px] shrink-0 gap-0 rounded-[6px] p-0 text-[0px] [&_svg]:size-[14px]"
                         />
-                        <div className="admin-book-cell__text">
+                        <div className="flex min-w-0 flex-col gap-px">
                           <Link
                             to="/admin/albums/$albumId"
                             params={{ albumId: album.id }}
-                            className="admin-book-title"
+                            className={TITLE_LINK}
                           >
                             {album.title}
                           </Link>
-                          <span className="admin-book-slug" dir="auto">
+                          <span
+                            className="text-[10.5px] text-muted-foreground"
+                            dir="auto"
+                          >
                             {album.slug}
                           </span>
                         </div>
                       </div>
                     </td>
-                    <td>{album.album_books?.length ?? 0}</td>
-                    <td>
-                      <span
-                        className={`admin-badge ${
-                          isPublished ? 'admin-badge--published' : 'admin-badge--draft'
-                        }`}
+                    <td className={TD}>{album.album_books?.length ?? 0}</td>
+                    <td className={TD}>
+                      <Badge
+                        variant={isPublished ? 'accent' : 'secondary'}
+                        className={
+                          isPublished
+                            ? undefined
+                            : 'border-transparent bg-muted-foreground/15 text-muted-foreground'
+                        }
                       >
                         {isPublished ? 'منشور' : 'مسودة'}
-                      </span>
+                      </Badge>
                     </td>
-                    <td>
-                      <div className="admin-row-actions">
-                        <Link
-                          to="/admin/albums/$albumId"
-                          params={{ albumId: album.id }}
-                          className="admin-icon-btn"
-                          aria-label={`تعديل ${album.title}`}
-                          title="تعديل"
-                        >
-                          <Pencil size={15} aria-hidden="true" />
-                        </Link>
-                        <button
+                    <td className={TD}>
+                      <div className="flex items-center justify-end gap-0.5">
+                        <Button asChild variant="ghost" size="icon" className={ICON_BTN}>
+                          <Link
+                            to="/admin/albums/$albumId"
+                            params={{ albumId: album.id }}
+                            aria-label={`تعديل ${album.title}`}
+                            title="تعديل"
+                          >
+                            <Pencil size={15} aria-hidden="true" />
+                          </Link>
+                        </Button>
+                        <Button
                           type="button"
-                          className="admin-icon-btn"
+                          variant="ghost"
+                          size="icon"
+                          className={ICON_BTN}
                           aria-label={
                             isPublished ? `إرجاع ${album.title} لمسودة` : `نشر ${album.title}`
                           }
@@ -228,27 +273,37 @@ export function AdminAlbumsPage() {
                           onClick={() => statusMutation.mutate(album)}
                         >
                           {toggling ? (
-                            <LoaderCircle size={15} className="admin-spin" aria-hidden="true" />
+                            <LoaderCircle
+                              size={15}
+                              className="animate-spin"
+                              aria-hidden="true"
+                            />
                           ) : isPublished ? (
                             <EyeOff size={15} aria-hidden="true" />
                           ) : (
                             <Eye size={15} aria-hidden="true" />
                           )}
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                           type="button"
-                          className="admin-icon-btn admin-icon-btn--danger"
+                          variant="ghost"
+                          size="icon"
+                          className={ICON_BTN_DANGER}
                           aria-label={`حذف ${album.title}`}
                           title="حذف"
                           disabled={toggling || deleting}
                           onClick={() => onDelete(album)}
                         >
                           {deleting ? (
-                            <LoaderCircle size={15} className="admin-spin" aria-hidden="true" />
+                            <LoaderCircle
+                              size={15}
+                              className="animate-spin"
+                              aria-hidden="true"
+                            />
                           ) : (
                             <Trash2 size={15} aria-hidden="true" />
                           )}
-                        </button>
+                        </Button>
                       </div>
                     </td>
                   </tr>

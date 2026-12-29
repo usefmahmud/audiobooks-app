@@ -34,6 +34,11 @@ import {
   withSequentialPositions,
 } from '@/features/admin/admin-utils'
 import { formatDuration } from '@/utils/format'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { cn } from '@/utils/cn'
 
 type UploadStatus = 'queued' | 'reading' | 'uploading' | 'error'
 
@@ -58,6 +63,16 @@ const STATUS_LABEL: Record<UploadStatus, string> = {
 function uploadId(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`
 }
+
+const alertErrorClass =
+  'flex items-center justify-between gap-2.5 rounded-[var(--radius-sm)] bg-red-500/15 px-2.5 py-2 text-xs leading-normal text-[light-dark(#9f1c14,#ffb4b4)]'
+
+const alertSuccessClass =
+  'rounded-[var(--radius-sm)] bg-primary/15 px-2.5 py-2 text-xs leading-normal text-foreground'
+
+const linkBtnClass = 'whitespace-nowrap text-[11.5px] font-semibold underline underline-offset-[3px]'
+
+const iconBtnClass = 'size-11 text-muted-foreground hover:text-foreground'
 
 export function ChapterManager({ bookId }: { bookId: string }) {
   const queryClient = useQueryClient()
@@ -262,45 +277,58 @@ export function ChapterManager({ bookId }: { bookId: string }) {
   }
 
   return (
-    <section className="admin-card admin-card--pad" aria-labelledby={`chapters-heading-${bookId}`}>
-      <div className="admin-section-head">
+    <Card
+      role="region"
+      aria-labelledby={`chapters-heading-${bookId}`}
+      className="rounded-[var(--radius-md)] p-3.5 shadow-none"
+    >
+      <div className="mb-2.5 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 id={`chapters-heading-${bookId}`}>الفصول</h3>
-          <p className="admin-sub">
+          <h3 id={`chapters-heading-${bookId}`} className="text-sm leading-tight font-bold">
+            الفصول
+          </h3>
+          <p className="mt-0.5 text-xs leading-normal text-muted-foreground">
             ارفع ملفات صوت متعددة، واسحب الفصول أو استخدم الأسهم لإعادة الترتيب.
           </p>
         </div>
-        <span className="admin-count">{chapters.length} فصل</span>
+        <span className="text-[11.5px] whitespace-nowrap text-muted-foreground">
+          {chapters.length} فصل
+        </span>
       </div>
 
-      {listError && (
-        <div className="admin-alert admin-alert--error" role="alert">
-          <span>{listError}</span>
-          <button type="button" className="admin-link-btn" onClick={() => setListError('')}>
-            إخفاء
-          </button>
-        </div>
-      )}
-      {notice && (
-        <p className="admin-alert admin-alert--success" role="status">
-          {notice}
-        </p>
-      )}
-      {chaptersQuery.isError && (
-        <div className="admin-alert admin-alert--error" role="alert">
-          <span>تعذر تحميل الفصول: {errorMessage(chaptersQuery.error)}</span>
-          <button
-            type="button"
-            className="admin-link-btn"
-            onClick={() => void chaptersQuery.refetch()}
-          >
-            إعادة المحاولة
-          </button>
-        </div>
-      )}
+      <div className="flex flex-col gap-2.5">
+        {listError && (
+          <div className={alertErrorClass} role="alert">
+            <span>{listError}</span>
+            <button type="button" className={linkBtnClass} onClick={() => setListError('')}>
+              إخفاء
+            </button>
+          </div>
+        )}
+        {notice && (
+          <p className={alertSuccessClass} role="status">
+            {notice}
+          </p>
+        )}
+        {chaptersQuery.isError && (
+          <div className={alertErrorClass} role="alert">
+            <span>تعذر تحميل الفصول: {errorMessage(chaptersQuery.error)}</span>
+            <button
+              type="button"
+              className={linkBtnClass}
+              onClick={() => void chaptersQuery.refetch()}
+            >
+              إعادة المحاولة
+            </button>
+          </div>
+        )}
+      </div>
 
       <div
-        className={`admin-dropzone${dragOver ? ' is-dragover' : ''}`}
+        className={cn(
+          'mb-2.5 mt-2.5 flex flex-wrap items-center gap-3 rounded-[var(--radius-md)] border border-dashed border-border bg-background px-3.5 py-3 transition-colors',
+          dragOver && 'border-primary bg-primary/10',
+        )}
         onDragEnter={(event) => {
           event.preventDefault()
           dragOverDepth.current += 1
@@ -321,17 +349,29 @@ export function ChapterManager({ bookId }: { bookId: string }) {
           if (event.dataTransfer.files.length > 0) addFiles(event.dataTransfer.files)
         }}
       >
-        <span className="admin-dropzone-icon" aria-hidden="true">
+        <span
+          className="inline-grid size-9 shrink-0 place-items-center rounded-full bg-primary/15 text-accent-text"
+          aria-hidden="true"
+        >
           <Upload size={20} />
         </span>
         <div>
-          <p className="admin-dropzone-title">اسحب ملفات الصوت هنا</p>
-          <p className="admin-sub">mp3 · m4a · m4b · wav · ogg · aac · flac</p>
+          <p className="m-0 text-[12.5px] font-semibold">اسحب ملفات الصوت هنا</p>
+          <p className="m-0 mt-0.5 text-xs leading-normal text-muted-foreground">
+            mp3 · m4a · m4b · wav · ogg · aac · flac
+          </p>
         </div>
-        <label htmlFor={fileInputId} className="admin-btn admin-btn--secondary admin-btn--sm">
-          <FileAudio size={14} aria-hidden="true" />
-          اختيار ملفات
-        </label>
+        <Button
+          asChild
+          variant="secondary"
+          size="sm"
+          className="ms-auto h-11 cursor-pointer gap-1.5 px-3 text-xs max-[760px]:ms-0"
+        >
+          <label htmlFor={fileInputId}>
+            <FileAudio size={14} aria-hidden="true" />
+            اختيار ملفات
+          </label>
+        </Button>
         <input
           id={fileInputId}
           className="sr-only"
@@ -347,20 +387,21 @@ export function ChapterManager({ bookId }: { bookId: string }) {
       </div>
 
       {uploadNotice && (
-        <p className="admin-alert admin-alert--success" role="status">
+        <p className={cn(alertSuccessClass, 'mb-2.5')} role="status">
           {uploadNotice}
         </p>
       )}
 
       {queue.length > 0 && (
-        <div className="admin-upload-block">
-          <div className="admin-upload-head">
-            <strong>ملفات في الانتظار ({queue.length})</strong>
-            <div className="admin-actions">
+        <div className="mb-2.5 rounded-[var(--radius-md)] border border-border bg-background p-2.5">
+          <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <strong className="text-xs">ملفات في الانتظار ({queue.length})</strong>
+            <div className="flex flex-wrap items-center gap-1.5">
               {queuedCount > 0 && (
-                <button
+                <Button
                   type="button"
-                  className="admin-btn admin-btn--primary admin-btn--sm"
+                  size="sm"
+                  className="h-11 gap-1.5 px-3 text-xs"
                   disabled={uploading}
                   onClick={() => {
                     const targets = queue.filter((item) => item.status === 'queued')
@@ -368,67 +409,80 @@ export function ChapterManager({ bookId }: { bookId: string }) {
                   }}
                 >
                   {uploading ? (
-                    <LoaderCircle size={14} className="admin-spin" aria-hidden="true" />
+                    <LoaderCircle size={14} className="animate-spin" aria-hidden="true" />
                   ) : (
                     <Upload size={14} aria-hidden="true" />
                   )}
                   {uploading ? 'جارٍ الرفع…' : `ابدأ الرفع (${queuedCount})`}
-                </button>
+                </Button>
               )}
               {!uploading && (
-                <button
+                <Button
                   type="button"
-                  className="admin-btn admin-btn--ghost admin-btn--sm"
+                  variant="ghost"
+                  size="sm"
+                  className="h-11 px-3 text-xs text-muted-foreground hover:text-foreground"
                   onClick={() =>
                     setQueue((previous) => previous.filter((item) => item.status !== 'queued'))
                   }
                 >
                   إلغاء المنتظر
-                </button>
+                </Button>
               )}
             </div>
           </div>
-          <ul className="admin-upload-list">
+          <ul className="m-0 flex max-h-[260px] list-none flex-col gap-1.5 overflow-y-auto p-0">
             {queue.map((item) => (
-              <li key={item.id} className="admin-upload-item">
-                <FileAudio size={15} aria-hidden="true" />
-                <div className="admin-upload-item__body">
-                  <div className="admin-upload-item__top">
-                    <span className="admin-upload-item__name" title={item.file.name}>
+              <li
+                key={item.id}
+                className="flex items-center gap-2 rounded-[var(--radius-sm)] border border-border/65 bg-card px-2 py-1.5"
+              >
+                <FileAudio size={15} aria-hidden="true" className="shrink-0 text-muted-foreground" />
+                <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="truncate text-xs font-semibold" title={item.file.name}>
                       {item.title}
                     </span>
-                    <span
-                      className={`admin-badge${
-                        item.status === 'error' ? ' admin-badge--error' : ' admin-badge--muted'
-                      }`}
+                    <Badge
+                      variant="secondary"
+                      className={cn(
+                        item.status === 'error'
+                          ? 'bg-red-500/15 text-[light-dark(#b42318,#ff8f8f)]'
+                          : 'bg-muted-foreground/15 text-muted-foreground',
+                      )}
                     >
                       {STATUS_LABEL[item.status]}
-                    </span>
+                    </Badge>
                   </div>
                   {item.status === 'uploading' && (
                     <div
-                      className="admin-progress"
+                      className="my-0.5 h-1 overflow-hidden rounded-full bg-primary/15"
                       role="progressbar"
                       aria-label={`جارٍ رفع ${item.title}`}
                     >
-                      <span />
+                      <span className="block h-full w-[35%] animate-pulse rounded-[inherit] bg-primary" />
                     </div>
                   )}
-                  <span className="admin-upload-item__meta">
+                  <span className="truncate text-[10.5px] text-muted-foreground">
                     {item.durationSec != null
                       ? `المدة: ${formatDuration(item.durationSec)}`
                       : item.file.name}
                   </span>
                   {item.status === 'error' && (
-                    <span className="admin-upload-item__error" role="alert">
+                    <span
+                      className="text-[11px] leading-[1.4] text-[light-dark(#b42318,#ff8f8f)]"
+                      role="alert"
+                    >
                       {item.error || 'فشل رفع الملف.'}
                     </span>
                   )}
                 </div>
                 {item.status === 'error' && (
-                  <button
+                  <Button
                     type="button"
-                    className="admin-btn admin-btn--secondary admin-btn--sm"
+                    variant="secondary"
+                    size="sm"
+                    className="h-11 shrink-0 gap-1.5 px-3 text-xs"
                     disabled={uploading}
                     onClick={() => {
                       const retry: UploadItem = { ...item, status: 'queued', error: undefined }
@@ -438,19 +492,21 @@ export function ChapterManager({ bookId }: { bookId: string }) {
                   >
                     <RotateCcw size={13} aria-hidden="true" />
                     إعادة المحاولة
-                  </button>
+                  </Button>
                 )}
                 {item.status === 'queued' && !uploading && (
-                  <button
+                  <Button
                     type="button"
-                    className="admin-icon-btn"
+                    variant="ghost"
+                    size="icon"
+                    className={iconBtnClass}
                     aria-label={`إزالة ${item.title} من قائمة الانتظار`}
                     onClick={() =>
                       setQueue((previous) => previous.filter((entry) => entry.id !== item.id))
                     }
                   >
                     <X size={14} aria-hidden="true" />
-                  </button>
+                  </Button>
                 )}
               </li>
             ))}
@@ -459,21 +515,28 @@ export function ChapterManager({ bookId }: { bookId: string }) {
       )}
 
       {chaptersQuery.isPending ? (
-        <div className="admin-empty">جارٍ تحميل الفصول…</div>
+        <div className="rounded-[var(--radius-md)] border border-dashed border-border bg-card/55 px-3.5 py-5 text-center text-[12.5px] text-muted-foreground">
+          جارٍ تحميل الفصول…
+        </div>
       ) : chapters.length === 0 && !chaptersQuery.isError ? (
-        <div className="admin-empty">لسه مفيش فصول لهذا الكتاب. ارفع ملفات الصوت من فوق.</div>
+        <div className="rounded-[var(--radius-md)] border border-dashed border-border bg-card/55 px-3.5 py-5 text-center text-[12.5px] text-muted-foreground">
+          لسه مفيش فصول لهذا الكتاب. ارفع ملفات الصوت من فوق.
+        </div>
       ) : chapters.length > 0 ? (
-        <ol className="admin-chapters" aria-label="فصول الكتاب بالترتيب">
+        <ol className="m-0 flex list-none flex-col gap-1.5 p-0" aria-label="فصول الكتاب بالترتيب">
           {chapters.map((chapter, index) => {
             const isEditing = editingId === chapter.id
             const isDropTarget = dropTargetId === chapter.id && draggingId !== chapter.id
+            const draggable = !isEditing && !busy
             return (
               <li
                 key={chapter.id}
-                className={`admin-chapter${draggingId === chapter.id ? ' is-dragging' : ''}${
-                  isDropTarget ? ' is-drop-target' : ''
-                }`}
-                draggable={!isEditing && !busy}
+                className={cn(
+                  'flex flex-wrap items-center gap-2 rounded-[var(--radius-sm)] border border-border bg-background px-2 py-1.5 transition-[border-color,opacity,background-color]',
+                  draggingId === chapter.id && 'opacity-50',
+                  isDropTarget && 'border-primary bg-primary/10',
+                )}
+                draggable={draggable}
                 onDragStart={(event) => {
                   event.dataTransfer.effectAllowed = 'move'
                   event.dataTransfer.setData('text/plain', chapter.id)
@@ -497,16 +560,26 @@ export function ChapterManager({ bookId }: { bookId: string }) {
                   dropOn(chapter.id)
                 }}
               >
-                <span className="admin-chapter__handle" aria-hidden="true" title="اسحب لإعادة الترتيب">
+                <span
+                  className={cn(
+                    'inline-grid h-11 w-6 shrink-0 place-items-center text-muted-foreground',
+                    draggable ? 'cursor-grab' : 'cursor-default opacity-40',
+                  )}
+                  aria-hidden="true"
+                  title="اسحب لإعادة الترتيب"
+                >
                   <GripVertical size={16} />
                 </span>
-                <span className="admin-chapter__num" aria-hidden="true">
+                <span
+                  className="inline-grid size-[22px] shrink-0 place-items-center rounded-[7px] bg-card text-[10.5px] font-semibold text-muted-foreground"
+                  aria-hidden="true"
+                >
                   {index + 1}
                 </span>
 
                 {isEditing ? (
                   <form
-                    className="admin-chapter__edit"
+                    className="flex min-w-0 flex-1 basis-[140px] items-center gap-1"
                     onSubmit={(event) => {
                       event.preventDefault()
                       void saveRename(chapter)
@@ -515,72 +588,85 @@ export function ChapterManager({ bookId }: { bookId: string }) {
                     <label className="sr-only" htmlFor={`chapter-title-${chapter.id}`}>
                       اسم الفصل
                     </label>
-                    <input
+                    <Input
                       id={`chapter-title-${chapter.id}`}
-                      className="admin-input"
+                      className="h-11 py-1 text-[12.5px]"
                       value={editingTitle}
                       onChange={(event) => setEditingTitle(event.target.value)}
                       autoFocus
                       maxLength={200}
                     />
-                    <button
+                    <Button
                       type="submit"
-                      className="admin-icon-btn"
+                      variant="ghost"
+                      size="icon"
+                      className={iconBtnClass}
                       aria-label="حفظ الاسم"
                       disabled={!editingTitle.trim() || renaming}
                     >
                       {renaming ? (
-                        <LoaderCircle size={15} className="admin-spin" aria-hidden="true" />
+                        <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />
                       ) : (
                         <Check size={16} aria-hidden="true" />
                       )}
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                       type="button"
-                      className="admin-icon-btn"
+                      variant="ghost"
+                      size="icon"
+                      className={iconBtnClass}
                       aria-label="إلغاء التعديل"
                       onClick={() => setEditingId(null)}
                     >
                       <X size={16} aria-hidden="true" />
-                    </button>
+                    </Button>
                   </form>
                 ) : (
-                  <span className="admin-chapter__title" dir="auto">
+                  <span
+                    className="min-w-0 flex-1 basis-[140px] truncate text-[12.5px] font-medium"
+                    dir="auto"
+                  >
                     {chapter.title}
                   </span>
                 )}
 
-                <span className="admin-chapter__meta">
+                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] whitespace-nowrap text-muted-foreground">
                   <Clock size={13} aria-hidden="true" />
                   {chapter.duration_sec != null
                     ? formatDuration(chapter.duration_sec)
                     : 'مدة غير معروفة'}
                 </span>
 
-                <div className="admin-chapter__actions">
-                  <button
+                <div className="ms-auto flex shrink-0 items-center">
+                  <Button
                     type="button"
-                    className="admin-icon-btn"
+                    variant="ghost"
+                    size="icon"
+                    className={iconBtnClass}
                     aria-label={`تحريك ${chapter.title} لأعلى`}
                     title="تحريك لأعلى"
                     disabled={index === 0 || busy || isEditing}
                     onClick={() => moveByStep(index, -1)}
                   >
                     <ArrowUp size={15} aria-hidden="true" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
-                    className="admin-icon-btn"
+                    variant="ghost"
+                    size="icon"
+                    className={iconBtnClass}
                     aria-label={`تحريك ${chapter.title} لأسفل`}
                     title="تحريك لأسفل"
                     disabled={index === chapters.length - 1 || busy || isEditing}
                     onClick={() => moveByStep(index, 1)}
                   >
                     <ArrowDown size={15} aria-hidden="true" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
-                    className="admin-icon-btn"
+                    variant="ghost"
+                    size="icon"
+                    className={iconBtnClass}
                     aria-label={`تعديل اسم ${chapter.title}`}
                     title="تعديل الاسم"
                     disabled={busy || isEditing}
@@ -590,27 +676,29 @@ export function ChapterManager({ bookId }: { bookId: string }) {
                     }}
                   >
                     <Pencil size={15} aria-hidden="true" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
-                    className="admin-icon-btn admin-icon-btn--danger"
+                    variant="ghost"
+                    size="icon"
+                    className={cn(iconBtnClass, 'hover:bg-red-500/15 hover:text-red-400')}
                     aria-label={`حذف ${chapter.title}`}
                     title="حذف الفصل"
                     disabled={busy || deletingId === chapter.id}
                     onClick={() => void handleDelete(chapter)}
                   >
                     {deletingId === chapter.id ? (
-                      <LoaderCircle size={15} className="admin-spin" aria-hidden="true" />
+                      <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />
                     ) : (
                       <Trash2 size={15} aria-hidden="true" />
                     )}
-                  </button>
+                  </Button>
                 </div>
               </li>
             )
           })}
         </ol>
       ) : null}
-    </section>
+    </Card>
   )
 }
