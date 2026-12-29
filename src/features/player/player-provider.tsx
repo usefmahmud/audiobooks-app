@@ -75,6 +75,7 @@ type PlayerContextValue = {
   removeAt: (index: number) => void
   moveItem: (from: number, to: number) => void
   jumpTo: (index: number) => void
+  setSkipPreferences: (back: number, forward: number) => void
   setSleepTimer: (mode: 'end' | 'minutes', minutes?: number) => void
   cancelSleepTimer: () => void
 }
@@ -171,7 +172,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const initial = readSleepState()
     return initial.mode === 'minutes' && initial.endsAt ? Math.max(0, Math.ceil((initial.endsAt - Date.now()) / 1000)) : 0
   })
-  const [skipPrefs] = useState(readSkipPrefs)
+  const [skipPrefs, setSkipPrefs] = useState(readSkipPrefs)
 
   const originalQueue = useRef<QueueItem[]>([])
   const pendingPlay = useRef(false)
@@ -535,6 +536,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setRepeat((mode) => (mode === 'off' ? 'queue' : mode === 'queue' ? 'chapter' : 'off'))
   }, [])
 
+  const setSkipPreferences = useCallback((back: number, forward: number) => {
+    const next = {
+      back: clamp(Math.round(back), 5, 60),
+      forward: clamp(Math.round(forward), 5, 90),
+    }
+    setSkipPrefs(next)
+    try {
+      localStorage.setItem(SKIP_KEY, JSON.stringify(next))
+    } catch {
+      // Private browsing: the new interval still applies for this session.
+    }
+  }, [])
+
   const addNext = useCallback((item: QueueItem) => {
     setQueue((items) => {
       if (items.some((entry) => entry.chapterId === item.chapterId)) return items
@@ -728,6 +742,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       removeAt,
       moveItem,
       jumpTo,
+      setSkipPreferences,
       setSleepTimer,
       cancelSleepTimer,
     }),
@@ -766,6 +781,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       removeAt,
       moveItem,
       jumpTo,
+      setSkipPreferences,
       setSleepTimer,
       cancelSleepTimer,
     ],

@@ -10,6 +10,7 @@ import { QueuePanel } from '@/features/player/queue-panel'
 import { QueueDrawer } from '@/features/player/queue-drawer'
 import { Waveform } from '@/features/player/waveform'
 import { SleepTimerControl } from '@/features/player/sleep-timer-control'
+import { PlaybackOptionsControl } from '@/features/player/playback-options-control'
 import { SpeedControl } from '@/features/player/speed-control'
 import { TransportControls } from '@/features/player/transport-controls'
 import { VolumeControl } from '@/features/player/volume-control'
@@ -17,7 +18,7 @@ import { PlayerError } from '@/features/player/player-error'
 import { useIsMobile } from '@/features/player/use-is-mobile'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
+import { PlayerSheet } from '@/features/player/player-sheet'
 
 export function NowPlayingPage() {
   const { user } = useAuth()
@@ -160,6 +161,7 @@ export function NowPlayingPage() {
           <div className="flex flex-wrap items-center justify-center gap-2">
             <SpeedControl className="h-10 rounded-full border border-border bg-surface-raised px-3.5 text-xs font-semibold text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
             <SleepTimerControl className="h-10 rounded-full border border-border bg-surface-raised px-3.5 text-xs font-medium text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
+            <PlaybackOptionsControl className="h-10 rounded-full border border-border bg-surface-raised px-3.5 text-xs font-medium text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
             <span className="hidden w-full text-center text-[11px] text-muted-foreground sm:block md:ms-auto md:w-auto md:text-start">
               التالي: {queue[currentIndex + 1]?.title || (repeat === 'queue' ? queue[0]?.title : 'نهاية القائمة')}
             </span>
@@ -196,25 +198,24 @@ export function NowPlayingPage() {
 
       <QueueDrawer open={isMobile && queueOpen} onOpenChange={setQueueOpen} />
 
-      <Sheet open={bookmarkOpen} onOpenChange={setBookmarkOpen}>
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>احفظ اللحظة دي</SheetTitle>
-            <SheetDescription>هنحفظ مكانك الحالي في الفصل ده مع ملاحظة اختيارية.</SheetDescription>
-          </SheetHeader>
-          <Input
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            placeholder="ملاحظة اختيارية…"
-            aria-label="ملاحظة العلامة"
-            className="h-11 rounded-[14px]"
-          />
-          {bookmarkState && <p className="mb-0 mt-2 text-[11px] text-muted-foreground" role="status">{bookmarkState}</p>}
-          <Button type="button" className="mt-3 h-11 w-full text-sm" onClick={() => void onBookmark()}>
-            <BookmarkPlus size={17} /> حفظ العلامة
-          </Button>
-        </SheetContent>
-      </Sheet>
+      <PlayerSheet
+        open={bookmarkOpen}
+        onOpenChange={setBookmarkOpen}
+        title="احفظ اللحظة دي"
+        description="هنحفظ مكانك الحالي في الفصل ده مع ملاحظة اختيارية."
+      >
+        <Input
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          placeholder="ملاحظة اختيارية…"
+          aria-label="ملاحظة العلامة"
+          className="h-11 rounded-[14px]"
+        />
+        {bookmarkState && <p className="mb-0 mt-2 text-[11px] text-muted-foreground" role="status">{bookmarkState}</p>}
+        <Button type="button" className="mt-3 h-11 w-full text-sm" onClick={() => void onBookmark()}>
+          <BookmarkPlus size={17} /> حفظ العلامة
+        </Button>
+      </PlayerSheet>
     </section>
   )
 }
