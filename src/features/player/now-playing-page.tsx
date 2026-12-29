@@ -7,6 +7,7 @@ import { usePlayer } from '@/features/player/player-provider'
 import { formatDuration } from '@/utils/format'
 import { CoverArt } from '@/components'
 import { QueuePanel } from '@/features/player/queue-panel'
+import { QueueDrawer } from '@/features/player/queue-drawer'
 import { Waveform } from '@/features/player/waveform'
 import { SleepTimerControl } from '@/features/player/sleep-timer-control'
 import { SpeedControl } from '@/features/player/speed-control'
@@ -193,14 +194,7 @@ export function NowPlayingPage() {
         </div>
       )}
 
-      <Sheet open={isMobile && queueOpen} onOpenChange={setQueueOpen}>
-        <SheetContent showClose={false} className="flex h-[86dvh] max-h-[86dvh] flex-col overflow-hidden rounded-t-3xl p-0 pb-0">
-          <div className="mx-auto mt-2 h-1.5 w-10 flex-none rounded-full bg-border" aria-hidden="true" />
-          <div className="flex min-h-0 flex-1 flex-col pb-[env(safe-area-inset-bottom)]">
-            <QueuePanel onClose={() => setQueueOpen(false)} />
-          </div>
-        </SheetContent>
-      </Sheet>
+      <QueueDrawer open={isMobile && queueOpen} onOpenChange={setQueueOpen} />
 
       <Sheet open={bookmarkOpen} onOpenChange={setBookmarkOpen}>
         <SheetContent>
