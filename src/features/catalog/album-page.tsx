@@ -7,8 +7,8 @@ import { useAuth } from '@/features/auth'
 import { usePlayer } from '@/features/player'
 import { chaptersToQueue } from '@/features/player'
 import { bookAuthors } from '@/utils/format'
-import { CoverArt } from '@/components'
-import { ErrorState, LoadingState } from '@/components'
+import { CoverArt, ErrorState, LoadingState } from '@/components'
+import { Button } from '@/components/ui/button'
 
 export function AlbumPage() {
   const { slug } = useParams({ strict: false }) as { slug: string }
@@ -54,47 +54,56 @@ export function AlbumPage() {
   if (albumQuery.isLoading) return <LoadingState />
   if (albumQuery.isError || !album) return <ErrorState message="تعذر تحميل الألبوم" onRetry={() => void albumQuery.refetch()} />
 
-  const totalChapters = books.length
-
   return (
-    <div className="album-page">
-      <Link to="/" className="back-link"><ArrowRight size={17} /> الرئيسية</Link>
-      <section className="album-hero">
-        <CoverArt title={album.title} coverPath={album.cover_path} className="album-hero-cover" />
-        <div className="album-hero-copy">
-          <p className="eyebrow">ألبوم · {books.length} كتب</p>
-          <h1>{album.title}</h1>
-          <p>{album.description}</p>
-          <div className="book-actions">
-            <button type="button" className="primary-btn" onClick={() => void playAlbum()} disabled={!books.length}>
+    <div className="flex flex-col gap-5">
+      <Link to="/" className="mb-0 inline-flex min-h-11 w-fit items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground">
+        <ArrowRight size={17} /> الرئيسية
+      </Link>
+
+      <section className="grid grid-cols-[100px_minmax(0,1fr)] items-start gap-3.5 rounded-[var(--radius-lg)] border border-border bg-card p-4 md:flex md:gap-6 md:p-6">
+        <CoverArt title={album.title} coverPath={album.cover_path} className="aspect-square w-full rounded-[14px] shadow-[var(--shadow-soft)] md:w-[clamp(150px,22vw,230px)] md:flex-none" />
+        <div className="min-w-0 flex-1">
+          <p className="mb-1.5 text-[11px] font-semibold text-accent-text">ألبوم · {books.length} كتب</p>
+          <h1 className="mb-1 mt-0 font-display text-[22px] leading-tight md:text-[clamp(27px,4vw,42px)]">{album.title}</h1>
+          <p className="m-0 max-w-[56ch] text-xs leading-relaxed text-muted-foreground md:text-sm">{album.description}</p>
+          <div className="mt-3 flex flex-wrap gap-2 md:mt-4">
+            <Button type="button" className="h-11 flex-1 px-4 text-xs md:flex-none md:px-5 md:text-sm" onClick={() => void playAlbum()} disabled={!books.length}>
               <Play size={17} fill="currentColor" /> شغّل الألبوم
-            </button>
+            </Button>
           </div>
-          {error && <p className="form-error" role="alert">{error}</p>}
+          {error && <p role="alert" className="mt-3 rounded-[var(--radius-sm)] bg-red-500/15 px-3 py-2.5 text-xs text-foreground">{error}</p>}
         </div>
       </section>
 
-      <section className="album-books">
-        <div className="section-head"><h2>كتب الألبوم</h2><span className="muted-line">{totalChapters} كتب</span></div>
+      <section className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="m-0 font-display text-[19px] font-bold leading-[1.3]">كتب الألبوم</h2>
+          <span className="text-xs text-muted-foreground">{books.length} كتب</span>
+        </div>
         {books.length ? (
-          <div className="album-book-list">
+          <div className="flex flex-col gap-2">
             {books.map((book, index) => book && (
-              <article key={book.id} className="album-book-row">
-                <span className="chapter-index">{index + 1}</span>
-                <Link to="/books/$slug" params={{ slug: book.slug }} className="album-book-cover">
+              <article key={book.id} className="flex items-center gap-2.5 rounded-[14px] border border-border bg-card p-2.5 md:gap-3.5 md:p-3">
+                <span className="grid size-8 flex-none place-items-center rounded-full bg-surface-raised text-[11px] font-semibold text-muted-foreground">{index + 1}</span>
+                <Link to="/books/$slug" params={{ slug: book.slug }} className="w-12 flex-none">
                   <CoverArt title={book.title} coverPath={book.cover_path} />
                 </Link>
-                <div className="album-book-copy">
-                  <Link to="/books/$slug" params={{ slug: book.slug }} className="book-card-title">{book.title}</Link>
-                  <p>{bookAuthors(book)}</p>
+                <div className="min-w-0 flex-1">
+                  <Link to="/books/$slug" params={{ slug: book.slug }} className="block truncate text-[13px] font-semibold">{book.title}</Link>
+                  <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{bookAuthors(book)}</p>
                 </div>
-                <button type="button" className="chapter-play" onClick={() => void playBook(book)} aria-label={`تشغيل ${book.title}`}>
+                <button
+                  type="button"
+                  className="grid size-11 flex-none place-items-center rounded-full bg-surface-raised text-foreground transition-colors hover:bg-primary hover:text-primary-foreground active:scale-95"
+                  onClick={() => void playBook(book)}
+                  aria-label={`تشغيل ${book.title}`}
+                >
                   <Play size={16} fill="currentColor" />
                 </button>
               </article>
             ))}
           </div>
-        ) : <p className="muted-line">الألبوم فاضي لسه.</p>}
+        ) : <p className="m-0 text-xs text-muted-foreground">الألبوم فاضي لسه.</p>}
       </section>
     </div>
   )
