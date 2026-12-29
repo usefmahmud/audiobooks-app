@@ -1,5 +1,6 @@
 import { Drawer, DrawerContent, DrawerDescription, DrawerTitle } from '@/components/ui/drawer'
 import { QueuePanel } from '@/features/player/queue-panel'
+import { useBackDismiss } from '@/features/player/use-back-dismiss'
 
 type QueueDrawerProps = {
   open: boolean
@@ -8,6 +9,7 @@ type QueueDrawerProps = {
 
 /** Mobile playlist drawer built on Vaul/shadcn Drawer. */
 export function QueueDrawer({ open, onOpenChange }: QueueDrawerProps) {
+  useBackDismiss(open, () => onOpenChange(false))
   return (
     <Drawer open={open} onOpenChange={onOpenChange} shouldScaleBackground={false}>
       <DrawerContent className="h-[86dvh] max-h-[86dvh] overflow-hidden p-0">
