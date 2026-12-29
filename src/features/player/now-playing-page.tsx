@@ -210,6 +210,10 @@ export function NowPlayingPage() {
       onPointerCancel={isMobile ? onDismissPointerCancel : undefined}
     >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--accent)_18%,transparent),transparent_55%)]" aria-hidden="true" />
+      <span
+        className="pointer-events-none absolute left-1/2 top-[5px] z-[2] h-1 w-10 -translate-x-1/2 rounded-full bg-muted-foreground/40 lg:hidden"
+        aria-hidden="true"
+      />
 
       <div className="relative z-[1] flex items-center justify-between gap-2">
         <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 px-1 text-[13px] text-muted-foreground transition-colors hover:text-foreground">
@@ -258,7 +262,10 @@ export function NowPlayingPage() {
               strokeDashoffset={circumference * (1 - progress)}
             />
           </svg>
-          <div className="absolute inset-[22px] z-[2] overflow-hidden rounded-[24px] shadow-[0_30px_70px_-20px_rgba(0,0,0,0.8)] lg:inset-[30px]">
+          <div
+            className="absolute inset-[22px] z-[2] overflow-hidden rounded-[24px] shadow-[0_30px_70px_-20px_rgba(0,0,0,0.8)] lg:inset-[30px]"
+            style={{ viewTransitionName: 'player-cover' }}
+          >
             <CoverArt title={current.bookTitle} coverPath={current.coverPath} className="rounded-[24px]" />
           </div>
         </div>
@@ -288,9 +295,9 @@ export function NowPlayingPage() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <SpeedControl className="h-10 rounded-full border border-border bg-surface-raised px-3.5 text-xs font-semibold text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
-            <SleepTimerControl className="h-10 rounded-full border border-border bg-surface-raised px-3.5 text-xs font-medium text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
-            <PlaybackOptionsControl className="h-10 rounded-full border border-border bg-surface-raised px-3.5 text-xs font-medium text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
+            <SpeedControl className="h-11 rounded-full border border-border bg-surface-raised px-3.5 text-xs font-semibold text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
+            <SleepTimerControl className="h-11 rounded-full border border-border bg-surface-raised px-3.5 text-xs font-medium text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
+            <PlaybackOptionsControl className="h-11 rounded-full border border-border bg-surface-raised px-3.5 text-xs font-medium text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
             <span className="hidden w-full text-center text-[11px] text-muted-foreground sm:block md:ms-auto md:w-auto md:text-start">
               التالي: {queue[currentIndex + 1]?.title || (repeat === 'queue' ? queue[0]?.title : 'نهاية القائمة')}
             </span>
