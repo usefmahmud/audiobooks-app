@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { GripVertical, ListMusic, Play, X } from 'lucide-react'
 import { usePlayer } from '@/features/player/player-provider'
 import { formatDuration } from '@/utils/format'
@@ -5,6 +6,11 @@ import { cn } from '@/utils/cn'
 
 export function QueuePanel({ onClose }: { onClose?: () => void }) {
   const { queue, currentIndex, jumpTo, removeAt, moveItem } = usePlayer()
+  const currentItemRef = useRef<HTMLLIElement>(null)
+
+  useEffect(() => {
+    currentItemRef.current?.scrollIntoView({ block: 'nearest' })
+  }, [])
 
   const header = (
     <div className="flex items-center justify-between gap-3 px-4 py-3">
@@ -48,6 +54,8 @@ export function QueuePanel({ onClose }: { onClose?: () => void }) {
               'flex items-center gap-2 rounded-[14px] border border-transparent px-1.5 py-1 transition-colors',
               index === currentIndex ? 'border-accent/25 bg-accent/10' : 'hover:bg-surface-raised',
             )}
+            ref={index === currentIndex ? currentItemRef : undefined}
+            aria-current={index === currentIndex ? 'true' : undefined}
             draggable
             onDragStart={(event) => event.dataTransfer.setData('text/plain', String(index))}
             onDragOver={(event) => event.preventDefault()}
@@ -69,7 +77,7 @@ export function QueuePanel({ onClose }: { onClose?: () => void }) {
             >
               <span className={cn('truncate text-xs font-semibold', index === currentIndex && 'text-accent-text')}>{item.title}</span>
               <span className="truncate text-[11px] text-muted-foreground">
-                {item.bookTitle}{item.durationSec ? ` · ${formatDuration(item.durationSec)}` : ''}
+                {index === currentIndex ? 'قيد التشغيل · ' : ''}{item.bookTitle}{item.durationSec ? ` · ${formatDuration(item.durationSec)}` : ''}
               </span>
             </button>
             <div className="flex flex-none items-center gap-0.5">
