@@ -15,6 +15,9 @@ export function ExplorePage() {
   const q = useRouterState({ select: (state) => (state.location.search as { q?: string }).q ?? '' })
   const [query, setQuery] = useState(q)
   const [genre, setGenre] = useState('الكل')
+  const [authorFilter, setAuthorFilter] = useState('الكل')
+  const [narratorFilter, setNarratorFilter] = useState('الكل')
+  const [sort, setSort] = useState<'newest' | 'oldest' | 'title'>('newest')
   const [playError, setPlayError] = useState('')
   const booksQuery = useQuery({ queryKey: ['books'], queryFn: fetchBooks })
 
@@ -29,14 +32,31 @@ export function ExplorePage() {
     return ['الكل', ...Array.from(set)]
   }, [books])
 
+  const authors = useMemo(() => {
+    const set = new Set<string>()
+    for (const book of books) if (book.authors?.name) set.add(book.authors.name)
+    return ['الكل', ...Array.from(set).sort((a, b) => a.localeCompare(b, 'ar'))]
+  }, [books])
+
+  const narrators = useMemo(() => {
+    const set = new Set<string>()
+    for (const book of books) if (book.narrators?.name) set.add(book.narrators.name)
+    return ['الكل', ...Array.from(set).sort((a, b) => a.localeCompare(b, 'ar'))]
+  }, [books])
+
   const filtered = useMemo(() => {
-    return books.filter((book) => {
+    const result = books.filter((book) => {
       if (genre !== 'الكل' && !bookGenres(book).includes(genre)) return false
+      if (authorFilter !== 'الكل' && book.authors?.name !== authorFilter) return false
+      if (narratorFilter !== 'الكل' && book.narrators?.name !== narratorFilter) return false
       if (!query.trim()) return true
       const haystack = [book.title, bookAuthors(book), book.narrators?.name ?? '', book.description].join(' ')
       return arabicIncludes(haystack, query)
     })
-  }, [books, query, genre])
+    if (sort === 'oldest') return [...result].sort((a, b) => (a.published_at ?? '').localeCompare(b.published_at ?? ''))
+    if (sort === 'title') return [...result].sort((a, b) => a.title.localeCompare(b.title, 'ar'))
+    return [...result].sort((a, b) => (b.published_at ?? '').localeCompare(a.published_at ?? ''))
+  }, [books, query, genre, authorFilter, narratorFilter, sort])
 
   async function startBook(book: NonNullable<typeof books>[number]) {
     setPlayError('')
@@ -72,6 +92,43 @@ export function ExplorePage() {
       </div>
 
       {genres.length > 1 && <GenreChips items={genres} value={genre} onChange={setGenre} />}
+
+      <div className="flex flex-wrap items-center gap-2">
+        {authors.length > 1 && (
+          <select
+            value={authorFilter}
+            onChange={(event) => setAuthorFilter(event.target.value)}
+            aria-label="فلترة بالمؤلف"
+            className="h-11 rounded-full border border-border bg-card px-3 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {authors.map((name) => (
+              <option key={name} value={name}>{name === 'الكل' ? 'كل المؤلفين' : name}</option>
+            ))}
+          </select>
+        )}
+        {narrators.length > 1 && (
+          <select
+            value={narratorFilter}
+            onChange={(event) => setNarratorFilter(event.target.value)}
+            aria-label="فلترة بالراوي"
+            className="h-11 rounded-full border border-border bg-card px-3 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            {narrators.map((name) => (
+              <option key={name} value={name}>{name === 'الكل' ? 'كل الرواة' : name}</option>
+            ))}
+          </select>
+        )}
+        <select
+          value={sort}
+          onChange={(event) => setSort(event.target.value as 'newest' | 'oldest' | 'title')}
+          aria-label="ترتيب النتائج"
+          className="h-11 rounded-full border border-border bg-card px-3 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <option value="newest">الأحدث الأول</option>
+          <option value="oldest">الأقدم الأول</option>
+          <option value="title">أبجديًا</option>
+        </select>
+      </div>
 
       <FormError message={playError} />
 
