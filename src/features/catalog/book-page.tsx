@@ -184,56 +184,61 @@ export function BookPage() {
         <CoverArt title={book.title} coverPath={book.cover_path} className="w-full rounded-[14px] shadow-[var(--shadow-soft)] md:w-[clamp(150px,22vw,230px)] md:flex-none" />
         <div className="min-w-0 flex-1">
           <p className="mb-1.5 text-[11px] font-semibold text-accent-text">{bookGenres(book).join(' · ') || 'كتب صوتية'}</p>
-          <h1 className="mb-1 mt-0 font-display text-[22px] leading-tight md:text-[clamp(27px,4vw,42px)]">{book.title}</h1>
-          <p className="m-0 text-xs font-semibold md:text-sm">
+          <h1 className="mb-1 mt-0 line-clamp-2 max-md:h-[56px] font-display text-[22px] leading-tight md:text-[clamp(27px,4vw,42px)]">{book.title}</h1>
+          <p className="m-0 truncate text-xs font-semibold md:text-sm">
             {bookAuthors(book)}
             {book.narrators?.name ? ` · بصوت ${book.narrators.name}` : ''}
           </p>
           <p className="mt-1.5 text-[11px] text-muted-foreground md:text-xs">
             {chapters.length} فصول{totalDuration ? ` · ${formatLongDuration(totalDuration)}` : ''}
           </p>
-          <p className="mb-0 mt-2.5 line-clamp-3 max-w-[58ch] text-xs leading-relaxed text-muted-foreground md:mt-3.5 md:line-clamp-none md:text-sm">
+          <p className="mb-0 mt-2.5 line-clamp-3 max-w-[58ch] text-xs leading-relaxed text-muted-foreground max-md:h-[60px] md:mt-3.5 md:line-clamp-none md:text-sm">
             {book.description}
           </p>
-          <div className="mt-3 flex flex-wrap gap-2 md:mt-4">
+          <div className="mt-3 grid grid-cols-2 gap-2 md:mt-4 md:flex md:flex-wrap">
             <Button
               type="button"
-              className="h-11 flex-1 px-3 text-xs md:flex-none md:px-5 md:text-sm"
+              className="col-span-2 h-11 min-w-0 justify-start overflow-hidden px-3 text-xs md:flex-none md:justify-center md:px-5 md:text-sm"
               onClick={() => void startFrom(activeChapter, latestProgress?.position_sec ?? 0)}
               disabled={!chapters.length}
             >
               <Play size={17} fill="currentColor" />
-              {latestProgress ? `أكمل ${chapters.find((c) => c.id === activeChapter)?.title || 'الاستماع'}` : 'ابدأ الاستماع'}
+              <span className="min-w-0 truncate">{latestProgress ? 'أكمل الاستماع' : 'ابدأ الاستماع'}</span>
             </Button>
             <Button
               type="button"
               variant={isFavorite ? 'secondary' : 'outline'}
-              className={cn('h-11 flex-1 px-3 text-xs md:flex-none md:px-5 md:text-sm', isFavorite && 'border border-accent/30 text-accent-text')}
+              className={cn('h-11 min-w-0 gap-1.5 px-2 text-xs md:flex-none md:gap-2 md:px-5 md:text-sm', isFavorite && 'border border-accent/30 text-accent-text')}
               onClick={() => void onFavorite()}
               disabled={favoriteBusy}
             >
               <Heart size={17} fill={isFavorite ? 'currentColor' : 'none'} />
-              {isFavorite ? 'في المفضلة' : 'المفضلة'}
+              <span className="truncate">{isFavorite ? 'في المفضلة' : 'المفضلة'}</span>
             </Button>
             {downloaded ? (
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 flex-1 px-3 text-xs md:flex-none md:px-5 md:text-sm"
+                className="h-11 min-w-0 gap-1.5 px-2 text-xs md:flex-none md:gap-2 md:px-5 md:text-sm"
                 onClick={() => void onRemoveDownload()}
               >
-                <Trash2 size={17} /> متاح بدون نت · حذف
+                <Trash2 size={17} />
+                <span className="truncate max-md:hidden">متاح بدون نت · حذف</span>
+                <span className="truncate md:hidden">حذف التنزيل</span>
               </Button>
             ) : (
               <Button
                 type="button"
                 variant="outline"
-                className="h-11 flex-1 px-3 text-xs md:flex-none md:px-5 md:text-sm"
+                className="h-11 min-w-0 gap-1.5 px-2 text-xs md:flex-none md:gap-2 md:px-5 md:text-sm"
                 onClick={() => void onDownload()}
                 disabled={Boolean(downloadProgress) || !chapters.length}
               >
                 <Download size={17} />
-                {downloadProgress ? `جارٍ التنزيل ${downloadProgress.done}/${downloadProgress.total}` : 'تنزيل بدون نت'}
+                <span className="truncate md:hidden">{downloadProgress ? `${downloadProgress.done}/${downloadProgress.total}` : 'تنزيل'}</span>
+                <span className="truncate max-md:hidden">
+                  {downloadProgress ? `جارٍ التنزيل ${downloadProgress.done}/${downloadProgress.total}` : 'تنزيل بدون نت'}
+                </span>
               </Button>
             )}
           </div>
