@@ -6,8 +6,9 @@ import { fetchBooks } from '@/services/api'
 import { bookAuthors, bookGenres } from '@/utils/format'
 import { arabicIncludes } from '@/utils/normalize-arabic'
 import { usePlayActions } from '@/features/player'
-import { BookGrid } from '@/components'
-import { EmptyState, ErrorState, LoadingState } from '@/components'
+import { BookGrid, EmptyState, ErrorState, LoadingState } from '@/components'
+import { Input } from '@/components/ui/input'
+import { FormError, GenreChips, SectionHead } from '@/features/catalog/catalog-ui'
 
 export function ExplorePage() {
   const { playBook } = usePlayActions()
@@ -50,41 +51,31 @@ export function ExplorePage() {
   if (booksQuery.isError) return <ErrorState message="تعذر تحميل المكتبة" onRetry={() => void booksQuery.refetch()} />
 
   return (
-    <div className="explore-page">
-      <div className="page-heading">
+    <div className="flex flex-col gap-5">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="eyebrow">المكتبة</p>
-          <h1>استكشف</h1>
+          <p className="mb-1.5 text-[11px] font-semibold text-accent-text">المكتبة</p>
+          <h1 className="m-0 font-display text-[clamp(24px,2.6vw,34px)] leading-tight text-balance">استكشف</h1>
         </div>
       </div>
 
-      <div className="explore-search">
+      <div className="flex min-h-12 items-center gap-2.5 rounded-full border border-border bg-card px-4 text-muted-foreground max-md:sticky max-md:top-[72px] max-md:z-[15] max-md:bg-card/95 max-md:backdrop-blur-md">
         <Search size={18} aria-hidden="true" />
-        <input
+        <Input
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="ابحث بعنوان، مؤلف، أو راوي…"
           aria-label="بحث في الكتب"
+          className="h-auto rounded-full border-0 bg-transparent px-0 py-0 focus-visible:ring-0"
         />
       </div>
 
-      {genres.length > 1 && (
-        <div className="genre-chips" role="tablist" aria-label="التصنيفات">
-          {genres.map((item) => (
-            <button key={item} type="button" role="tab" aria-selected={genre === item} className={`genre-chip ${genre === item ? 'is-active' : ''}`} onClick={() => setGenre(item)}>
-              {item}
-            </button>
-          ))}
-        </div>
-      )}
+      {genres.length > 1 && <GenreChips items={genres} value={genre} onChange={setGenre} />}
 
-      {playError && <p className="form-error" role="alert">{playError}</p>}
+      <FormError message={playError} />
 
-      <div className="section-head">
-        <h2>النتائج</h2>
-        <span className="muted-line">{filtered.length} كتاب</span>
-      </div>
+      <SectionHead title="النتائج" meta={`${filtered.length} كتاب`} />
       {filtered.length ? <BookGrid books={filtered} onPlay={(book) => void startBook(book)} /> : <EmptyState title="مفيش نتائج" note="جرّب كلمة تانية أو غيّر التصنيف." />}
     </div>
   )
