@@ -30,7 +30,26 @@ Source: `Tokens.dc.html` from the supplied design export. The interface is Arabi
 - Minimum touch target: `44px`.
 - Motion: `180ms cubic-bezier(0.2, 0, 0, 1)`; honour `prefers-reduced-motion`.
 
+## Layout tokens
+
+- `--sidebar-width: 236px` — desktop feature rail.
+- `--player-width: 340px` — persistent player column, shown only while something is playing.
+- `--content-max-width: 1320px` — main content canvas.
+- Breakpoints: `760px` (mobile), `1180px` (tablet/desktop rail switch).
+- Z-index scale: scrim `28`, mini player `29`, mobile nav `30`, overlays `50`.
+
 ## Implementation
 
-The tokens live in `src/styles.css` as CSS custom properties, with the light palette under
-`:root[data-theme='light']`.
+- Tokens: `src/libs/ui/styles/tokens.css` (dark + `:root[data-theme='light']`).
+- Tailwind mapping: `src/libs/ui/styles/tailwind.css`.
+- Reset, scrollbars and motion: `src/libs/ui/styles/global.css`.
+- Primitives: `src/libs/ui/components/*` exported from `src/libs/ui/index.ts`.
+- Feature CSS consumes the tokens; never raw hex for new UI.
+
+## Interface rules
+
+- One primary accent action per surface; secondary actions use outline/ghost.
+- Mobile: floating bottom nav + mini player above safe area; 44px touch targets; 16px inputs.
+- Desktop: expanded RTL sidebar on the right, search field in the top bar, content canvas in the middle, player column on the left only while playing.
+- Arabic display headings use `text-wrap: balance`; timecodes are `dir="ltr"`.
+- Motion is 160–320ms ease-out and must respect `prefers-reduced-motion`.
