@@ -5,7 +5,7 @@ import { Bookmark, Download, Heart, Headphones, Play, Trash2 } from 'lucide-reac
 import { deleteBookmark, fetchBookmarks, fetchFavorites, fetchProgress } from '@/services/api'
 import { useAuth } from '@/features/auth'
 import { usePlayActions } from '@/features/player'
-import { formatDuration } from '@/utils/format'
+import { countLabel, formatDuration } from '@/utils/format'
 import type { Book } from '@/types'
 import { BookGrid } from '@/components'
 import { CoverArt } from '@/components'
@@ -116,7 +116,8 @@ export function LibraryPage() {
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="مكتبتي">
+      <div className="relative max-md:-mx-4">
+        <div className="flex items-center gap-1.5 overflow-x-auto px-0 pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-md:scroll-px-4 max-md:px-4" role="tablist" aria-label="مكتبتي">
         {tabs.map(({ id, label, icon: Icon, count }) => (
           <button
             key={id}
@@ -124,8 +125,8 @@ export function LibraryPage() {
             role="tab"
             aria-selected={tab === id}
             className={cn(
-              'inline-flex min-h-11 items-center gap-[7px] whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition-colors',
-              tab === id ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground hover:text-foreground',
+              'inline-flex min-h-11 shrink-0 snap-start items-center gap-[7px] whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition-colors',
+              tab === id ? 'bg-primary text-primary-foreground' : 'bg-card text-foreground/70 hover:text-foreground',
             )}
             onClick={() => setTab(id)}
           >
@@ -143,6 +144,8 @@ export function LibraryPage() {
             </span>
           </button>
         ))}
+        </div>
+        <span className="pointer-events-none absolute inset-y-0 left-0 w-6 bg-gradient-to-l from-transparent to-background md:hidden" aria-hidden="true" />
       </div>
 
       {error && <p className={errorClass} role="alert">{error}</p>}
@@ -158,11 +161,16 @@ export function LibraryPage() {
                 const percent = Math.min(100, (row.position_sec / Math.max(chapter.duration_sec ?? 1, 1)) * 100)
                 return (
                   <li key={row.chapter_id} className="flex items-center gap-3 rounded-[var(--radius-md)] border border-border bg-card p-2.5">
-                    <CoverArt title={book.title} coverPath={book.cover_path} className="w-12 shrink-0 rounded-[7px]" />
+                    <CoverArt title={book.title} coverPath={book.cover_path} showTitle={false} className="w-12 shrink-0 rounded-[7px]" />
                     <div className="min-w-0 flex-1">
-                      <Link to="/books/$slug" params={{ slug: book.slug }} className="block truncate text-[13px] font-semibold leading-[1.45]">{book.title}</Link>
-                      <p className="mx-0 mb-[7px] mt-[3px] text-[11px] text-muted-foreground">{chapter.title} · {formatDuration(row.position_sec)} / {formatDuration(chapter.duration_sec)}</p>
-                      <div className="h-1 overflow-hidden rounded-full bg-border"><span className="block h-full rounded-[inherit] bg-primary" style={{ width: `${percent}%` }} /></div>
+                      <Link to="/books/$slug" params={{ slug: book.slug }} className="flex min-h-11 items-center">
+                        <span className="truncate text-[13px] font-semibold leading-[1.45]">{book.title}</span>
+                      </Link>
+                      <p className="mx-0 mb-[7px] mt-[3px] flex min-w-0 items-center gap-2 text-[11px] text-muted-foreground">
+                        <span className="min-w-0 truncate">{chapter.title}</span>
+                        <span className="shrink-0 tabular-nums" dir="ltr">{formatDuration(row.position_sec)} / {formatDuration(chapter.duration_sec)}</span>
+                      </p>
+                      <div className="h-1.5 overflow-hidden rounded-full bg-foreground/15"><span className="block h-full rounded-[inherit] bg-primary" style={{ width: `${percent}%`, minWidth: percent > 0 ? 4 : 0 }} /></div>
                     </div>
                     <button type="button" className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-transform active:scale-95" onClick={() => void resume(chapter.id, row.position_sec, book.slug)} aria-label={`أكمل ${book.title}`}>
                       <Play size={17} fill="currentColor" />
@@ -184,11 +192,11 @@ export function LibraryPage() {
           <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {downloads.map((book) => (
               <li key={book.slug} className="flex items-center gap-2.5 rounded-[var(--radius-md)] border border-border bg-card p-2.5">
-                <CoverArt title={book.title} coverPath={book.coverPath} className="w-12 shrink-0 rounded-[7px]" />
+                <CoverArt title={book.title} coverPath={book.coverPath} showTitle={false} className="w-12 shrink-0 rounded-[7px]" />
                 <div className="min-w-0 flex-1">
                   <Link to="/books/$slug" params={{ slug: book.slug }} className="block truncate text-[13px] font-semibold leading-[1.45]">{book.title}</Link>
                   <p className="m-0 mt-0.5 truncate text-[11px] text-muted-foreground">
-                    {book.chapters.length} فصل{book.author ? ` · ${book.author}` : ''} · {formatBytes(book.bytes)}
+                    {countLabel(book.chapters.length, { one: 'فصل واحد', two: 'فصلان', few: '{n} فصول', many: '{n} فصلًا' })}{book.author ? ` · ${book.author}` : ''} · {formatBytes(book.bytes)}
                   </p>
                 </div>
                 <button

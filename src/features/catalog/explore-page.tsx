@@ -3,7 +3,7 @@ import { Search } from 'lucide-react'
 import { useRouterState } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { fetchBooks } from '@/services/api'
-import { bookAuthors, bookGenres } from '@/utils/format'
+import { bookAuthors, bookGenres, countLabel } from '@/utils/format'
 import { arabicIncludes } from '@/utils/normalize-arabic'
 import { usePlayActions } from '@/features/player'
 import { BookGrid, EmptyState, ErrorState, LoadingState } from '@/components'
@@ -87,7 +87,10 @@ export function ExplorePage() {
           onChange={(event) => setQuery(event.target.value)}
           placeholder="ابحث بعنوان، مؤلف، أو راوي…"
           aria-label="بحث في الكتب"
-          className="h-auto rounded-full border-0 bg-transparent px-0 py-0 focus-visible:ring-0"
+          enterKeyHint="search"
+          autoComplete="off"
+          spellCheck={false}
+          className="h-11 min-w-0 rounded-full border-0 bg-transparent px-0 py-0 focus-visible:ring-0"
         />
       </div>
 
@@ -132,7 +135,7 @@ export function ExplorePage() {
 
       <FormError message={playError} />
 
-      <SectionHead title="النتائج" meta={`${filtered.length} كتاب`} />
+      <SectionHead title="النتائج" meta={countLabel(filtered.length, { one: 'كتاب واحد', two: 'كتابان', few: '{n} كتب', many: '{n} كتابًا' })} />
       {filtered.length ? <BookGrid books={filtered} onPlay={(book) => void startBook(book)} /> : <EmptyState title="مفيش نتائج" note="جرّب كلمة تانية أو غيّر التصنيف." />}
     </div>
   )

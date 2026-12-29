@@ -37,7 +37,7 @@ const sidebarActionClass =
   'h-11 w-full justify-start gap-2.5 rounded-xl px-3 text-xs font-semibold text-muted-foreground hover:bg-surface-raised hover:text-foreground [&_svg]:size-[18px]'
 
 const mobileNavLinkClass =
-  'flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-[3px] rounded-[var(--radius-md)] px-1 py-1.5 text-[10px] font-medium text-muted-foreground transition-[background-color,color,transform] duration-200 aria-[current=page]:bg-[color-mix(in_srgb,var(--accent)_13%,transparent)] aria-[current=page]:text-accent-text'
+  'flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-[3px] rounded-[var(--radius-md)] px-1 py-1.5 text-[11px] font-medium text-muted-foreground transition-[background-color,color,transform] duration-200 aria-[current=page]:bg-[color-mix(in_srgb,var(--accent)_13%,transparent)] aria-[current=page]:text-accent-text'
 
 function useTheme() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -145,7 +145,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <div className="flex min-h-dvh min-w-0 flex-col max-[760px]:h-dvh max-[760px]:min-h-0 max-[760px]:overflow-hidden">
         <header className={cn('sticky top-0 z-[15] flex min-h-[58px] shrink-0 items-center justify-between gap-4 border-b border-b-transparent bg-[color-mix(in_srgb,var(--bg)_90%,transparent)] px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-[18px] min-[761px]:min-h-16 min-[761px]:border-b-[color-mix(in_srgb,var(--border)_55%,transparent)] min-[761px]:bg-[color-mix(in_srgb,var(--bg)_86%,transparent)] min-[761px]:px-6 min-[761px]:py-2.5 min-[1181px]:px-8', isNowPlaying && 'max-[760px]:hidden')}>
-          <Link to="/" className="min-[761px]:hidden" aria-label="أصداء — الرئيسية">
+          <Link to="/" className="inline-flex min-h-11 items-center min-[761px]:hidden" aria-label="أصداء — الرئيسية">
             <Logo compact />
           </Link>
           <TopbarSearch />
@@ -175,6 +175,17 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </Link>
               </Button>
             )}
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="rounded-xl text-muted-foreground hover:bg-surface-raised hover:text-foreground min-[761px]:hidden"
+              onClick={toggle}
+              aria-label={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
+              title={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
+            >
+              {theme === 'dark' ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
+            </Button>
             <Link
               to="/signin"
               className="group grid size-11 place-items-center rounded-full"

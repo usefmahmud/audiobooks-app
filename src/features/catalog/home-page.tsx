@@ -5,7 +5,7 @@ import { Play } from 'lucide-react'
 import { fetchAlbums, fetchBooks, fetchFeaturedBook, fetchProgress } from '@/services/api'
 import { useAuth } from '@/features/auth'
 import { usePlayActions } from '@/features/player'
-import { bookGenres, formatDuration } from '@/utils/format'
+import { bookGenres, countLabel, formatDuration } from '@/utils/format'
 import { BookGrid, CoverArt, EmptyState, ErrorState, LoadingState } from '@/components'
 import { HeroCarousel } from '@/features/catalog/hero-carousel'
 import { FormError, GenreChips, SectionHead } from '@/features/catalog/catalog-ui'
@@ -17,6 +17,8 @@ export function HomePage() {
   const [activeGenre, setActiveGenre] = useState('الكل')
   const [playing, setPlaying] = useState<string | null>(null)
   const [playError, setPlayError] = useState('')
+  const hour = new Date().getHours()
+  const greeting = hour >= 5 && hour < 12 ? 'صباح الخير' : hour >= 12 && hour < 18 ? 'مساء الخير' : 'سهرة هادئة'
 
   const booksQuery = useQuery({ queryKey: ['books'], queryFn: fetchBooks })
   const albumsQuery = useQuery({ queryKey: ['albums'], queryFn: fetchAlbums })
@@ -92,7 +94,7 @@ export function HomePage() {
     <div className="flex flex-col gap-6 max-md:gap-6">
       <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="mb-1.5 text-[11px] font-semibold text-accent-text">صباح الخير{profile?.name ? `، ${profile.name}` : ''}</p>
+          <p className="mb-1.5 text-[11px] font-semibold text-accent-text">{greeting}{profile?.name ? `، ${profile.name}` : ''}</p>
           <h1 className="m-0 font-display text-[clamp(24px,2.6vw,34px)] leading-tight text-balance">حكايات ترافقك في طريق العودة</h1>
         </div>
       </div>
@@ -117,15 +119,18 @@ export function HomePage() {
               return (
                 <article key={row.chapter_id} className="flex items-center gap-3 rounded-[14px] bg-card p-3 max-md:flex-[0_0_86%] max-md:snap-start">
                   <Link to="/books/$slug" params={{ slug: book.slug }} className="flex-none">
-                    <CoverArt title={book.title} coverPath={book.cover_path} className="w-14 rounded-lg" />
+                    <CoverArt title={book.title} coverPath={book.cover_path} showTitle={false} className="w-14 rounded-lg" />
                   </Link>
                   <div className="min-w-0 flex-1">
-                    <Link to="/books/$slug" params={{ slug: book.slug }} className="block truncate text-[13px] font-semibold">{book.title}</Link>
-                    <p className="mb-2 mt-0.5 truncate text-[11px] text-muted-foreground">
-                      {chapter.title} · <span dir="ltr">{formatDuration(row.position_sec)} / {formatDuration(chapter.duration_sec)}</span>
+                    <Link to="/books/$slug" params={{ slug: book.slug }} className="flex min-h-11 items-center">
+                      <span className="truncate text-[13px] font-semibold">{book.title}</span>
+                    </Link>
+                    <p className="mb-2 mt-0.5 flex min-w-0 items-center gap-2 text-[11px] text-muted-foreground">
+                      <span className="min-w-0 truncate">{chapter.title}</span>
+                      <span className="shrink-0 tabular-nums" dir="ltr">{formatDuration(row.position_sec)} / {formatDuration(chapter.duration_sec)}</span>
                     </p>
-                    <div className="h-1 overflow-hidden rounded-full bg-border" aria-label={`تقدم ${book.title}`}>
-                      <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+                    <div className="h-1.5 overflow-hidden rounded-full bg-foreground/15" aria-label={`تقدم ${book.title}`}>
+                      <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%`, minWidth: percent > 0 ? 4 : 0 }} />
                     </div>
                   </div>
                   <button type="button" className="grid size-11 flex-none place-items-center rounded-full bg-primary text-primary-foreground active:scale-95" onClick={() => void resumeRow(row)} aria-label={`أكمل ${book.title}`}>
@@ -141,7 +146,7 @@ export function HomePage() {
       <section className="flex flex-col gap-3">
         <SectionHead
           title="كتب جديدة"
-          action={<Link to="/explore" className="text-xs font-semibold text-accent-text">عرض الكل</Link>}
+          action={<Link to="/explore" className="-my-2 inline-flex min-h-11 items-center text-xs font-semibold text-accent-text">عرض الكل</Link>}
         />
         {visibleBooks.length ? <BookGrid books={visibleBooks} layout="row" onPlay={(book) => void startBook(book)} /> : <EmptyState title="مفيش كتب في التصنيف ده لسه." />}
       </section>
@@ -150,17 +155,17 @@ export function HomePage() {
         <section className="flex flex-col gap-3">
           <SectionHead
             title="ألبومات مختارة"
-            action={<Link to="/explore" className="text-xs font-semibold text-accent-text">عرض الكل</Link>}
+            action={<Link to="/explore" className="-my-2 inline-flex min-h-11 items-center text-xs font-semibold text-accent-text">عرض الكل</Link>}
           />
           <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3 max-md:flex max-md:gap-3 max-md:overflow-x-auto max-md:-mx-4 max-md:snap-x max-md:snap-proximity max-md:scroll-px-4 max-md:px-4 max-md:pb-2.5 max-md:[scrollbar-width:none]">
             {albums.map((album) => {
               const count = album.album_books?.length ?? 0
               return (
                 <Link key={album.id} to="/albums/$slug" params={{ slug: album.slug }} className="flex items-center gap-3 rounded-[14px] bg-card p-3 transition-transform active:scale-[0.98] max-md:flex-[0_0_78%] max-md:snap-start">
-                  <CoverArt title={album.title} coverPath={album.cover_path} className="w-[66px] flex-none rounded-xl" />
+                  <CoverArt title={album.title} coverPath={album.cover_path} showTitle={false} className="w-[66px] flex-none rounded-xl" />
                   <div className="min-w-0">
                     <strong className="block truncate font-display text-sm">{album.title}</strong>
-                    <p className="mt-0.5 text-[11px] text-muted-foreground">{count} {count === 1 ? 'كتاب' : 'كتب'}</p>
+                    <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{countLabel(count, { one: 'كتاب واحد', two: 'كتابان', few: '{n} كتب', many: '{n} كتابًا' })}</p>
                   </div>
                 </Link>
               )
