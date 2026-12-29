@@ -61,7 +61,7 @@ export function TransportControls({ variant = 'panel' }: TransportControlsProps)
           aria-label="عشوائي"
           aria-pressed={shuffle}
           title="عشوائي"
-          className={cn(BASE_BUTTON, secondarySize, shuffle && ACTIVE_BUTTON, 'hidden sm:grid')}
+          className={cn(BASE_BUTTON, secondarySize, shuffle && ACTIVE_BUTTON)}
         >
           <Shuffle size={18} aria-hidden="true" />
         </button>
@@ -144,7 +144,7 @@ export function TransportControls({ variant = 'panel' }: TransportControlsProps)
           aria-label={repeatLabel}
           aria-pressed={repeat !== 'off'}
           title={repeatLabel}
-          className={cn(BASE_BUTTON, secondarySize, repeat !== 'off' && ACTIVE_BUTTON, 'hidden sm:grid')}
+          className={cn(BASE_BUTTON, secondarySize, repeat !== 'off' && ACTIVE_BUTTON)}
         >
           {repeat === 'chapter' ? <Repeat1 size={18} aria-hidden="true" /> : <Repeat size={18} aria-hidden="true" />}
         </button>

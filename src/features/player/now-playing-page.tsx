@@ -17,7 +17,7 @@ import { PlayerError } from '@/features/player/player-error'
 import { useIsMobile } from '@/features/player/use-is-mobile'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
+import { PlayerSheet } from '@/features/player/player-sheet'
 
 export function NowPlayingPage() {
   const { user } = useAuth()
@@ -196,25 +196,24 @@ export function NowPlayingPage() {
 
       <QueueDrawer open={isMobile && queueOpen} onOpenChange={setQueueOpen} />
 
-      <Sheet open={bookmarkOpen} onOpenChange={setBookmarkOpen}>
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>احفظ اللحظة دي</SheetTitle>
-            <SheetDescription>هنحفظ مكانك الحالي في الفصل ده مع ملاحظة اختيارية.</SheetDescription>
-          </SheetHeader>
-          <Input
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            placeholder="ملاحظة اختيارية…"
-            aria-label="ملاحظة العلامة"
-            className="h-11 rounded-[14px]"
-          />
-          {bookmarkState && <p className="mb-0 mt-2 text-[11px] text-muted-foreground" role="status">{bookmarkState}</p>}
-          <Button type="button" className="mt-3 h-11 w-full text-sm" onClick={() => void onBookmark()}>
-            <BookmarkPlus size={17} /> حفظ العلامة
-          </Button>
-        </SheetContent>
-      </Sheet>
+      <PlayerSheet
+        open={bookmarkOpen}
+        onOpenChange={setBookmarkOpen}
+        title="احفظ اللحظة دي"
+        description="هنحفظ مكانك الحالي في الفصل ده مع ملاحظة اختيارية."
+      >
+        <Input
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          placeholder="ملاحظة اختيارية…"
+          aria-label="ملاحظة العلامة"
+          className="h-11 rounded-[14px]"
+        />
+        {bookmarkState && <p className="mb-0 mt-2 text-[11px] text-muted-foreground" role="status">{bookmarkState}</p>}
+        <Button type="button" className="mt-3 h-11 w-full text-sm" onClick={() => void onBookmark()}>
+          <BookmarkPlus size={17} /> حفظ العلامة
+        </Button>
+      </PlayerSheet>
     </section>
   )
 }
