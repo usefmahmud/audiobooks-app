@@ -2,10 +2,13 @@
 
 Arabic-first audiobook platform built with TanStack Router, React 19, Vite and Supabase.
 
+> Built end-to-end by **Mueen (Ma'en)**, Yousef's personal assistant — architecture, design system, frontend, backend integration, admin dashboard, PWA, testing and deployment.
+
 ## Documentation
 
 - [Product requirements](docs/BRD.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [RADIO system design](docs/RADIO.md)
 - [Design tokens](docs/DESIGN-TOKENS.md)
 
 ## Features
@@ -24,9 +27,11 @@ Arabic-first audiobook platform built with TanStack Router, React 19, Vite and S
 ```bash
 npm install
 npm run dev       # Vite on http://127.0.0.1:5173
-npm test          # admin helper unit tests
+npm test          # unit tests
 npm run typecheck
+npm run arch:check
 npm run build
+npm run verify    # arch + typecheck + tests + build
 ```
 
 Copy `.env.example` to `.env` and fill:
