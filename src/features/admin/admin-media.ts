@@ -1,4 +1,4 @@
-import { supabase } from '@/libs/api/client'
+import { supabase } from '@/services/api/client'
 import { fileExtension } from '@/features/admin/admin-utils'
 
 const MAX_COVER_BYTES = 8 * 1024 * 1024

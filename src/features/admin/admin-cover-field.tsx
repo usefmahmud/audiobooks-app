@@ -2,7 +2,9 @@ import { useId, useState } from 'react'
 import { ImagePlus, LoaderCircle, X } from 'lucide-react'
 import { uploadCover } from '@/features/admin/admin-media'
 import { errorMessage } from '@/features/admin/admin-utils'
-import { CoverArt } from '@/shared-features/catalog-ui'
+import { CoverArt } from '@/components'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/utils/cn'
 
 type CoverFieldProps = {
   title: string
@@ -31,23 +33,30 @@ export function CoverField({ title, value, onChange, disabled = false }: CoverFi
   }
 
   return (
-    <div className="admin-cover-field">
-      <div className="admin-cover-preview">
+    <div className="mb-3 flex flex-col gap-2.5">
+      <div className="w-[min(170px,70%)]">
         <CoverArt title={title || 'غلاف'} coverPath={value} />
       </div>
-      <div className="admin-cover-actions">
-        <label
-          htmlFor={inputId}
-          className={`admin-btn admin-btn--secondary admin-btn--sm${locked ? ' is-disabled' : ''}`}
+      <div className="flex flex-wrap items-center gap-1.5">
+        <Button
+          asChild
+          variant="secondary"
+          size="sm"
           aria-disabled={locked}
-        >
-          {busy ? (
-            <LoaderCircle size={14} className="admin-spin" aria-hidden="true" />
-          ) : (
-            <ImagePlus size={14} aria-hidden="true" />
+          className={cn(
+            'h-11 cursor-pointer gap-1.5 px-3 text-xs',
+            locked && 'pointer-events-none opacity-50',
           )}
-          {busy ? 'جارٍ رفع الغلاف…' : value ? 'تغيير الغلاف' : 'رفع غلاف'}
-        </label>
+        >
+          <label htmlFor={inputId}>
+            {busy ? (
+              <LoaderCircle size={14} className="animate-spin" aria-hidden="true" />
+            ) : (
+              <ImagePlus size={14} aria-hidden="true" />
+            )}
+            {busy ? 'جارٍ رفع الغلاف…' : value ? 'تغيير الغلاف' : 'رفع غلاف'}
+          </label>
+        </Button>
         <input
           id={inputId}
           className="sr-only"
@@ -61,9 +70,11 @@ export function CoverField({ title, value, onChange, disabled = false }: CoverFi
           }}
         />
         {value && !busy && (
-          <button
+          <Button
             type="button"
-            className="admin-btn admin-btn--ghost admin-btn--sm"
+            variant="ghost"
+            size="sm"
+            className="h-11 gap-1.5 px-3 text-xs text-muted-foreground hover:text-foreground"
             onClick={() => {
               setError('')
               onChange(null)
@@ -72,11 +83,14 @@ export function CoverField({ title, value, onChange, disabled = false }: CoverFi
           >
             <X size={14} aria-hidden="true" />
             إزالة
-          </button>
+          </Button>
         )}
       </div>
       {error && (
-        <p className="admin-alert admin-alert--error" role="alert">
+        <p
+          role="alert"
+          className="rounded-[var(--radius-sm)] bg-red-500/15 px-2.5 py-2 text-xs leading-normal text-[light-dark(#9f1c14,#ffb4b4)]"
+        >
           {error}
         </p>
       )}
