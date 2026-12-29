@@ -28,7 +28,7 @@ export function Waveform({ progress, duration, onSeek, bars = 56, className }: W
   return (
     <div
       className={cn(
-        'group/wave flex h-16 w-full sm:h-24 lg:h-28 cursor-pointer touch-none select-none items-center gap-[2px] rounded-[var(--radius-md)] outline-none sm:h-28 sm:gap-[3px]',
+        'group/wave flex h-14 w-full sm:h-24 lg:h-28 cursor-pointer touch-none select-none items-center gap-[2px] rounded-[var(--radius-md)] outline-none sm:h-28 sm:gap-[3px]',
         'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background',
         className,
       )}
