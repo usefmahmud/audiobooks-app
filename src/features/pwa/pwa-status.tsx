@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { RefreshCw, WifiOff, X } from 'lucide-react'
+import { RefreshCw, Share2, WifiOff, X } from 'lucide-react'
 import { useServiceWorkerUpdate } from '@/features/pwa/use-service-worker-update'
 
 function useOnline() {
@@ -17,6 +17,24 @@ function useOnline() {
   return online
 }
 
+const IOS_HINT_KEY = 'audiobooks-ios-install-hint'
+
+function shouldShowIosHint() {
+  if (typeof navigator === 'undefined') return false
+  try {
+    if (localStorage.getItem(IOS_HINT_KEY)) return false
+  } catch {
+    return false
+  }
+  const ua = navigator.userAgent
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+  const standalone =
+    window.matchMedia('(display-mode: standalone)').matches ||
+    Boolean((navigator as Navigator & { standalone?: boolean }).standalone)
+  const safari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS/.test(ua)
+  return ios && safari && !standalone
+}
+
 type PwaStatusProps = {
   isMobile: boolean
   hasMiniPlayer: boolean
@@ -28,8 +46,18 @@ export function PwaStatus({ isMobile, hasMiniPlayer, isNowPlaying }: PwaStatusPr
   const online = useOnline()
   const { updateAvailable, applyUpdate } = useServiceWorkerUpdate()
   const [dismissed, setDismissed] = useState(false)
+  const [iosHint, setIosHint] = useState(() => shouldShowIosHint())
 
-  if (online && !updateAvailable) return null
+  if (online && !updateAvailable && !iosHint) return null
+
+  function dismissIosHint() {
+    try {
+      localStorage.setItem(IOS_HINT_KEY, '1')
+    } catch {
+      // Ignore storage failures.
+    }
+    setIosHint(false)
+  }
 
   const bottom = !isMobile
     ? '1.5rem'
@@ -48,6 +76,28 @@ export function PwaStatus({ isMobile, hasMiniPlayer, isNowPlaying }: PwaStatusPr
         >
           <WifiOff size={14} aria-hidden="true" className="text-accent-text" />
           <span>مفيش نت — بتتصفح النسخة المحفوظة.</span>
+        </div>
+      )}
+      {iosHint && (
+        <div
+          role="status"
+          className="pointer-events-auto flex w-full max-w-[430px] items-center gap-2 rounded-[18px] border border-border bg-popover/95 p-2.5 text-xs shadow-2xl backdrop-blur-xl"
+        >
+          <span className="grid size-10 flex-none place-items-center rounded-full bg-surface-raised text-accent-text" aria-hidden="true">
+            <Share2 size={17} />
+          </span>
+          <p className="m-0 min-w-0 flex-1 leading-snug text-foreground">
+            عشان تثبت أصداء على الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».
+          </p>
+          <button
+            type="button"
+            onClick={dismissIosHint}
+            aria-label="إغلاق تعليمات التثبيت"
+            title="إغلاق"
+            className="grid size-11 flex-none place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground"
+          >
+            <X size={16} />
+          </button>
         </div>
       )}
       {updateAvailable && !dismissed && (
