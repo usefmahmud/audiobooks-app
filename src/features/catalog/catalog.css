@@ -1,0 +1,485 @@
+.explore-page,
+.book-page,
+.album-page,
+.library-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.explore-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.explore-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--text);
+}
+
+.book-hero,
+.album-hero {
+  display: flex;
+  align-items: flex-start;
+  gap: 24px;
+  padding: 24px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.book-hero-cover,
+.album-hero-cover {
+  width: clamp(150px, 22vw, 230px);
+  aspect-ratio: 3 / 4.2;
+  border-radius: var(--radius-md);
+  flex: none;
+  box-shadow: var(--shadow-soft);
+}
+
+.album-hero-cover {
+  aspect-ratio: 1;
+  border-radius: var(--radius-lg);
+}
+
+.book-hero-copy,
+.album-hero-copy {
+  flex: 1;
+  min-width: 0;
+  padding-top: 4px;
+}
+
+.book-hero-copy h1,
+.album-hero-copy h1 {
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+  font-size: clamp(27px, 4vw, 42px);
+  line-height: 1.2;
+}
+
+.book-byline {
+  margin: 0;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.book-facts {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.book-description {
+  margin: 14px 0 0;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 58ch;
+}
+
+.book-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.book-actions .primary-btn,
+.book-actions .secondary-btn {
+  min-height: 44px;
+}
+
+.secondary-btn.is-favorite {
+  color: var(--accent-text);
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--border));
+}
+
+.chapter-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.chapter-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.chapter-row:last-child {
+  border-bottom: 0;
+}
+
+.chapter-row.is-current {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.chapter-index {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  flex: none;
+}
+
+.chapter-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.chapter-copy strong {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.chapter-copy span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.chapter-play {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--surface-raised);
+  color: var(--text);
+  flex: none;
+}
+
+.chapter-play:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.book-bookmarks {
+  padding-top: 4px;
+}
+
+.bookmark-add-row {
+  display: flex;
+  gap: 8px;
+}
+
+.bookmark-add-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  outline: 0;
+}
+
+.bookmark-add-row .secondary-btn {
+  min-height: 42px;
+  padding: 0 13px;
+}
+
+.bookmark-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bookmark-list button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  text-align: start;
+  color: var(--text);
+  font-size: 12px;
+}
+
+.bookmark-list button:hover {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--border));
+}
+
+.bookmark-list button > span {
+  color: var(--accent-text);
+  font-weight: 600;
+  font-size: 12px;
+  flex: none;
+}
+
+.bookmark-list strong {
+  font-weight: 600;
+}
+
+.bookmark-list em {
+  margin-inline-start: auto;
+  color: var(--muted);
+  font-style: normal;
+  font-size: 11px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bookmark-list svg {
+  flex: none;
+  color: var(--muted);
+}
+
+.album-book-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.album-book-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.album-book-cover {
+  flex: none;
+}
+
+.album-book-cover .cover-art {
+  width: 48px;
+  height: 62px;
+  aspect-ratio: auto;
+  border-radius: 7px;
+}
+
+.album-book-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.album-book-copy p {
+  margin: 3px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.album-hero-copy p:not(.eyebrow) {
+  margin: 0;
+  color: var(--muted);
+  max-width: 56ch;
+}
+
+.library-guest {
+  max-width: 440px;
+  margin: 40px auto;
+  padding: 28px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.library-guest h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+}
+
+.library-guest p {
+  margin: 0 0 8px;
+  color: var(--muted);
+}
+
+.library-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+
+.library-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.library-tab span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--surface-raised);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.library-tab.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.library-tab.is-active span {
+  background: color-mix(in srgb, var(--accent-ink) 18%, transparent);
+  color: var(--accent-ink);
+}
+
+.library-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.library-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.library-cover {
+  width: 48px;
+  aspect-ratio: 3 / 4.2;
+  border-radius: 7px;
+  flex: none;
+}
+
+.library-row-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.library-row-copy p {
+  margin: 3px 0 7px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.library-bookmarks .bookmark-list {
+  gap: 8px;
+}
+
+.library-bookmark-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.library-bookmark-row > button:first-child {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
+.bookmark-list .bookmark-delete {
+  width: 44px;
+  min-width: 44px;
+  flex: none;
+  justify-content: center;
+  padding: 0;
+  color: var(--muted);
+}
+
+.bookmark-list .bookmark-delete:hover {
+  color: #ffb4a8;
+  border-color: color-mix(in srgb, #ff5a5a 40%, var(--border));
+}
+
+@media (max-width: 760px) {
+  .book-hero,
+  .album-hero {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 16px;
+    gap: 16px;
+  }
+
+  .book-hero-cover {
+    width: 150px;
+  }
+
+  .album-hero-cover {
+    width: 170px;
+  }
+
+  .book-hero-copy h1,
+  .album-hero-copy h1 {
+    font-size: 27px;
+  }
+
+  .book-actions {
+    align-items: stretch;
+  }
+
+  .book-actions .primary-btn,
+  .book-actions .secondary-btn {
+    flex: 1;
+    justify-content: center;
+  }
+
+  .chapter-row {
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .bookmark-list button {
+    flex-wrap: wrap;
+  }
+
+  .bookmark-list em {
+    margin-inline-start: 0;
+    width: 100%;
+    white-space: normal;
+  }
+}
