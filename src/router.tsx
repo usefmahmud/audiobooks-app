@@ -2,6 +2,11 @@ import { createRootRoute, createRoute, createRouter, Link, Outlet } from '@tanst
 import { AppShell } from './components/AppShell'
 import { SignInPage } from './pages/SignInPage'
 import { NowPlayingPage } from './pages/NowPlayingPage'
+import { HomePage } from './pages/HomePage'
+import { ExplorePage } from './pages/ExplorePage'
+import { BookPage } from './pages/BookPage'
+import { AlbumPage } from './pages/AlbumPage'
+import { LibraryPage } from './pages/LibraryPage'
 
 function Placeholder({ title, note }: { title: string; note: string }) {
   return (
@@ -34,16 +39,16 @@ const rootRoute = createRootRoute({
   ),
 })
 
-const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: Home })
+const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage })
 const exploreRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/explore',
-  component: () => <Placeholder title="استكشف" note="البحث والتصنيفات قادمين." />,
+  component: ExplorePage,
 })
 const libraryRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/library',
-  component: () => <Placeholder title="مكتبتي" note="المفضلة والعلامات قادمين." />,
+  component: LibraryPage,
 })
 const adminRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -58,12 +63,12 @@ const signinRoute = createRoute({
 const bookRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/books/$slug',
-  component: () => <Placeholder title="الكتاب" note="صفحة الكتاب قادمة." />,
+  component: BookPage,
 })
 const albumRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/albums/$slug',
-  component: () => <Placeholder title="الألبوم" note="صفحة الألبوم قادمة." />,
+  component: AlbumPage,
 })
 const nowPlayingRoute = createRoute({
   getParentRoute: () => rootRoute,
