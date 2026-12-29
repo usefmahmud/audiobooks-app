@@ -9,6 +9,7 @@ import {
   LogOut,
   Moon,
   Search,
+  UserRound,
   Settings,
   Sun,
 } from 'lucide-react'
@@ -103,8 +104,8 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span>{label}</span>
             </Link>
           ))}
-          <Link to={user ? '/library' : '/signin'} className="mobile-nav-link">
-            <LogIn size={21} aria-hidden="true" />
+          <Link to="/signin" className="mobile-nav-link">
+            <UserRound size={21} aria-hidden="true" />
             <span>حسابي</span>
           </Link>
         </nav>
