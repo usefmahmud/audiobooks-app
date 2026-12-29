@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import {
-  Bell,
   Compass,
   Home,
   LibraryBig,
@@ -81,12 +80,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Logo />
           </Link>
           <div className="topbar-actions">
-            <Link to="/explore" className="icon-button" aria-label="بحث">
-              <Search size={19} />
-            </Link>
-            <button type="button" className="icon-button" aria-label="الإشعارات">
-              <Bell size={19} />
-            </button>
+            {pathname !== '/explore' && (
+              <Link to="/explore" className="icon-button" aria-label="بحث">
+                <Search size={19} />
+              </Link>
+            )}
             <Link to="/signin" className="avatar-button" aria-label={user ? `الحساب — ${profile?.name || user.email}` : 'الحساب'} title={profile?.name || user?.email || 'الحساب'}>
               <span>{initial}</span>
             </Link>
@@ -96,6 +94,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         <main className="page-content">{children}</main>
 
         <MiniPlayer />
+
+        <div className="mobile-bottom-scrim" aria-hidden="true" />
 
         <nav className="mobile-nav" aria-label="التنقل">
           {visibleNav.slice(0, 3).map(({ to, label, icon: Icon }) => (
