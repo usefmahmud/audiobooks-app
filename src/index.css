@@ -123,10 +123,32 @@
   }
 
   @media (max-width: 760px) {
+    html,
+    body {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+
     input,
     select,
     textarea {
       font-size: 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button,
+    a,
+    [role='button'],
+    [role='tab'] {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    main {
+      -webkit-overflow-scrolling: touch;
     }
   }
 }
