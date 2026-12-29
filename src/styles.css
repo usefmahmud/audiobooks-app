@@ -56,6 +56,10 @@ body,
   min-height: 100%;
 }
 
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
   margin: 0;
   background: var(--bg);
@@ -65,6 +69,17 @@ body {
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+button,
+a,
+input,
+select,
+textarea,
+[role='button'],
+[role='slider'] {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
 }
 
 button,
