@@ -3,7 +3,7 @@
 ## Done
 - Data layer, Supabase schema/RLS/storage, seed data.
 - Auth (Google + magic link), catalogue, albums, library, bookmarks, favorites, admin dashboard.
-- Persistent player, queue, shuffle/repeat, speed 0.5×–3×, sleep timer, resume persistence, Media Session, signed-URL retry.
+- Persistent player, queue, shuffle/repeat, speed 0.5×–3× sheet, volume/mute, sleep timer, session restore after refresh/timeout retry, Media Session, signed-URL retry.
 - Feature-based source layout, kebab-case files, shadcn primitives, Tailwind v4.
 - Arabic-normalized search.
 - PWA manifest, icons and shell offline fallback.
@@ -12,7 +12,7 @@
 
 ## Next (priority order)
 1. **Playback verification on physical iOS Safari and Android Chrome** — confirm autoplay, background/lock-screen controls and signed-URL expiry on real devices.
-2. **Player polish** — queue persistence across refresh, next-chapter preload, sleep-timer fade UX and skip preference UI.
+2. **Player polish** — next-chapter preload, sleep-timer fade UX and skip preference UI.
 3. **Offline audio** — optional downloads with storage quota and explicit remove controls; keep shell offline fallback.
 4. **Bookmarks 2.0** — inline edit note, undo delete and bookmark groups by chapter.
 5. **Discovery** — narrator pages, series/collections, “because you listened” shelf from play history.
