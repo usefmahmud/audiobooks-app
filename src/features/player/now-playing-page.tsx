@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import { Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { ArrowRight, BookmarkPlus, ListMusic, Moon } from 'lucide-react'
 import { addBookmark } from '@/services/api'
 import { useAuth } from '@/features/auth'
@@ -19,6 +19,19 @@ import { useIsMobile } from '@/features/player/use-is-mobile'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { PlayerSheet } from '@/features/player/player-sheet'
+
+type DismissGesture = {
+  pointerId: number
+  startX: number
+  startY: number
+  lastY: number
+  startTime: number
+  lastTime: number
+  locked: boolean
+}
+
+const DISMISS_DISTANCE = 120
+const DISMISS_VELOCITY = 0.55
 
 export function NowPlayingPage() {
   const { user } = useAuth()
@@ -40,7 +53,20 @@ export function NowPlayingPage() {
   const [note, setNote] = useState('')
   const [bookmarkState, setBookmarkState] = useState('')
   const [bookmarkOpen, setBookmarkOpen] = useState(false)
+  const [dragY, setDragY] = useState(0)
+  const [draggingDown, setDraggingDown] = useState(false)
+  const [closing, setClosing] = useState(false)
+  const dismissGestureRef = useRef<DismissGesture | null>(null)
+  const closeTimerRef = useRef<number | null>(null)
   const isMobile = useIsMobile()
+  const navigate = useNavigate()
+  const router = useRouter()
+
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current)
+    }
+  }, [])
 
   if (!current) {
     return (
@@ -64,6 +90,90 @@ export function NowPlayingPage() {
   const circumference = 2 * Math.PI * radius
   const activeChapterId = current.chapterId
 
+  function closeNowPlaying() {
+    if (router.history.canGoBack()) router.history.back()
+    else void navigate({ to: '/', replace: true })
+  }
+
+  function resetDismissGesture() {
+    dismissGestureRef.current = null
+    setDraggingDown(false)
+    setDragY(0)
+  }
+
+  function onDismissPointerDown(event: ReactPointerEvent<HTMLElement>) {
+    if (!isMobile || closing || event.pointerType === 'mouse' || dismissGestureRef.current) return
+    const target = event.target instanceof Element ? event.target : null
+    if (target?.closest('button, a, input, textarea, select, [role="slider"], [data-swipe-ignore], [role="dialog"], [data-vaul-drawer]')) return
+    dismissGestureRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      lastY: event.clientY,
+      startTime: event.timeStamp,
+      lastTime: event.timeStamp,
+      locked: false,
+    }
+  }
+
+  function onDismissPointerMove(event: ReactPointerEvent<HTMLElement>) {
+    const gesture = dismissGestureRef.current
+    if (!gesture || gesture.pointerId !== event.pointerId) return
+    const dx = event.clientX - gesture.startX
+    const dy = event.clientY - gesture.startY
+
+    if (!gesture.locked) {
+      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return
+      // Horizontal gestures are reserved for controls/sliders; vertical down closes the player.
+      if (Math.abs(dx) > Math.abs(dy) || dy < 0) {
+        dismissGestureRef.current = null
+        return
+      }
+      gesture.locked = true
+      setDraggingDown(true)
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId)
+      } catch {
+        // Pointer may already be released on some browsers.
+      }
+    }
+
+    if (event.cancelable) event.preventDefault()
+    gesture.lastY = event.clientY
+    gesture.lastTime = event.timeStamp
+    setDragY(Math.max(0, dy))
+  }
+
+  function onDismissPointerUp(event: ReactPointerEvent<HTMLElement>) {
+    const gesture = dismissGestureRef.current
+    if (!gesture || gesture.pointerId !== event.pointerId) return
+    dismissGestureRef.current = null
+    if (!gesture.locked) {
+      setDraggingDown(false)
+      return
+    }
+    const dy = Math.max(0, gesture.lastY - gesture.startY)
+    const elapsed = Math.max(1, gesture.lastTime - gesture.startTime)
+    const velocity = dy / elapsed
+    const shouldClose = dy >= DISMISS_DISTANCE || (velocity >= DISMISS_VELOCITY && dy >= 40)
+    setDraggingDown(false)
+
+    if (shouldClose) {
+      setClosing(true)
+      setDragY(window.innerHeight)
+      closeTimerRef.current = window.setTimeout(() => {
+        closeTimerRef.current = null
+        closeNowPlaying()
+      }, 250)
+    } else {
+      setDragY(0)
+    }
+  }
+
+  function onDismissPointerCancel() {
+    resetDismissGesture()
+  }
+
   async function onBookmark() {
     if (!user) {
       setBookmarkState('سجّل دخولك الأول عشان تحفظ العلامة.')
@@ -79,7 +189,26 @@ export function NowPlayingPage() {
   }
 
   return (
-    <section className="relative mx-auto flex h-dvh w-full max-w-none flex-1 flex-col gap-3 overflow-hidden bg-card p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-[calc(0.75rem+env(safe-area-inset-top))] lg:h-auto lg:max-w-[1000px] lg:gap-7 lg:rounded-[var(--radius-lg)] lg:border lg:border-border lg:p-8 lg:pb-8">
+    <section
+      className="relative mx-auto flex h-dvh w-full max-w-none flex-1 touch-none select-none flex-col gap-3 overflow-hidden bg-card p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-[calc(0.75rem+env(safe-area-inset-top))] lg:h-auto lg:max-w-[1000px] lg:gap-7 lg:rounded-[var(--radius-lg)] lg:border lg:border-border lg:p-8 lg:pb-8"
+      style={
+        isMobile
+          ? {
+              transform: dragY ? `translateY(${dragY}px)` : undefined,
+              transition: draggingDown
+                ? 'none'
+                : closing
+                  ? 'transform 250ms cubic-bezier(0.32,0.72,0,1)'
+                  : 'transform 180ms cubic-bezier(0.2,0.8,0.2,1)',
+              opacity: closing ? 0.92 : undefined,
+            }
+          : undefined
+      }
+      onPointerDown={isMobile ? onDismissPointerDown : undefined}
+      onPointerMove={isMobile ? onDismissPointerMove : undefined}
+      onPointerUp={isMobile ? onDismissPointerUp : undefined}
+      onPointerCancel={isMobile ? onDismissPointerCancel : undefined}
+    >
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,color-mix(in_srgb,var(--accent)_18%,transparent),transparent_55%)]" aria-hidden="true" />
 
       <div className="relative z-[1] flex items-center justify-between gap-2">
@@ -167,7 +296,7 @@ export function NowPlayingPage() {
             </span>
           </div>
 
-          <div className="rounded-[16px] border border-border bg-background/40 px-2 py-0.5 lg:py-1">
+          <div className="rounded-[16px] border border-border bg-background/40 px-2 py-0.5 lg:py-1" data-swipe-ignore>
             <VolumeControl />
           </div>
 
