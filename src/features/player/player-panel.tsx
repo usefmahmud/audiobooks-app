@@ -118,9 +118,9 @@ export function PlayerPanel() {
       <TransportControls variant="panel" />
 
       <div className="flex flex-wrap items-center justify-center gap-1.5">
-        <SpeedControl className="h-10 rounded-full border border-border bg-surface-raised px-3 text-xs font-semibold text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
-        <SleepTimerControl className="h-10 rounded-full border border-border bg-surface-raised px-3 text-xs font-medium text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
-        <PlaybackOptionsControl className="h-10 rounded-full border border-border bg-surface-raised px-3 text-xs font-medium text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
+        <SpeedControl className="h-11 rounded-full border border-border bg-surface-raised px-3 text-xs font-semibold text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
+        <SleepTimerControl className="h-11 rounded-full border border-border bg-surface-raised px-3 text-xs font-medium text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
+        <PlaybackOptionsControl className="h-11 rounded-full border border-border bg-surface-raised px-3 text-xs font-medium text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
       </div>
 
       <button
