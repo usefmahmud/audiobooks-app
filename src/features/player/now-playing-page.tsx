@@ -19,6 +19,8 @@ import { useIsMobile } from '@/features/player/use-is-mobile'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { PlayerSheet } from '@/features/player/player-sheet'
+import { useToast } from '@/components/ui/toast'
+import { haptic } from '@/utils/haptics'
 
 type DismissGesture = {
   pointerId: number
@@ -59,6 +61,7 @@ export function NowPlayingPage() {
   const dismissGestureRef = useRef<DismissGesture | null>(null)
   const closeTimerRef = useRef<number | null>(null)
   const isMobile = useIsMobile()
+  const { showToast } = useToast()
   const navigate = useNavigate()
   const router = useRouter()
 
@@ -159,6 +162,7 @@ export function NowPlayingPage() {
     setDraggingDown(false)
 
     if (shouldClose) {
+      haptic(12)
       setClosing(true)
       setDragY(window.innerHeight)
       closeTimerRef.current = window.setTimeout(() => {
@@ -182,6 +186,7 @@ export function NowPlayingPage() {
     try {
       await addBookmark({ userId: user.id, chapterId: activeChapterId, positionSec: currentTime, note: note.trim() })
       setBookmarkState('اتحفظت العلامة.')
+      showToast('اتحفظت العلامة.')
       setNote('')
     } catch (err) {
       setBookmarkState(err instanceof Error ? err.message : 'تعذر حفظ العلامة')
