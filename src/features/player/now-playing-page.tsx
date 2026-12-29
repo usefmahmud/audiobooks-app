@@ -15,11 +15,11 @@ import {
   SkipBack,
   SkipForward,
 } from 'lucide-react'
-import { addBookmark } from '@/shared/lib/api'
-import { useAuth } from '@/features/auth/auth-provider'
+import { addBookmark } from '@/libs/api'
+import { useAuth } from '@/features/auth'
 import { usePlayer } from '@/features/player/player-provider'
-import { formatDuration } from '@/shared/lib/format'
-import { CoverArt } from '@/features/catalog/cover-art'
+import { formatDuration } from '@/libs/domain/format'
+import { CoverArt } from '@/shared-features/catalog-ui'
 import { QueuePanel } from '@/features/player/queue-panel'
 import { Waveform } from '@/features/player/waveform'
 import { SleepTimerControl } from '@/features/player/sleep-timer-control'

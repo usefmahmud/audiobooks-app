@@ -15,12 +15,6 @@ export function formatLongDuration(totalSeconds: number | null | undefined) {
   return `${m} د`
 }
 
-export function coverUrl(path: string | null | undefined) {
-  if (!path) return null
-  const base = import.meta.env.VITE_SUPABASE_URL as string
-  return `${base}/storage/v1/object/public/covers/${path}`
-}
-
 export function bookAuthors(book: { authors?: { name: string } | null } | null | undefined) {
   return book?.authors?.name ?? ''
 }

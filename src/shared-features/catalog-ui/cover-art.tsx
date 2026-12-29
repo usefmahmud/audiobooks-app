@@ -1,6 +1,11 @@
 import type { CSSProperties } from 'react'
 import { BookOpen } from 'lucide-react'
-import { coverUrl } from '@/shared/lib/format'
+
+function coverUrl(path: string | null | undefined) {
+  if (!path) return null
+  const base = import.meta.env.VITE_SUPABASE_URL as string
+  return `${base}/storage/v1/object/public/covers/${path}`
+}
 
 type CoverArtProps = {
   title: string

@@ -19,7 +19,7 @@ import {
   type AdminAlbumListItem,
 } from '@/features/admin/admin-api'
 import { errorMessage } from '@/features/admin/admin-utils'
-import { CoverArt } from '@/features/catalog/cover-art'
+import { CoverArt } from '@/shared-features/catalog-ui'
 
 export function AdminAlbumsPage() {
   const queryClient = useQueryClient()

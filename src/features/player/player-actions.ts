@@ -1,7 +1,7 @@
 import { usePlayer } from '@/features/player/player-provider'
-import { useAuth } from '@/features/auth/auth-provider'
-import { fetchBook, fetchChapters } from '@/shared/lib/api'
-import type { Book, Chapter } from '@/shared/lib/types'
+import { useAuth } from '@/features/auth'
+import { fetchBook, fetchChapters } from '@/libs/api'
+import type { Book, Chapter } from '@/libs/domain/types'
 import type { QueueItem } from '@/features/player/player-provider'
 
 export function chapterToQueueItem(book: Book, chapter: Chapter): QueueItem {
