@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bookmark, Heart, Headphones, Play, Trash2 } from 'lucide-react'
+import { Bookmark, Download, Heart, Headphones, Play, Trash2 } from 'lucide-react'
 import { deleteBookmark, fetchBookmarks, fetchFavorites, fetchProgress } from '@/services/api'
 import { useAuth } from '@/features/auth'
 import { usePlayActions } from '@/features/player'
@@ -12,8 +12,9 @@ import { CoverArt } from '@/components'
 import { EmptyState, ErrorState, LoadingState } from '@/components'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utils/cn'
+import { formatBytes, getDownloadedBooks, removeDownloadedBook, type DownloadedBook } from '@/features/downloads'
 
-type Tab = 'continue' | 'favorites' | 'bookmarks'
+type Tab = 'continue' | 'favorites' | 'bookmarks' | 'downloads'
 
 const errorClass = 'rounded-[var(--radius-sm)] bg-[color-mix(in_srgb,#ff5a5a_18%,transparent)] px-3 py-2.5 text-xs text-foreground'
 
@@ -24,6 +25,11 @@ export function LibraryPage() {
   const [tab, setTab] = useState<Tab>('continue')
   const [error, setError] = useState('')
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [downloads, setDownloads] = useState<DownloadedBook[]>(() => getDownloadedBooks())
+
+  useEffect(() => {
+    if (tab === 'downloads') setDownloads(getDownloadedBooks())
+  }, [tab])
 
   const progressQuery = useQuery({
     queryKey: ['progress', user?.id],
@@ -98,6 +104,7 @@ export function LibraryPage() {
     { id: 'continue', label: 'أكمل الاستماع', icon: Headphones, count: progress.length },
     { id: 'favorites', label: 'المفضلة', icon: Heart, count: favorites.length },
     { id: 'bookmarks', label: 'العلامات', icon: Bookmark, count: bookmarks.length },
+    { id: 'downloads', label: 'التحميلات', icon: Download, count: downloads.length },
   ]
 
   return (
@@ -170,6 +177,43 @@ export function LibraryPage() {
 
       {tab === 'favorites' && (
         favoriteBooks.length ? <BookGrid books={favoriteBooks} /> : <EmptyState title="مفيش كتب في المفضلة" note="دوس على قلب في أي كتاب." />
+      )}
+
+      {tab === 'downloads' && (
+        downloads.length ? (
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+            {downloads.map((book) => (
+              <li key={book.slug} className="flex items-center gap-2.5 rounded-[var(--radius-md)] border border-border bg-card p-2.5">
+                <CoverArt title={book.title} coverPath={book.coverPath} className="w-12 shrink-0 rounded-[7px]" />
+                <div className="min-w-0 flex-1">
+                  <Link to="/books/$slug" params={{ slug: book.slug }} className="block truncate text-[13px] font-semibold leading-[1.45]">{book.title}</Link>
+                  <p className="m-0 mt-0.5 text-[11px] text-muted-foreground">
+                    {book.chapters.length} فصل{book.author ? ` · ${book.author}` : ''} · {formatBytes(book.bytes)}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-transform active:scale-95"
+                  onClick={() => void resume(undefined, 0, book.slug)}
+                  aria-label={`تشغيل ${book.title} بدون نت`}
+                >
+                  <Play size={17} fill="currentColor" />
+                </button>
+                <button
+                  type="button"
+                  className="grid size-11 shrink-0 place-items-center rounded-full border border-border text-muted-foreground transition-colors hover:border-red-400/40 hover:text-[#ffb4a8]"
+                  onClick={async () => {
+                    await removeDownloadedBook(book.slug)
+                    setDownloads(getDownloadedBooks())
+                  }}
+                  aria-label={`حذف تنزيل ${book.title}`}
+                >
+                  <Trash2 size={15} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : <EmptyState title="مفيش تحميلات" note="نزّل أي كتاب من صفحته عشان تسمعه بدون نت." />
       )}
 
       {tab === 'bookmarks' && (

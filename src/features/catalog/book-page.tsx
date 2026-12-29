@@ -1,7 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useParams } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, Bookmark, Heart, Play, Trash2 } from 'lucide-react'
+import { ArrowRight, Bookmark, Download, Heart, Play, Trash2 } from 'lucide-react'
 import {
   addBookmark,
   deleteBookmark,
@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SectionHead } from '@/features/catalog/catalog-ui'
 import { cn } from '@/utils/cn'
+import { downloadBookAudio, isBookDownloaded, removeDownloadedBook } from '@/features/downloads'
 
 export function BookPage() {
   const { slug } = useParams({ strict: false }) as { slug: string }
@@ -33,6 +34,15 @@ export function BookPage() {
   const [bookmarkNote, setBookmarkNote] = useState('')
   const [bookmarkState, setBookmarkState] = useState('')
   const [deletingBookmarkId, setDeletingBookmarkId] = useState<string | null>(null)
+  const [downloaded, setDownloaded] = useState(() => isBookDownloaded(slug))
+  const [downloadProgress, setDownloadProgress] = useState<{ done: number; total: number } | null>(null)
+  const [downloadError, setDownloadError] = useState('')
+
+  useEffect(() => {
+    setDownloaded(isBookDownloaded(slug))
+    setDownloadProgress(null)
+    setDownloadError('')
+  }, [slug])
 
   const bookQuery = useQuery({ queryKey: ['book', slug], queryFn: () => fetchBook(slug) })
   const book = bookQuery.data
@@ -82,6 +92,34 @@ export function BookPage() {
       await playBook(book, chapterId, startAt)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'تعذر تشغيل الكتاب')
+    }
+  }
+
+  async function onDownload() {
+    if (!book || !chapters.length) return
+    if (!user) {
+      window.location.assign(`/signin?next=${encodeURIComponent(location.pathname)}`)
+      return
+    }
+    setDownloadError('')
+    setDownloadProgress({ done: 0, total: chapters.length })
+    try {
+      await downloadBookAudio(book, chapters, (done, total) => setDownloadProgress({ done, total }))
+      setDownloaded(true)
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : 'تعذر تنزيل الكتاب')
+    } finally {
+      setDownloadProgress(null)
+    }
+  }
+
+  async function onRemoveDownload() {
+    setDownloadError('')
+    try {
+      await removeDownloadedBook(book?.slug ?? slug)
+      setDownloaded(false)
+    } catch (err) {
+      setDownloadError(err instanceof Error ? err.message : 'تعذر حذف التنزيل')
     }
   }
 
@@ -177,8 +215,32 @@ export function BookPage() {
               <Heart size={17} fill={isFavorite ? 'currentColor' : 'none'} />
               {isFavorite ? 'في المفضلة' : 'المفضلة'}
             </Button>
+            {downloaded ? (
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 flex-1 px-3 text-xs md:flex-none md:px-5 md:text-sm"
+                onClick={() => void onRemoveDownload()}
+              >
+                <Trash2 size={17} /> متاح بدون نت · حذف
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                className="h-11 flex-1 px-3 text-xs md:flex-none md:px-5 md:text-sm"
+                onClick={() => void onDownload()}
+                disabled={Boolean(downloadProgress) || !chapters.length}
+              >
+                <Download size={17} />
+                {downloadProgress ? `جارٍ التنزيل ${downloadProgress.done}/${downloadProgress.total}` : 'تنزيل بدون نت'}
+              </Button>
+            )}
           </div>
           {error && <p role="alert" className="mt-3 rounded-[var(--radius-sm)] bg-red-500/15 px-3 py-2.5 text-xs text-foreground">{error}</p>}
+          {downloadError && (
+            <p role="alert" className="mt-3 rounded-[var(--radius-sm)] bg-red-500/15 px-3 py-2.5 text-xs text-foreground">{downloadError}</p>
+          )}
         </div>
       </section>
 
