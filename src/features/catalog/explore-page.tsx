@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
-import { useSearch } from '@tanstack/react-router'
+import { useRouterState } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { fetchBooks } from '@/services/api'
 import { bookAuthors, bookGenres } from '@/utils/format'
@@ -12,15 +12,15 @@ import { FormError, GenreChips, SectionHead } from '@/features/catalog/catalog-u
 
 export function ExplorePage() {
   const { playBook } = usePlayActions()
-  const search = useSearch({ strict: false }) as { q?: string }
-  const [query, setQuery] = useState(search.q ?? '')
+  const q = useRouterState({ select: (state) => (state.location.search as { q?: string }).q ?? '' })
+  const [query, setQuery] = useState(q)
   const [genre, setGenre] = useState('الكل')
   const [playError, setPlayError] = useState('')
   const booksQuery = useQuery({ queryKey: ['books'], queryFn: fetchBooks })
 
   useEffect(() => {
-    if (typeof search.q === 'string') setQuery(search.q)
-  }, [search.q])
+    setQuery(q)
+  }, [q])
 
   const books = booksQuery.data ?? []
   const genres = useMemo(() => {
