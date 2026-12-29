@@ -10,8 +10,12 @@ import type { Book } from '@/types'
 import { BookGrid } from '@/components'
 import { CoverArt } from '@/components'
 import { EmptyState, ErrorState, LoadingState } from '@/components'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/utils/cn'
 
 type Tab = 'continue' | 'favorites' | 'bookmarks'
+
+const errorClass = 'rounded-[var(--radius-sm)] bg-[color-mix(in_srgb,#ff5a5a_18%,transparent)] px-3 py-2.5 text-xs text-foreground'
 
 export function LibraryPage() {
   const { user } = useAuth()
@@ -52,12 +56,16 @@ export function LibraryPage() {
 
   if (!user) {
     return (
-      <section className="library-guest">
-        <span className="player-empty-icon" aria-hidden="true"><Headphones size={24} /></span>
-        <p className="eyebrow">مكتبتي</p>
-        <h1>مكتبتك مستنياك</h1>
-        <p>سجّل دخولك عشان تشوف اللي كنت بتسمعه، مفضلتك، وعلاماتك.</p>
-        <Link to="/signin" className="primary-btn">تسجيل الدخول</Link>
+      <section className="mx-auto my-10 flex max-w-[440px] flex-col items-start gap-2 rounded-[var(--radius-lg)] border border-border bg-card p-7">
+        <span className="grid size-[52px] place-items-center rounded-full bg-surface text-accent-text" aria-hidden="true">
+          <Headphones size={24} />
+        </span>
+        <p className="mb-2 text-xs font-semibold text-muted-foreground">مكتبتي</p>
+        <h1 className="font-display text-[28px] font-bold leading-[1.35]">مكتبتك مستنياك</h1>
+        <p className="mb-2 text-muted-foreground">سجّل دخولك عشان تشوف اللي كنت بتسمعه، مفضلتك، وعلاماتك.</p>
+        <Button asChild className="h-[46px]">
+          <Link to="/signin">تسجيل الدخول</Link>
+        </Button>
       </section>
     )
   }
@@ -93,44 +101,63 @@ export function LibraryPage() {
   ]
 
   return (
-    <div className="library-page">
-      <div className="page-heading">
+    <div className="flex flex-col gap-5">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="eyebrow">حسابي</p>
-          <h1>مكتبتي</h1>
+          <p className="mb-1.5 text-xs font-semibold text-accent-text">حسابي</p>
+          <h1 className="font-display text-[clamp(24px,2.6vw,34px)] leading-[1.25] text-balance">مكتبتي</h1>
         </div>
       </div>
 
-      <div className="library-tabs" role="tablist" aria-label="مكتبتي">
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="مكتبتي">
         {tabs.map(({ id, label, icon: Icon, count }) => (
-          <button key={id} type="button" role="tab" aria-selected={tab === id} className={`library-tab ${tab === id ? 'is-active' : ''}`} onClick={() => setTab(id)}>
-            <Icon size={16} />
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            className={cn(
+              'inline-flex min-h-11 items-center gap-[7px] whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition-colors',
+              tab === id ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground hover:text-foreground',
+            )}
+            onClick={() => setTab(id)}
+          >
+            <Icon size={16} className="shrink-0" />
             {label}
-            <span>{count}</span>
+            <span
+              className={cn(
+                'inline-grid h-5 min-w-5 place-items-center rounded-full px-[5px] text-[10px] font-semibold',
+                tab === id
+                  ? 'bg-[color-mix(in_srgb,var(--accent-ink)_18%,transparent)] text-primary-foreground'
+                  : 'bg-surface-raised text-muted-foreground',
+              )}
+            >
+              {count}
+            </span>
           </button>
         ))}
       </div>
 
-      {error && <p className="form-error" role="alert">{error}</p>}
+      {error && <p className={errorClass} role="alert">{error}</p>}
 
       {tab === 'continue' && (
         <>
           {progressQuery.isLoading ? <LoadingState /> : progressQuery.isError ? <ErrorState message="تعذر تحميل التقدم" /> : progress.length ? (
-            <ul className="library-list">
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {progress.map((row) => {
                 const chapter = row.chapters
                 const book = chapter?.books
                 if (!chapter || !book) return null
                 const percent = Math.min(100, (row.position_sec / Math.max(chapter.duration_sec ?? 1, 1)) * 100)
                 return (
-                  <li key={row.chapter_id} className="library-row">
-                    <CoverArt title={book.title} coverPath={book.cover_path} className="library-cover" />
-                    <div className="library-row-copy">
-                      <Link to="/books/$slug" params={{ slug: book.slug }} className="book-card-title">{book.title}</Link>
-                      <p>{chapter.title} · {formatDuration(row.position_sec)} / {formatDuration(chapter.duration_sec)}</p>
-                      <div className="progress-track"><span style={{ width: `${percent}%` }} /></div>
+                  <li key={row.chapter_id} className="flex items-center gap-3 rounded-[var(--radius-md)] border border-border bg-card p-2.5">
+                    <CoverArt title={book.title} coverPath={book.cover_path} className="w-12 shrink-0 rounded-[7px]" />
+                    <div className="min-w-0 flex-1">
+                      <Link to="/books/$slug" params={{ slug: book.slug }} className="block truncate text-[13px] font-semibold leading-[1.45]">{book.title}</Link>
+                      <p className="mx-0 mb-[7px] mt-[3px] text-[11px] text-muted-foreground">{chapter.title} · {formatDuration(row.position_sec)} / {formatDuration(chapter.duration_sec)}</p>
+                      <div className="h-1 overflow-hidden rounded-full bg-border"><span className="block h-full rounded-[inherit] bg-primary" style={{ width: `${percent}%` }} /></div>
                     </div>
-                    <button type="button" className="library-play" onClick={() => void resume(chapter.id, row.position_sec, book.slug)} aria-label={`أكمل ${book.title}`}>
+                    <button type="button" className="grid size-11 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition-transform active:scale-95" onClick={() => void resume(chapter.id, row.position_sec, book.slug)} aria-label={`أكمل ${book.title}`}>
                       <Play size={17} fill="currentColor" />
                     </button>
                   </li>
@@ -147,22 +174,26 @@ export function LibraryPage() {
 
       {tab === 'bookmarks' && (
         bookmarks.length ? (
-          <ul className="bookmark-list library-bookmarks">
+          <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {bookmarks.map((bookmark) => {
               const chapter = bookmark.chapters
               const book = chapter?.books
               if (!chapter || !book) return null
               return (
-                <li key={bookmark.id} className="library-bookmark-row">
-                  <button type="button" onClick={() => void resume(bookmark.chapter_id, bookmark.position_sec, book.slug)}>
-                    <span>{formatDuration(bookmark.position_sec)}</span>
-                    <strong>{chapter.title}</strong>
-                    <em>{book.title}{bookmark.note ? ` · ${bookmark.note}` : ''}</em>
-                    <Play size={14} />
+                <li key={bookmark.id} className="flex items-stretch gap-1.5">
+                  <button
+                    type="button"
+                    className="flex min-h-11 w-full min-w-0 flex-1 items-center gap-2.5 rounded-[var(--radius-md)] border border-border bg-card px-3 py-2.5 text-start text-xs text-foreground transition-colors hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--border))]"
+                    onClick={() => void resume(bookmark.chapter_id, bookmark.position_sec, book.slug)}
+                  >
+                    <span className="shrink-0 text-xs font-semibold text-accent-text">{formatDuration(bookmark.position_sec)}</span>
+                    <strong className="font-semibold">{chapter.title}</strong>
+                    <em className="ms-auto truncate text-[11px] not-italic text-muted-foreground">{book.title}{bookmark.note ? ` · ${bookmark.note}` : ''}</em>
+                    <Play size={14} className="shrink-0 text-muted-foreground" />
                   </button>
                   <button
                     type="button"
-                    className="bookmark-delete"
+                    className="grid min-h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] border border-border bg-card p-0 text-muted-foreground transition-colors hover:border-[color-mix(in_srgb,#ff5a5a_40%,var(--border))] hover:text-[#ffb4a8] disabled:opacity-50"
                     onClick={() => void removeBookmark(bookmark.id)}
                     disabled={deletingId === bookmark.id}
                     aria-label={`حذف علامة ${chapter.title}`}
