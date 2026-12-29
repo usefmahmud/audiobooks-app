@@ -1,0 +1,81 @@
+import { useMemo, useState } from 'react'
+import { Search } from 'lucide-react'
+import { useQuery } from '@tanstack/react-query'
+import { fetchBooks } from '../lib/api'
+import { bookAuthors, bookGenres } from '../lib/format'
+import { usePlayActions } from '../lib/usePlayActions'
+import { BookGrid } from '../components/BookCard'
+import { EmptyState, ErrorState, LoadingState } from '../components/States'
+
+export function ExplorePage() {
+  const { playBook } = usePlayActions()
+  const [query, setQuery] = useState('')
+  const [genre, setGenre] = useState('الكل')
+  const [playError, setPlayError] = useState('')
+  const booksQuery = useQuery({ queryKey: ['books'], queryFn: fetchBooks })
+
+  const books = booksQuery.data ?? []
+  const genres = useMemo(() => {
+    const set = new Set<string>()
+    for (const book of books) for (const item of bookGenres(book)) set.add(item)
+    return ['الكل', ...Array.from(set)]
+  }, [books])
+
+  const filtered = useMemo(() => {
+    const term = query.trim().toLowerCase()
+    return books.filter((book) => {
+      if (genre !== 'الكل' && !bookGenres(book).includes(genre)) return false
+      if (!term) return true
+      const haystack = [book.title, bookAuthors(book), book.narrators?.name ?? '', book.description].join(' ').toLowerCase()
+      return haystack.includes(term)
+    })
+  }, [books, query, genre])
+
+  async function startBook(book: NonNullable<typeof books>[number]) {
+    setPlayError('')
+    try {
+      await playBook(book)
+    } catch (err) {
+      setPlayError(err instanceof Error ? err.message : 'تعذر تشغيل الكتاب')
+    }
+  }
+
+  if (booksQuery.isLoading) return <LoadingState />
+  if (booksQuery.isError) return <ErrorState message="تعذر تحميل المكتبة" onRetry={() => void booksQuery.refetch()} />
+
+  return (
+    <div className="explore-page">
+      <div className="page-heading">
+        <p className="eyebrow">المكتبة</p>
+        <h1>استكشف</h1>
+      </div>
+
+      <div className="explore-search">
+        <Search size={18} aria-hidden="true" />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="ابحث بعنوان، مؤلف، أو راوي…"
+          aria-label="بحث في الكتب"
+        />
+      </div>
+
+      <div className="genre-chips" role="tablist" aria-label="التصنيفات">
+        {genres.map((item) => (
+          <button key={item} type="button" role="tab" aria-selected={genre === item} className={`genre-chip ${genre === item ? 'is-active' : ''}`} onClick={() => setGenre(item)}>
+            {item}
+          </button>
+        ))}
+      </div>
+
+      {playError && <p className="form-error" role="alert">{playError}</p>}
+
+      <div className="section-head">
+        <h2>النتائج</h2>
+        <span className="muted-line">{filtered.length} كتاب</span>
+      </div>
+      {filtered.length ? <BookGrid books={filtered} onPlay={(book) => void startBook(book)} /> : <EmptyState title="مفيش نتائج" note="جرّب كلمة تانية أو غيّر التصنيف." />}
+    </div>
+  )
+}
