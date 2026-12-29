@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Gauge } from 'lucide-react'
 import { usePlayer } from '@/features/player/player-provider'
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
+import { PlayerSheet } from '@/features/player/player-sheet'
 import { cn } from '@/utils/cn'
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 3]
@@ -25,12 +25,12 @@ export function SpeedControl({ className = '' }: { className?: string }) {
         <span dir="ltr">{speed}x</span>
       </Button>
 
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>سرعة التشغيل</SheetTitle>
-            <SheetDescription>اختار السرعة المناسبة ليك. هتتحفظ على حسابك تلقائيًا.</SheetDescription>
-          </SheetHeader>
+      <PlayerSheet
+        open={open}
+        onOpenChange={setOpen}
+        title="سرعة التشغيل"
+        description="اختار السرعة المناسبة ليك. هتتحفظ على حسابك تلقائيًا."
+      >
           <div className="grid grid-cols-2 gap-2" role="group" aria-label="اختر سرعة التشغيل">
             {SPEEDS.map((value) => (
               <Button
@@ -49,8 +49,7 @@ export function SpeedControl({ className = '' }: { className?: string }) {
               </Button>
             ))}
           </div>
-        </SheetContent>
-      </Sheet>
+      </PlayerSheet>
     </>
   )
 }

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Moon } from 'lucide-react'
 import { usePlayer } from '@/features/player/player-provider'
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
+import { PlayerSheet } from '@/features/player/player-sheet'
 import { Input } from '@/components/ui/input'
 import { formatDuration } from '@/utils/format'
 import { cn } from '@/utils/cn'
@@ -40,12 +40,12 @@ export function SleepTimerControl({ className = '' }: { className?: string }) {
         <span>{label}</span>
       </Button>
 
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent>
-          <SheetHeader>
-            <SheetTitle>مؤقت النوم</SheetTitle>
-            <SheetDescription>هنوقف الصوت لوحده، ونحفظ مكانك. يمكنك الإلغاء في أي وقت.</SheetDescription>
-          </SheetHeader>
+      <PlayerSheet
+        open={open}
+        onOpenChange={setOpen}
+        title="مؤقت النوم"
+        description="هنوقف الصوت لوحده، ونحفظ مكانك. يمكنك الإلغاء في أي وقت."
+      >
 
           {sleepTimer.mode !== 'off' && (
             <div className="mb-3 flex items-center justify-between gap-3 rounded-[14px] border border-accent/25 bg-accent/10 px-3.5 py-3">
@@ -121,8 +121,7 @@ export function SleepTimerControl({ className = '' }: { className?: string }) {
               </Button>
             </div>
           </div>
-        </SheetContent>
-      </Sheet>
+      </PlayerSheet>
     </>
   )
 }
