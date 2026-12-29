@@ -5,6 +5,7 @@ import { formatDuration } from '@/utils/format'
 import { CoverArt } from '@/components/artwork/cover-art'
 import { QueuePanel } from '@/features/player/queue-panel'
 import { SleepTimerControl } from '@/features/player/sleep-timer-control'
+import { PlaybackOptionsControl } from '@/features/player/playback-options-control'
 import { SpeedControl } from '@/features/player/speed-control'
 import { TransportControls } from '@/features/player/transport-controls'
 import { VolumeControl } from '@/features/player/volume-control'
@@ -119,6 +120,7 @@ export function PlayerPanel() {
       <div className="flex flex-wrap items-center justify-center gap-1.5">
         <SpeedControl className="h-10 rounded-full border border-border bg-surface-raised px-3 text-xs font-semibold text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
         <SleepTimerControl className="h-10 rounded-full border border-border bg-surface-raised px-3 text-xs font-medium text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
+        <PlaybackOptionsControl className="h-10 rounded-full border border-border bg-surface-raised px-3 text-xs font-medium text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
       </div>
 
       <button
