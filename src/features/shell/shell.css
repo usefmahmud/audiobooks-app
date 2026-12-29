@@ -103,8 +103,8 @@ body {
 .avatar-button {
   display: inline-grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -207,6 +207,10 @@ body {
   text-align: center;
 }
 
+.mobile-bottom-scrim {
+  display: none;
+}
+
 .mobile-nav {
   display: none;
 }
@@ -255,40 +259,57 @@ body {
   }
 
   .page-content {
-    padding: 8px 16px 160px;
+    padding: 8px 16px calc(176px + env(safe-area-inset-bottom));
   }
 
   .mobile-nav {
     position: fixed;
     inset-inline: 14px;
-    bottom: 14px;
+    bottom: calc(12px + env(safe-area-inset-bottom));
     z-index: 30;
     display: flex;
-    justify-content: space-around;
+    justify-content: space-between;
     align-items: center;
-    padding: 8px 10px;
+    gap: 2px;
+    padding: 6px;
     border: 1px solid var(--border);
     border-radius: var(--radius-pill);
-    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    background: color-mix(in srgb, var(--surface) 96%, transparent);
     box-shadow: var(--shadow-soft);
     backdrop-filter: blur(18px);
+    animation: mini-in 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
 
   .mobile-nav-link {
     display: flex;
+    flex: 1;
     flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 3px;
-    min-width: 54px;
-    padding: 6px 8px;
+    min-width: 0;
+    min-height: 48px;
+    padding: 6px 4px;
     border-radius: var(--radius-md);
     color: var(--muted);
     font-size: 10px;
     font-weight: 500;
+    transition: background var(--transition), color var(--transition), transform 160ms ease;
   }
 
   .mobile-nav-link[aria-current='page'] {
     color: var(--accent-text);
     background: color-mix(in srgb, var(--accent) 13%, transparent);
+  }
+
+  .mobile-bottom-scrim {
+    display: block;
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    height: calc(102px + env(safe-area-inset-bottom));
+    z-index: 28;
+    pointer-events: none;
+    background: linear-gradient(to top, var(--bg) 30%, color-mix(in srgb, var(--bg) 72%, transparent) 68%, transparent);
   }
 }

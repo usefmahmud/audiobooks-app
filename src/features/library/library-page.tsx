@@ -95,8 +95,10 @@ export function LibraryPage() {
   return (
     <div className="library-page">
       <div className="page-heading">
-        <p className="eyebrow">حسابي</p>
-        <h1>مكتبتي</h1>
+        <div>
+          <p className="eyebrow">حسابي</p>
+          <h1>مكتبتي</h1>
+        </div>
       </div>
 
       <div className="library-tabs" role="tablist" aria-label="مكتبتي">

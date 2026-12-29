@@ -19,15 +19,23 @@ export function BookCard({ book, onPlay }: { book: Book; onPlay?: (book: Book) =
       </div>
       <div className="book-card-body">
         <Link to="/books/$slug" params={{ slug: book.slug }} className="book-card-title">{book.title}</Link>
-        <p>{bookAuthors(book)}</p>
+        <p>{bookAuthors(book)}{book.narrators?.name ? ` · ${book.narrators.name}` : ''}</p>
       </div>
     </article>
   )
 }
 
-export function BookGrid({ books, onPlay }: { books: Book[]; onPlay?: (book: Book) => void }) {
+export function BookGrid({
+  books,
+  onPlay,
+  layout = 'grid',
+}: {
+  books: Book[]
+  onPlay?: (book: Book) => void
+  layout?: 'grid' | 'row'
+}) {
   return (
-    <div className="book-grid">
+    <div className={layout === 'row' ? 'book-row swipe-row' : 'book-grid'}>
       {books.map((book) => <BookCard key={book.id} book={book} onPlay={onPlay} />)}
     </div>
   )
