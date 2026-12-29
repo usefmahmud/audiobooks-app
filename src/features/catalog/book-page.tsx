@@ -13,7 +13,7 @@ import {
   toggleFavorite,
 } from '@/services/api'
 import { useAuth } from '@/features/auth'
-import { bookAuthors, bookGenres, formatDuration, formatLongDuration } from '@/utils/format'
+import { bookAuthors, bookGenres, countLabel, formatDuration, formatLongDuration } from '@/utils/format'
 import { usePlayActions } from '@/features/player'
 import { usePlayer } from '@/features/player'
 import { CoverArt, ErrorState, LoadingState } from '@/components'
@@ -190,7 +190,7 @@ export function BookPage() {
             {book.narrators?.name ? ` · بصوت ${book.narrators.name}` : ''}
           </p>
           <p className="mt-1.5 text-[11px] text-muted-foreground md:text-xs">
-            {chapters.length} فصول{totalDuration ? ` · ${formatLongDuration(totalDuration)}` : ''}
+            {countLabel(chapters.length, { one: 'فصل واحد', two: 'فصلان', few: '{n} فصول', many: '{n} فصلًا' })}{totalDuration ? ` · ${formatLongDuration(totalDuration)}` : ''}
           </p>
           <p className="mb-0 mt-2.5 line-clamp-3 max-w-[58ch] text-xs leading-relaxed text-muted-foreground max-md:h-[60px] md:mt-3.5 md:line-clamp-none md:text-sm">
             {book.description}
@@ -211,6 +211,7 @@ export function BookPage() {
               className={cn('h-11 min-w-0 gap-1.5 px-2 text-xs md:flex-none md:gap-2 md:px-5 md:text-sm', isFavorite && 'border border-accent/30 text-accent-text')}
               onClick={() => void onFavorite()}
               disabled={favoriteBusy}
+              aria-label={isFavorite ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
             >
               <Heart size={17} fill={isFavorite ? 'currentColor' : 'none'} />
               <span className="truncate">{isFavorite ? 'في المفضلة' : 'المفضلة'}</span>
@@ -221,6 +222,7 @@ export function BookPage() {
                 variant="outline"
                 className="h-11 min-w-0 gap-1.5 px-2 text-xs md:flex-none md:gap-2 md:px-5 md:text-sm"
                 onClick={() => void onRemoveDownload()}
+                aria-label="متاح بدون نت · حذف التنزيل"
               >
                 <Trash2 size={17} />
                 <span className="truncate max-md:hidden">متاح بدون نت · حذف</span>
@@ -233,6 +235,7 @@ export function BookPage() {
                 className="h-11 min-w-0 gap-1.5 px-2 text-xs md:flex-none md:gap-2 md:px-5 md:text-sm"
                 onClick={() => void onDownload()}
                 disabled={Boolean(downloadProgress) || !chapters.length}
+                aria-label="تنزيل بدون نت للكتاب"
               >
                 <Download size={17} />
                 <span className="truncate md:hidden">{downloadProgress ? `${downloadProgress.done}/${downloadProgress.total}` : 'تنزيل'}</span>
@@ -250,7 +253,7 @@ export function BookPage() {
       </section>
 
       <section className="flex flex-col gap-3">
-        <SectionHead title="الفصول" meta={`${chapters.length} فصول`} />
+        <SectionHead title="الفصول" meta={countLabel(chapters.length, { one: 'فصل واحد', two: 'فصلان', few: '{n} فصول', many: '{n} فصلًا' })} />
         {chaptersQuery.isLoading ? <LoadingState /> : (
           <ol className="m-0 list-none overflow-hidden rounded-[14px] border border-border bg-card p-0">
             {chapters.map((chapter) => (

@@ -6,7 +6,7 @@ import { fetchAlbum, fetchChapters } from '@/services/api'
 import { useAuth } from '@/features/auth'
 import { usePlayer } from '@/features/player'
 import { chaptersToQueue } from '@/features/player'
-import { bookAuthors } from '@/utils/format'
+import { bookAuthors, countLabel } from '@/utils/format'
 import { CoverArt, ErrorState, LoadingState } from '@/components'
 import { Button } from '@/components/ui/button'
 
@@ -78,28 +78,34 @@ export function AlbumPage() {
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
           <h2 className="m-0 font-display text-[19px] font-bold leading-[1.3]">كتب الألبوم</h2>
-          <span className="text-xs text-muted-foreground">{books.length} كتب</span>
+          <span className="text-xs text-muted-foreground">{countLabel(books.length, { one: 'كتاب واحد', two: 'كتابان', few: '{n} كتب', many: '{n} كتابًا' })}</span>
         </div>
         {books.length ? (
           <div className="flex flex-col gap-2">
             {books.map((book, index) => book && (
-              <article key={book.id} className="flex items-center gap-2.5 rounded-[14px] border border-border bg-card p-2.5 md:gap-3.5 md:p-3">
-                <span className="grid size-8 flex-none place-items-center rounded-full bg-surface-raised text-[11px] font-semibold text-muted-foreground">{index + 1}</span>
-                <Link to="/books/$slug" params={{ slug: book.slug }} className="w-12 flex-none">
-                  <CoverArt title={book.title} coverPath={book.cover_path} />
-                </Link>
-                <div className="min-w-0 flex-1">
-                  <Link to="/books/$slug" params={{ slug: book.slug }} className="block truncate text-[13px] font-semibold">{book.title}</Link>
+              <article key={book.id} className="group relative flex items-center gap-2.5 rounded-[14px] border border-border bg-card p-2.5 transition-colors active:bg-surface-raised md:gap-3.5 md:p-3">
+                <span className="grid size-8 flex-none place-items-center rounded-full bg-surface-raised text-[11px] font-semibold text-muted-foreground" aria-hidden="true">{index + 1}</span>
+                <div className="aspect-[3/4.2] w-12 flex-none overflow-hidden rounded-md">
+                  <CoverArt title={book.title} coverPath={book.cover_path} showTitle={false} className="h-full w-full" />
+                </div>
+                <div className="pointer-events-none min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-semibold">{book.title}</span>
                   <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{bookAuthors(book)}</p>
                 </div>
                 <button
                   type="button"
-                  className="grid size-11 flex-none place-items-center rounded-full bg-surface-raised text-foreground transition-colors hover:bg-primary hover:text-primary-foreground active:scale-95"
+                  className="z-[2] grid size-11 flex-none place-items-center rounded-full bg-surface-raised text-foreground transition-colors hover:bg-primary hover:text-primary-foreground active:scale-95"
                   onClick={() => void playBook(book)}
                   aria-label={`تشغيل ${book.title}`}
                 >
                   <Play size={16} fill="currentColor" />
                 </button>
+                <Link
+                  to="/books/$slug"
+                  params={{ slug: book.slug }}
+                  aria-label={`افتح ${book.title}`}
+                  className="absolute inset-0 z-[1] rounded-[14px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                />
               </article>
             ))}
           </div>

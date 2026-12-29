@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { ArrowLeft, Mail, LogOut } from 'lucide-react'
+import { ArrowRight, Mail, LogOut } from 'lucide-react'
 import { useAuth } from '@/features/auth/auth-provider'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -52,15 +52,15 @@ export function SignInPage() {
     return (
       <section className="mx-auto mt-6 max-w-[460px] px-1">
         <Card className="p-7 shadow-[var(--shadow-soft)]">
-          <p className="mb-2.5 text-xs font-semibold text-accent-text">أصداء</p>
-          <h1 className="mb-2 font-display text-[clamp(25px,5vw,34px)] leading-[1.25]">
+          <p className="mb-2.5 text-xs font-semibold text-accent-text">حسابك</p>
+          <h1 className="mb-2 line-clamp-2 max-md:min-h-[63px] font-display text-[clamp(25px,5vw,34px)] leading-[1.25]">
             أهلاً بيك، {profile?.name || user.email}
           </h1>
           <p className="mb-[22px] text-muted-foreground">إنت داخل بالفعل.</p>
           <div className="flex flex-col gap-2.5">
             <Button
               type="button"
-              className="h-[46px] w-full"
+              className="h-12 w-full"
               onClick={() => {
                 if (safeNext !== '/') window.location.assign(safeNext)
                 else navigate({ to: '/library' })
@@ -68,7 +68,7 @@ export function SignInPage() {
             >
               {safeNext !== '/' ? 'كمّل لصفحتك' : 'افتح مكتبتي'}
             </Button>
-            <Button type="button" variant="secondary" className="h-[46px] w-full gap-[9px] [&_svg]:size-[17px]" onClick={() => void signOut()}>
+            <Button type="button" variant="secondary" className="h-12 w-full gap-[9px] [&_svg]:size-[17px]" onClick={() => void signOut()}>
               <LogOut size={17} aria-hidden="true" />
               تسجيل الخروج
             </Button>
@@ -81,17 +81,17 @@ export function SignInPage() {
   return (
     <section className="mx-auto mt-6 max-w-[460px] px-1">
       <Link to="/" className="mb-2.5 inline-flex min-h-11 items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground">
-        <ArrowLeft size={17} aria-hidden="true" />
+        <ArrowRight size={17} aria-hidden="true" />
         الرئيسية
       </Link>
       <Card className="p-7 shadow-[var(--shadow-soft)]">
-        <p className="mb-2.5 text-xs font-semibold text-accent-text">أصداء</p>
+        <p className="mb-2.5 text-xs font-semibold text-accent-text">أهلاً بيك</p>
         <h1 className="mb-2 font-display text-[clamp(25px,5vw,34px)] leading-[1.25]">كمّل حكايتك</h1>
-        <p className="mb-[22px] text-muted-foreground">سجّل دخولك عشان تحفظ مكانك وتضيف للمفضلة والعلامات.</p>
+        <p className="mb-[22px] text-pretty text-muted-foreground">سجّل دخولك عشان تحفظ مكانك والمفضلة والعلامات.</p>
 
         <Button
           type="button"
-          className="h-[46px] w-full gap-[9px] bg-foreground text-background hover:bg-foreground/90"
+          className="h-12 w-full gap-[9px] bg-foreground text-background hover:bg-foreground/90"
           onClick={() => void onGoogle()}
           disabled={busy !== null}
         >
@@ -107,7 +107,7 @@ export function SignInPage() {
 
         <form className="flex flex-col gap-2" onSubmit={(event) => void onMagicLink(event)}>
           <Label htmlFor="signin-email" className="mb-0.5 text-xs font-semibold">البريد الإلكتروني</Label>
-          <div className="flex h-[46px] items-center gap-2 rounded-[var(--radius-md)] border border-border bg-background px-3.5 text-muted-foreground transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
+          <div className="flex h-12 items-center gap-2 rounded-[var(--radius-md)] border border-border bg-background px-3.5 text-muted-foreground transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
             <Mail size={17} aria-hidden="true" className="shrink-0" />
             <Input
               id="signin-email"
@@ -118,10 +118,13 @@ export function SignInPage() {
               onChange={(event) => setEmail(event.target.value)}
               required
               dir="ltr"
-              className="h-auto flex-1 border-0 bg-transparent p-0 focus-visible:border-transparent focus-visible:ring-0 max-[760px]:text-base"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint="send"
+              className="h-full flex-1 border-0 bg-transparent p-0 focus-visible:border-transparent focus-visible:ring-0 max-[760px]:text-base"
             />
           </div>
-          <Button type="submit" className="mt-1 h-[46px] w-full" disabled={busy !== null || !email.trim()}>
+          <Button type="submit" className="mt-1 h-12 w-full" disabled={busy !== null || !email.trim()}>
             {busy === 'email' ? 'جارٍ الإرسال…' : 'أرسل لي رابط الدخول'}
           </Button>
         </form>

@@ -74,7 +74,7 @@ export function HeroCarousel({ books, playingId, onPlay }: HeroCarouselProps) {
                     <Play size={17} fill="currentColor" />
                     {playingId === book.id ? 'جارٍ التجهيز…' : 'ابدأ الاستماع'}
                   </Button>
-                  <Link to="/books/$slug" params={{ slug: book.slug }} className="text-[13px] text-[#f7f5f4] underline underline-offset-4 max-md:text-xs">
+                  <Link to="/books/$slug" params={{ slug: book.slug }} className="inline-flex min-h-11 items-center text-[13px] text-[#f7f5f4] underline underline-offset-4 max-md:text-xs">
                     تفاصيل الكتاب
                   </Link>
                 </div>
@@ -104,10 +104,10 @@ export function HeroCarousel({ books, playingId, onPlay }: HeroCarouselProps) {
               type="button"
               aria-label={`عرض ${book.title}`}
               aria-current={active === index ? 'true' : undefined}
-              className="grid h-11 w-6 place-items-center bg-transparent"
+              className="grid h-11 w-11 place-items-center bg-transparent"
               onClick={() => goTo(index)}
             >
-              <span className={cn('block h-[7px] rounded-full transition-all', active === index ? 'w-6 bg-primary' : 'w-[7px] bg-border')} />
+              <span className={cn('block h-[7px] rounded-full transition-all', active === index ? 'w-6 bg-primary' : 'w-[7px] bg-foreground/30')} />
             </button>
           ))}
         </div>

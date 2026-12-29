@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { ArrowDown, ArrowUp, GripVertical, ListMusic, Play, X } from 'lucide-react'
 import { usePlayer } from '@/features/player/player-provider'
-import { formatDuration } from '@/utils/format'
+import { countLabel, formatDuration } from '@/utils/format'
 import { cn } from '@/utils/cn'
 import { useIsMobile } from '@/features/player/use-is-mobile'
 
@@ -15,10 +15,14 @@ export function QueuePanel({ onClose }: { onClose?: () => void }) {
   }, [])
 
   const header = (
-    <div className="flex items-center justify-between gap-3 px-4 py-3">
+    <div className="flex items-center justify-between gap-3 border-b border-border/60 px-4 py-3">
       <strong className="flex items-center gap-2 font-display text-sm font-bold">
         القائمة
-        {queue.length > 0 && <span className="rounded-full bg-surface-raised px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">{queue.length}</span>}
+        {queue.length > 0 && (
+          <span className="rounded-full bg-surface-raised px-2 py-0.5 text-[10px] font-semibold text-muted-foreground">
+            {countLabel(queue.length, { one: 'فصل واحد', two: 'فصلان', few: '{n} فصول', many: '{n} فصلًا' })}
+          </span>
+        )}
       </strong>
       {onClose && (
         <button
@@ -89,7 +93,7 @@ export function QueuePanel({ onClose }: { onClose?: () => void }) {
                 <>
                   <button
                     type="button"
-                    className="grid size-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
+                    className="grid size-11 place-items-center rounded-full text-foreground/70 transition-colors hover:bg-surface-raised hover:text-foreground disabled:pointer-events-none disabled:opacity-25"
                     onClick={() => moveItem(index, index - 1)}
                     disabled={index === 0}
                     aria-label={`تحريك ${item.title} لأعلى`}
@@ -98,7 +102,7 @@ export function QueuePanel({ onClose }: { onClose?: () => void }) {
                   </button>
                   <button
                     type="button"
-                    className="grid size-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
+                    className="grid size-11 place-items-center rounded-full text-foreground/70 transition-colors hover:bg-surface-raised hover:text-foreground disabled:pointer-events-none disabled:opacity-25"
                     onClick={() => moveItem(index, index + 1)}
                     disabled={index === queue.length - 1}
                     aria-label={`تحريك ${item.title} لأسفل`}
@@ -119,7 +123,7 @@ export function QueuePanel({ onClose }: { onClose?: () => void }) {
               <button
                 type="button"
                 className={cn(
-                  'place-items-center rounded-full text-muted-foreground transition-colors hover:bg-red-500/15 hover:text-[#ffb4a8]',
+                  'place-items-center rounded-full text-[#ff9d92]/80 transition-colors hover:bg-red-500/15 hover:text-[#ffb4a8]',
                   isMobile ? 'grid size-11' : 'grid size-9',
                 )}
                 onClick={() => removeAt(index)}

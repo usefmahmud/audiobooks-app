@@ -7,6 +7,16 @@ export function formatDuration(totalSeconds: number | null | undefined) {
   return `${m}:${String(s).padStart(2, '0')}`
 }
 
+export function countLabel(
+  count: number,
+  forms: { one: string; two: string; few: string; many: string },
+) {
+  if (count === 1) return forms.one
+  if (count === 2) return forms.two
+  if (count >= 3 && count <= 10) return forms.few.replace('{n}', String(count))
+  return forms.many.replace('{n}', String(count))
+}
+
 export function formatLongDuration(totalSeconds: number | null | undefined) {
   const seconds = Math.max(0, Math.round(totalSeconds ?? 0))
   const h = Math.floor(seconds / 3600)

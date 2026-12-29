@@ -6,24 +6,17 @@ import { bookAuthors } from '@/utils/format'
 
 export function BookCard({ book, onPlay }: { book: Book; onPlay?: (book: Book) => void }) {
   return (
-    <article className="group min-w-0 max-md:flex-[0_0_140px] max-md:snap-start">
-      <div className="relative">
-        <Link
-          to="/books/$slug"
-          params={{ slug: book.slug }}
-          aria-label={`افتح ${book.title}`}
-          className="block aspect-[3/4.2] w-full overflow-hidden rounded-md transition-transform active:scale-[0.96]"
-        >
-          <CoverArt
-            title={book.title}
-            coverPath={book.cover_path}
-            className="h-full w-full shadow-[0_10px_26px_rgba(0,0,0,0.16)] transition-transform duration-200 group-hover:-translate-y-0.5"
-          />
-        </Link>
+    <article className="group relative min-w-0 max-md:flex-[0_0_140px] max-md:snap-start">
+      <div className="relative aspect-[3/4.2] w-full overflow-hidden rounded-md">
+        <CoverArt
+          title={book.title}
+          coverPath={book.cover_path}
+          className="h-full w-full shadow-[0_10px_26px_rgba(0,0,0,0.16)] transition-transform duration-200 group-hover:-translate-y-0.5 group-active:scale-[0.97]"
+        />
         {onPlay && (
           <button
             type="button"
-            className="absolute bottom-2 start-2 grid size-11 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_8px_20px_rgba(0,0,0,0.28)] transition-transform active:scale-95 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
+            className="absolute bottom-2 start-2 z-[2] grid size-11 place-items-center rounded-full bg-primary text-primary-foreground shadow-[0_8px_20px_rgba(0,0,0,0.28)] transition-transform active:scale-95 md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100"
             aria-label={`تشغيل ${book.title}`}
             onClick={() => onPlay(book)}
           >
@@ -31,15 +24,19 @@ export function BookCard({ book, onPlay }: { book: Book; onPlay?: (book: Book) =
           </button>
         )}
       </div>
-      <div className="pt-2">
-        <Link to="/books/$slug" params={{ slug: book.slug }} className="block truncate text-[13px] font-semibold leading-[1.45] max-md:text-xs">
-          {book.title}
-        </Link>
+      <div className="pointer-events-none pt-2">
+        <span className="block truncate text-[13px] font-semibold leading-[1.45] max-md:text-xs">{book.title}</span>
         <p className="mt-0.5 truncate text-[11px] text-muted-foreground">
           {bookAuthors(book)}
           {book.narrators?.name ? ` · ${book.narrators.name}` : ''}
         </p>
       </div>
+      <Link
+        to="/books/$slug"
+        params={{ slug: book.slug }}
+        aria-label={`افتح ${book.title}`}
+        className="absolute inset-0 z-[1] rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      />
     </article>
   )
 }
