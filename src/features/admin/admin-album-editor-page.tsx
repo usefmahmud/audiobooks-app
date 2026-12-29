@@ -19,10 +19,16 @@ import {
   publishedAtFor,
   type AdminStatus,
 } from '@/features/admin/admin-utils'
-import { slugify } from '@/libs/domain/format'
+import { slugify } from '@/utils/format'
 import { setAdminFlash, takeAdminFlash } from '@/features/admin/admin-flash'
-import { CoverArt } from '@/shared-features/catalog-ui'
+import { CoverArt } from '@/components'
 import { CoverField } from '@/features/admin/admin-cover-field'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Textarea } from '@/components/ui/textarea'
 
 type AlbumFormState = {
   title: string
@@ -46,6 +52,31 @@ const emptyForm: AlbumFormState = {
   description: '',
   status: 'draft',
 }
+
+const ALERT_ERROR =
+  'm-0 flex items-center justify-between gap-2.5 rounded-[var(--radius-sm)] bg-red-500/15 px-2.5 py-2 text-xs leading-normal text-red-200 [[data-theme=light]_&]:text-[#9f1c14]'
+const ALERT_SUCCESS =
+  'm-0 flex items-center justify-between gap-2.5 rounded-[var(--radius-sm)] bg-accent/15 px-2.5 py-2 text-xs leading-normal text-foreground'
+const LINK_BTN =
+  'cursor-pointer whitespace-nowrap border-0 bg-transparent p-0 text-[11.5px] font-semibold text-current underline underline-offset-[3px]'
+const EMPTY =
+  'rounded-[var(--radius-md)] border border-dashed border-border bg-card/55 px-3.5 py-[22px] text-center text-[12.5px] text-muted-foreground'
+const CARD =
+  'rounded-[var(--radius-md)] p-3.5 shadow-none max-[760px]:p-3'
+const FIELD = 'flex min-w-0 flex-col gap-1'
+const LABEL = 'text-[11.5px] leading-normal'
+const INPUT = 'h-9 rounded-[var(--radius-sm)] bg-background px-2.5 text-[12.5px]'
+const TEXTAREA =
+  'min-h-[92px] resize-y rounded-[var(--radius-sm)] bg-background px-2.5 py-1.5 text-[12.5px]'
+const SELECT =
+  'h-9 w-full min-w-0 rounded-[var(--radius-sm)] border border-border bg-background px-2.5 text-[12.5px] text-foreground outline-none transition-colors focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50'
+const HELP = 'text-[11px] leading-[1.45] text-muted-foreground'
+const ICON_BTN =
+  'size-[30px] rounded-[var(--radius-sm)] text-muted-foreground hover:bg-surface-raised hover:text-foreground [&_svg]:size-[15px]'
+const ICON_BTN_DANGER =
+  'size-[30px] rounded-[var(--radius-sm)] text-muted-foreground hover:bg-red-500/15 hover:text-[#ff8f8f] [[data-theme=light]_&]:hover:text-[#b42318] [&_svg]:size-[15px]'
+const TITLE_LINK =
+  'text-[12.5px] font-semibold leading-[1.45] text-foreground hover:text-accent-text'
 
 function formFromAlbum(album: AdminAlbumDetails): AlbumFormState {
   return {
@@ -250,13 +281,18 @@ export function AdminAlbumEditorPage() {
   }
 
   const pageHead = (
-    <div className="admin-page-head">
+    <div className="flex flex-wrap items-end justify-between gap-3 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-1.5">
       <div>
-        <Link to="/admin/albums" className="admin-back-link">
+        <Link
+          to="/admin/albums"
+          className="mb-1 inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
+        >
           <ArrowRight size={15} aria-hidden="true" />
           كل الألبومات
         </Link>
-        <h2>{isNew ? 'ألبوم جديد' : 'تعديل الألبوم'}</h2>
+        <h2 className="m-0 font-display text-[clamp(20px,2.2vw,24px)] font-bold leading-[1.3]">
+          {isNew ? 'ألبوم جديد' : 'تعديل الألبوم'}
+        </h2>
       </div>
     </div>
   )
@@ -265,7 +301,7 @@ export function AdminAlbumEditorPage() {
     return (
       <>
         {pageHead}
-        <div className="admin-empty">جارٍ تحميل الألبوم…</div>
+        <div className={EMPTY}>جارٍ تحميل الألبوم…</div>
       </>
     )
   }
@@ -274,11 +310,13 @@ export function AdminAlbumEditorPage() {
     return (
       <>
         {pageHead}
-        <div className="admin-alert admin-alert--error" role="alert">
-          <span>تعذر تحميل الألبوم: {errorMessage(albumQuery.error)}</span>
+        <div className={ALERT_ERROR} role="alert">
+          <span className="inline-flex items-start gap-1.5">
+            تعذر تحميل الألبوم: {errorMessage(albumQuery.error)}
+          </span>
           <button
             type="button"
-            className="admin-link-btn"
+            className={LINK_BTN}
             onClick={() => void albumQuery.refetch()}
           >
             إعادة المحاولة
@@ -293,24 +331,35 @@ export function AdminAlbumEditorPage() {
       {pageHead}
 
       <form
-        className="admin-editor"
+        className="m-0"
         noValidate
         onSubmit={(event) => {
           event.preventDefault()
           if (!saveMutation.isPending) saveMutation.mutate()
         }}
       >
-        <div className="admin-editor-grid">
-          <section className="admin-card admin-card--pad" aria-labelledby="album-info-heading">
-            <div className="admin-section-head">
-              <h3 id="album-info-heading">بيانات الألبوم</h3>
+        <div className="grid grid-cols-[minmax(0,1.45fr)_minmax(250px,0.85fr)] items-start gap-3 max-[1080px]:grid-cols-1">
+          <Card
+            role="region"
+            className={CARD}
+            aria-labelledby="album-info-heading"
+          >
+            <div className="mb-2.5 flex flex-wrap items-start justify-between gap-3">
+              <h3
+                id="album-info-heading"
+                className="m-0 text-sm font-bold leading-[1.3]"
+              >
+                بيانات الألبوم
+              </h3>
             </div>
-            <div className="admin-form-grid">
-              <div className="admin-field admin-field--full">
-                <label htmlFor="album-title">العنوان</label>
-                <input
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 max-[760px]:grid-cols-1">
+              <div className={`${FIELD} col-span-full`}>
+                <Label htmlFor="album-title" className={LABEL}>
+                  العنوان
+                </Label>
+                <Input
                   id="album-title"
-                  className="admin-input"
+                  className={INPUT}
                   value={form.title}
                   onChange={(event) => {
                     const title = event.target.value
@@ -324,11 +373,13 @@ export function AdminAlbumEditorPage() {
                   placeholder="مثال: رحلة في الأدب العربي"
                 />
               </div>
-              <div className="admin-field admin-field--full">
-                <label htmlFor="album-slug">المعرّف (slug)</label>
-                <input
+              <div className={`${FIELD} col-span-full`}>
+                <Label htmlFor="album-slug" className={LABEL}>
+                  المعرّف (slug)
+                </Label>
+                <Input
                   id="album-slug"
-                  className="admin-input"
+                  className={INPUT}
                   dir="ltr"
                   value={form.slug}
                   onChange={(event) => {
@@ -338,15 +389,17 @@ export function AdminAlbumEditorPage() {
                   maxLength={120}
                   placeholder="rihla-fi-al-adab"
                 />
-                <span className="admin-help">
+                <span className={HELP}>
                   بيظهر في رابط الألبوم. بيتولّد من العنوان، وتقدر تعدّله.
                 </span>
               </div>
-              <div className="admin-field admin-field--full">
-                <label htmlFor="album-description">الوصف</label>
-                <textarea
+              <div className={`${FIELD} col-span-full`}>
+                <Label htmlFor="album-description" className={LABEL}>
+                  الوصف
+                </Label>
+                <Textarea
                   id="album-description"
-                  className="admin-textarea"
+                  className={TEXTAREA}
                   rows={4}
                   value={form.description}
                   onChange={(event) =>
@@ -356,12 +409,21 @@ export function AdminAlbumEditorPage() {
                 />
               </div>
             </div>
-          </section>
+          </Card>
 
-          <aside className="admin-stack">
-            <section className="admin-card admin-card--pad" aria-labelledby="album-cover-heading">
-              <div className="admin-section-head">
-                <h3 id="album-cover-heading">الغلاف والحالة</h3>
+          <aside className="flex min-w-0 flex-col gap-3">
+            <Card
+              role="region"
+              className={CARD}
+              aria-labelledby="album-cover-heading"
+            >
+              <div className="mb-2.5 flex flex-wrap items-start justify-between gap-3">
+                <h3
+                  id="album-cover-heading"
+                  className="m-0 text-sm font-bold leading-[1.3]"
+                >
+                  الغلاف والحالة
+                </h3>
               </div>
               <CoverField
                 title={form.title}
@@ -369,11 +431,13 @@ export function AdminAlbumEditorPage() {
                 onChange={setCoverPath}
                 disabled={saveMutation.isPending}
               />
-              <div className="admin-field">
-                <label htmlFor="album-status">الحالة</label>
+              <div className={FIELD}>
+                <Label htmlFor="album-status" className={LABEL}>
+                  الحالة
+                </Label>
                 <select
                   id="album-status"
-                  className="admin-select"
+                  className={SELECT}
                   value={form.status}
                   onChange={(event) =>
                     setForm((previous) => ({
@@ -385,7 +449,7 @@ export function AdminAlbumEditorPage() {
                   <option value="draft">مسودة</option>
                   <option value="published">منشور</option>
                 </select>
-                <span className="admin-help">
+                <span className={HELP}>
                   {form.status === 'published'
                     ? 'هيظهر في المكتبة للجميع بعد الحفظ.'
                     : 'مش هيظهر للمستخدمين لحد ما تنشره.'}
@@ -393,24 +457,25 @@ export function AdminAlbumEditorPage() {
               </div>
 
               {formError && (
-                <p className="admin-alert admin-alert--error" role="alert">
+                <p className={`${ALERT_ERROR} mt-2.5`} role="alert">
                   {formError}
                 </p>
               )}
               {notice && (
-                <p className="admin-alert admin-alert--success" role="status">
+                <p className={`${ALERT_SUCCESS} mt-2.5`} role="status">
                   {notice}
                 </p>
               )}
 
-              <div className="admin-form-actions">
-                <button
+              <div className="mt-2.5 flex flex-wrap items-center gap-2">
+                <Button
                   type="submit"
-                  className="admin-btn admin-btn--primary"
+                  size="sm"
+                  className="flex-1 gap-1.5"
                   disabled={saveMutation.isPending}
                 >
                   {saveMutation.isPending ? (
-                    <LoaderCircle size={15} className="admin-spin" aria-hidden="true" />
+                    <LoaderCircle size={15} className="animate-spin" aria-hidden="true" />
                   ) : (
                     <Save size={15} aria-hidden="true" />
                   )}
@@ -419,53 +484,84 @@ export function AdminAlbumEditorPage() {
                     : isNew
                       ? 'إنشاء الألبوم'
                       : 'حفظ التعديلات'}
-                </button>
-                <Link to="/admin/albums" className="admin-btn admin-btn--ghost">
-                  إلغاء
-                </Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="sm"
+                  className="text-muted-foreground"
+                >
+                  <Link to="/admin/albums">إلغاء</Link>
+                </Button>
               </div>
-            </section>
+            </Card>
 
             {albumId && (
-              <section className="admin-card admin-card--pad admin-danger-zone">
-                <h3>حذف الألبوم</h3>
-                <p className="admin-sub">هيتحذف الألبوم وترتيب كتبه، والكتب نفسها هتفضل موجودة.</p>
-                <button
+              <Card
+                role="region"
+                className={`${CARD} border-red-500/35`}
+                aria-labelledby="album-delete-heading"
+              >
+                <h3
+                  id="album-delete-heading"
+                  className="m-0 mb-1 text-sm font-bold leading-[1.3]"
+                >
+                  حذف الألبوم
+                </h3>
+                <p className="mb-2.5 mt-0.5 text-xs leading-normal text-muted-foreground">
+                  هيتحذف الألبوم وترتيب كتبه، والكتب نفسها هتفضل موجودة.
+                </p>
+                <Button
                   type="button"
-                  className="admin-btn admin-btn--danger admin-btn--sm"
+                  variant="ghost"
+                  size="sm"
+                  className="h-[30px] gap-[5px] bg-red-500/15 px-2.5 text-[11.5px] text-[#ff8f8f] hover:bg-red-500/25 [[data-theme=light]_&]:text-[#b42318]"
                   onClick={handleDelete}
                   disabled={deleteMutation.isPending || saveMutation.isPending}
                 >
                   {deleteMutation.isPending ? (
-                    <LoaderCircle size={14} className="admin-spin" aria-hidden="true" />
+                    <LoaderCircle size={14} className="animate-spin" aria-hidden="true" />
                   ) : (
                     <Trash2 size={14} aria-hidden="true" />
                   )}
                   حذف الألبوم
-                </button>
-              </section>
+                </Button>
+              </Card>
             )}
           </aside>
         </div>
       </form>
 
-      <section className="admin-card admin-card--pad" aria-labelledby="album-books-heading">
-        <div className="admin-section-head">
+      <Card
+        role="region"
+        className={CARD}
+        aria-labelledby="album-books-heading"
+      >
+        <div className="mb-2.5 flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h3 id="album-books-heading">كتب الألبوم</h3>
-            <p className="admin-sub">
+            <h3
+              id="album-books-heading"
+              className="m-0 text-sm font-bold leading-[1.3]"
+            >
+              كتب الألبوم
+            </h3>
+            <p className="mt-0.5 text-xs leading-normal text-muted-foreground">
               ضيف الكتب ورتّبها بالأسهم. الترتيب بيتحفظ لما تحفظ الألبوم.
             </p>
           </div>
-          <span className="admin-count">{selectedBooks.length} كتاب</span>
+          <span className="whitespace-nowrap text-[11.5px] text-muted-foreground">
+            {selectedBooks.length} كتاب
+          </span>
         </div>
 
-        <div className="admin-inline-form">
-          <div className="admin-field admin-grow">
-            <label htmlFor="album-add-book">إضافة كتاب</label>
+        <div className="mb-2.5 flex flex-wrap items-end gap-2">
+          <div className={`${FIELD} flex-[1_1_180px]`}>
+            <Label htmlFor="album-add-book" className={LABEL}>
+              إضافة كتاب
+            </Label>
             <select
               id="album-add-book"
-              className="admin-select"
+              className={SELECT}
               value={addBookId}
               onChange={(event) => setAddBookId(event.target.value)}
               disabled={booksQuery.isPending}
@@ -485,23 +581,27 @@ export function AdminAlbumEditorPage() {
               ))}
             </select>
           </div>
-          <button
+          <Button
             type="button"
-            className="admin-btn admin-btn--secondary"
+            variant="secondary"
+            size="sm"
+            className="border border-border"
             disabled={!addBookId}
             onClick={addSelectedBook}
           >
             <Plus size={15} aria-hidden="true" />
             إضافة
-          </button>
+          </Button>
         </div>
 
         {booksQuery.isError && (
-          <div className="admin-alert admin-alert--error" role="alert">
-            <span>تعذر تحميل قائمة الكتب: {errorMessage(booksQuery.error)}</span>
+          <div className={ALERT_ERROR} role="alert">
+            <span className="inline-flex items-start gap-1.5">
+              تعذر تحميل قائمة الكتب: {errorMessage(booksQuery.error)}
+            </span>
             <button
               type="button"
-              className="admin-link-btn"
+              className={LINK_BTN}
               onClick={() => void booksQuery.refetch()}
             >
               إعادة المحاولة
@@ -510,73 +610,90 @@ export function AdminAlbumEditorPage() {
         )}
 
         {selectedBooks.length === 0 ? (
-          <div className="admin-empty">لسه مفيش كتب في الألبوم. ضيف كتب من القائمة فوق.</div>
+          <div className={EMPTY}>لسه مفيش كتب في الألبوم. ضيف كتب من القائمة فوق.</div>
         ) : (
-          <ol className="admin-order-list" aria-label="كتب الألبوم بالترتيب">
+          <ol className="m-0 flex list-none flex-col gap-1.5 p-0" aria-label="كتب الألبوم بالترتيب">
             {selectedBooks.map((book, index) => (
-              <li key={book.id} className="admin-order-item">
-                <span className="admin-order-num" aria-hidden="true">
+              <li
+                key={book.id}
+                className="flex flex-wrap items-center gap-2 rounded-[var(--radius-sm)] border border-border bg-background px-2 py-1.5"
+              >
+                <span
+                  className="inline-grid size-[22px] flex-none place-items-center rounded-[7px] bg-surface text-[10.5px] font-semibold text-muted-foreground"
+                  aria-hidden="true"
+                >
                   {index + 1}
                 </span>
                 <CoverArt
                   title={book.title}
                   coverPath={book.cover_path}
-                  className="admin-cover admin-cover--sm"
+                  className="w-7 shrink-0 gap-0 rounded-[5px] p-0 text-[0px] [&_svg]:size-[12px]"
                 />
-                <div className="admin-order-main">
+                <div className="flex min-w-0 flex-[1_1_140px] flex-col gap-px">
                   <Link
                     to="/admin/books/$bookId"
                     params={{ bookId: book.id }}
-                    className="admin-book-title"
+                    className={TITLE_LINK}
                   >
                     {book.title}
                   </Link>
-                  <span className="admin-cell-sub">{book.authors?.name || '—'}</span>
+                  <span className="block text-[11px] text-muted-foreground">
+                    {book.authors?.name || '—'}
+                  </span>
                 </div>
-                <span
-                  className={`admin-badge ${
-                    book.status === 'published' ? 'admin-badge--published' : 'admin-badge--draft'
-                  }`}
+                <Badge
+                  variant={book.status === 'published' ? 'accent' : 'secondary'}
+                  className={
+                    book.status === 'published'
+                      ? undefined
+                      : 'border-transparent bg-muted-foreground/15 text-muted-foreground'
+                  }
                 >
                   {book.status === 'published' ? 'منشور' : 'مسودة'}
-                </span>
-                <div className="admin-row-actions">
-                  <button
+                </Badge>
+                <div className="ms-auto flex items-center gap-0.5">
+                  <Button
                     type="button"
-                    className="admin-icon-btn"
+                    variant="ghost"
+                    size="icon"
+                    className={ICON_BTN}
                     aria-label={`تحريك ${book.title} لأعلى`}
                     title="تحريك لأعلى"
                     disabled={index === 0 || saveMutation.isPending}
                     onClick={() => moveSelected(index, -1)}
                   >
                     <ArrowUp size={15} aria-hidden="true" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
-                    className="admin-icon-btn"
+                    variant="ghost"
+                    size="icon"
+                    className={ICON_BTN}
                     aria-label={`تحريك ${book.title} لأسفل`}
                     title="تحريك لأسفل"
                     disabled={index === selectedBooks.length - 1 || saveMutation.isPending}
                     onClick={() => moveSelected(index, 1)}
                   >
                     <ArrowDown size={15} aria-hidden="true" />
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     type="button"
-                    className="admin-icon-btn admin-icon-btn--danger"
+                    variant="ghost"
+                    size="icon"
+                    className={ICON_BTN_DANGER}
                     aria-label={`إزالة ${book.title} من الألبوم`}
                     title="إزالة من الألبوم"
                     disabled={saveMutation.isPending}
                     onClick={() => removeSelected(book.id)}
                   >
                     <X size={15} aria-hidden="true" />
-                  </button>
+                  </Button>
                 </div>
               </li>
             ))}
           </ol>
         )}
-      </section>
+      </Card>
     </>
   )
 }
