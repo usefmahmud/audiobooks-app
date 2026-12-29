@@ -410,6 +410,32 @@
   gap: 8px;
 }
 
+.library-bookmark-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.library-bookmark-row > button:first-child {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
+.bookmark-list .bookmark-delete {
+  width: 44px;
+  min-width: 44px;
+  flex: none;
+  justify-content: center;
+  padding: 0;
+  color: var(--muted);
+}
+
+.bookmark-list .bookmark-delete:hover {
+  color: #ffb4a8;
+  border-color: color-mix(in srgb, #ff5a5a 40%, var(--border));
+}
+
 @media (max-width: 760px) {
   .book-hero,
   .album-hero {
