@@ -11,6 +11,7 @@ import {
   UserRound,
   Settings,
   Sun,
+  Download,
 } from 'lucide-react'
 import { useAuth } from '@/features/auth'
 import { Logo } from '@/features/shell/logo'
@@ -18,6 +19,7 @@ import { TopbarSearch } from '@/features/shell/topbar-search'
 import { MobileTabsPager, TAB_ROUTES } from '@/features/shell/mobile-tabs-pager'
 import { useIsMobile } from '@/features/shell/use-is-mobile'
 import { MiniPlayer, PlayerPanel, usePlayer } from '@/features/player'
+import { PwaStatus, usePwaInstall } from '@/features/pwa'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utils/cn'
 
@@ -45,6 +47,7 @@ function useTheme() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme
     localStorage.setItem('audiobooks-theme', theme)
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0F0F12' : '#FFFFFF')
   }, [theme])
   return { theme, toggle: () => setTheme((v) => (v === 'dark' ? 'light' : 'dark')) }
 }
@@ -52,6 +55,7 @@ function useTheme() {
 export function AppShell({ children }: { children: ReactNode }) {
   const { theme, toggle } = useTheme()
   const { user, profile, signOut } = useAuth()
+  const { canInstall, promptInstall } = usePwaInstall()
   const { current } = usePlayer()
   const visibleNav = navItems.filter((item) => item.to !== '/admin' || profile?.role === 'admin')
   const initial = (profile?.name || user?.email || 'أ').trim().charAt(0)
@@ -92,6 +96,19 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
         <div className="mt-auto flex flex-col gap-1 border-t border-border pt-3.5">
+          {canInstall && (
+            <Button
+              type="button"
+              variant="ghost"
+              className={sidebarActionClass}
+              onClick={() => void promptInstall()}
+              aria-label="تثبيت التطبيق"
+              title="تثبيت التطبيق"
+            >
+              <Download size={18} aria-hidden="true" />
+              <span>تثبيت التطبيق</span>
+            </Button>
+          )}
           <Button
             type="button"
             variant="ghost"
@@ -133,6 +150,19 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
           <TopbarSearch />
           <div className="ms-auto flex items-center gap-1.5">
+            {canInstall && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="rounded-xl text-muted-foreground hover:bg-surface-raised hover:text-foreground"
+                onClick={() => void promptInstall()}
+                aria-label="تثبيت التطبيق"
+                title="تثبيت التطبيق"
+              >
+                <Download size={19} />
+              </Button>
+            )}
             {pathname !== '/explore' && (
               <Button
                 asChild
@@ -173,6 +203,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
 
         {pathname !== '/now-playing' && <MiniPlayer />}
+
+        <PwaStatus isMobile={isMobile} hasMiniPlayer={Boolean(current) && pathname !== '/now-playing'} isNowPlaying={isNowPlaying} />
 
         {!isNowPlaying && (
           <div
