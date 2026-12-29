@@ -30,20 +30,15 @@ This document is the working design contract for the web and mobile audiobook ex
 ```
 app/                 router + composition
   └── features/      user-facing capabilities (catalog, player, library, auth, admin, shell)
-        └── shared-features/  reusable feature compositions (catalog-ui)
-        └── libs/    shared foundations
-              ui/       design tokens + primitives + cn (no domain/API imports)
-              domain/   models, formatting, search, business rules (no UI/API imports)
-              api/      Supabase client + query/mutation functions (may use domain)
+        └── components/ui, services/api, types, utils
 ```
 Rules:
 - Features own their UI, local hooks and state providers (`auth-provider`, `player-provider`).
-- `features/*` may import `libs/*`, `shared-features/*`, and another feature only through its `index.ts` public entry.
-- `shared-features/catalog-ui` hosts catalogue presentation used by more than one feature (cover, book card, states).
-- `libs/ui` knows nothing about books, chapters or Supabase.
-- `libs/domain` is pure TypeScript; it can be tested without React or a browser.
-- `libs/api` owns all Supabase calls; feature files do not call `supabase.from()` directly.
-- Deep imports into another feature are forbidden. `scripts/check-architecture.mjs` enforces rules and kebab-case; it runs in `npm run arch:check`.
+- `features/*` may import `components/*`, `services/*`, `types`, `utils`, and another feature only through its `index.ts` public entry.
+- `components/ui` hosts shadcn primitives and Tailwind-only styling; `components/*` hosts generic presentation (cover, book card, states).
+- `types` and `utils` stay pure. `services/api` owns all Supabase calls; feature files do not call `supabase.from()` directly.
+- No `libs/` or `shared/` folders. All component styling is Tailwind utilities; `src/index.css` is the only CSS file (Tailwind entry + tokens + base layer).
+- Deep imports into another feature are forbidden. `scripts/check-architecture.mjs` enforces rules, kebab-case and the single CSS entry; it runs in `npm run arch:check`.
 
 ### Feature shape
 Features start flat. When a feature grows, it gets **internal modules** with their own public entry points instead of artificial top-level features:
@@ -89,11 +84,11 @@ No file in a module imports `../../` parents or deep entries of another feature.
 - **Contract example:** `BookCard({ book, onPlay })`; `BookGrid({ books, layout, onPlay })`; `HeroCarousel({ books, playingId, onPlay })`.
 
 ### API contract
-- `libs/api/books.ts`: `fetchBooks`, `fetchBook(slug)`, `fetchChapters(bookId)`.
-- `libs/api/albums.ts`: `fetchAlbums`, `fetchAlbum(slug)`, `fetchGenres`, `fetchFeaturedBook`.
-- `libs/api/library.ts`: progress/favorites/bookmarks queries + mutations (`saveProgress`, `toggleFavorite`, `addBookmark`, `deleteBookmark`, `recordPlay`).
-- `libs/api/profile.ts`: `fetchProfile`, `updatePlaybackSpeed`.
-- `libs/api/storage.ts`: `createSignedAudioUrl`, `coverUrl`.
+- `services/api/books.ts`: `fetchBooks`, `fetchBook(slug)`, `fetchChapters(bookId)`.
+- `services/api/albums.ts`: `fetchAlbums`, `fetchAlbum(slug)`, `fetchGenres`, `fetchFeaturedBook`.
+- `services/api/library.ts`: progress/favorites/bookmarks queries + mutations (`saveProgress`, `toggleFavorite`, `addBookmark`, `deleteBookmark`, `recordPlay`).
+- `services/api/profile.ts`: `fetchProfile`, `updatePlaybackSpeed`.
+- `services/api/storage.ts`: `createSignedAudioUrl`, `coverUrl`.
 - `features/player/player-actions.ts`: `playChapters`, `playBook`, `playBookBySlug` (guards auth, maps book/chapters to queue items).
 
 ### States and feedback
