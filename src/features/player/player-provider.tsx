@@ -8,9 +8,8 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { createSignedAudioUrl, recordPlay, saveProgress, updatePlaybackSpeed } from '@/shared/lib/api'
-import { useAuth } from '@/features/auth/auth-provider'
-import { coverUrl } from '@/shared/lib/format'
+import { coverUrl, createSignedAudioUrl, recordPlay, saveProgress, updatePlaybackSpeed } from '@/libs/api'
+import { useAuth } from '@/features/auth'
 
 export type QueueItem = {
   chapterId: string

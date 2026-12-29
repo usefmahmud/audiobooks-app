@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
-import { fetchProfile } from '@/shared/lib/api'
-import { supabase } from '@/shared/lib/supabase'
-import type { Profile } from '@/shared/lib/types'
+import { fetchProfile } from '@/libs/api'
+import { supabase } from '@/libs/api/client'
+import type { Profile } from '@/libs/domain/types'
 
 type AuthContextValue = {
   session: Session | null

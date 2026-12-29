@@ -1,19 +1,25 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
+import { useSearch } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { fetchBooks } from '@/shared/lib/api'
-import { bookAuthors, bookGenres } from '@/shared/lib/format'
-import { arabicIncludes } from '@/shared/lib/normalize-arabic'
-import { usePlayActions } from '@/features/player/player-actions'
-import { BookGrid } from '@/features/catalog/book-card'
-import { EmptyState, ErrorState, LoadingState } from '@/features/catalog/states'
+import { fetchBooks } from '@/libs/api'
+import { bookAuthors, bookGenres } from '@/libs/domain/format'
+import { arabicIncludes } from '@/libs/domain/search/normalize-arabic'
+import { usePlayActions } from '@/features/player'
+import { BookGrid } from '@/shared-features/catalog-ui'
+import { EmptyState, ErrorState, LoadingState } from '@/shared-features/catalog-ui'
 
 export function ExplorePage() {
   const { playBook } = usePlayActions()
-  const [query, setQuery] = useState('')
+  const search = useSearch({ strict: false }) as { q?: string }
+  const [query, setQuery] = useState(search.q ?? '')
   const [genre, setGenre] = useState('الكل')
   const [playError, setPlayError] = useState('')
   const booksQuery = useQuery({ queryKey: ['books'], queryFn: fetchBooks })
+
+  useEffect(() => {
+    if (typeof search.q === 'string') setQuery(search.q)
+  }, [search.q])
 
   const books = booksQuery.data ?? []
   const genres = useMemo(() => {

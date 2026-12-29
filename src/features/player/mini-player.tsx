@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { Pause, Play, SkipForward } from 'lucide-react'
 import { usePlayer } from '@/features/player/player-provider'
-import { CoverArt } from '@/features/catalog/cover-art'
+import { CoverArt } from '@/shared-features/catalog-ui'
 
 export function MiniPlayer() {
   const { current, isPlaying, currentTime, duration, togglePlay, next } = usePlayer()

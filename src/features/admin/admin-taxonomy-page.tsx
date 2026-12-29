@@ -15,7 +15,7 @@ import {
   updateNarrator,
 } from '@/features/admin/admin-api'
 import { errorMessage } from '@/features/admin/admin-utils'
-import { slugify } from '@/shared/lib/format'
+import { slugify } from '@/libs/domain/format'
 
 type TabKey = 'authors' | 'narrators' | 'genres'
 type TaxonomyItem = { id: string; name: string; slug?: string }
