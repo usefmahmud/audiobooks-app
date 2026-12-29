@@ -46,8 +46,10 @@ export function ExplorePage() {
   return (
     <div className="explore-page">
       <div className="page-heading">
-        <p className="eyebrow">المكتبة</p>
-        <h1>استكشف</h1>
+        <div>
+          <p className="eyebrow">المكتبة</p>
+          <h1>استكشف</h1>
+        </div>
       </div>
 
       <div className="explore-search">
@@ -61,13 +63,15 @@ export function ExplorePage() {
         />
       </div>
 
-      <div className="genre-chips" role="tablist" aria-label="التصنيفات">
-        {genres.map((item) => (
-          <button key={item} type="button" role="tab" aria-selected={genre === item} className={`genre-chip ${genre === item ? 'is-active' : ''}`} onClick={() => setGenre(item)}>
-            {item}
-          </button>
-        ))}
-      </div>
+      {genres.length > 1 && (
+        <div className="genre-chips" role="tablist" aria-label="التصنيفات">
+          {genres.map((item) => (
+            <button key={item} type="button" role="tab" aria-selected={genre === item} className={`genre-chip ${genre === item ? 'is-active' : ''}`} onClick={() => setGenre(item)}>
+              {item}
+            </button>
+          ))}
+        </div>
+      )}
 
       {playError && <p className="form-error" role="alert">{playError}</p>}
 

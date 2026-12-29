@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { Play, Sparkles } from 'lucide-react'
+import { Play } from 'lucide-react'
 import { fetchAlbums, fetchBooks, fetchFeaturedBook, fetchProgress } from '@/shared/lib/api'
 import { useAuth } from '@/features/auth/auth-provider'
 import { usePlayActions } from '@/features/player/player-actions'
 import { bookGenres, formatDuration } from '@/shared/lib/format'
 import { BookGrid } from '@/features/catalog/book-card'
 import { CoverArt } from '@/features/catalog/cover-art'
+import { HeroCarousel } from '@/features/catalog/hero-carousel'
 import { ErrorState, LoadingState } from '@/features/catalog/states'
 import type { Book } from '@/shared/lib/types'
 export function HomePage() {
@@ -29,6 +30,10 @@ export function HomePage() {
   const books = booksQuery.data ?? []
   const albums = albumsQuery.data ?? []
   const featured = featuredQuery.data ?? books[0] ?? null
+  const heroBooks = useMemo(
+    () => (featured ? [featured, ...books.filter((book) => book.id !== featured.id)] : books),
+    [featured, books],
+  )
   const genres = useMemo(() => {
     const set = new Set<string>()
     for (const book of books) for (const genre of bookGenres(book)) set.add(genre)
@@ -36,9 +41,12 @@ export function HomePage() {
   }, [books])
 
   const visibleBooks = useMemo(() => {
-    if (activeGenre === 'الكل') return books
-    return books.filter((book) => bookGenres(book).includes(activeGenre))
-  }, [books, activeGenre])
+    return books.filter((book) => {
+      if (featured && book.id === featured.id) return false
+      if (activeGenre === 'الكل') return true
+      return bookGenres(book).includes(activeGenre)
+    })
+  }, [books, activeGenre, featured])
 
   const continueRows = useMemo(() => {
     const seen = new Set<string>()
@@ -87,50 +95,35 @@ export function HomePage() {
           <p className="eyebrow">صباح الخير{profile?.name ? `، ${profile.name}` : ''}</p>
           <h1>حكايات ترافقك في طريق العودة</h1>
         </div>
-        <span className="home-mark" aria-hidden="true"><Sparkles size={18} /></span>
       </div>
 
-      {featured && (
-        <section className="hero-banner" aria-labelledby="featured-title">
-          <div className="hero-copy">
-            <span className="hero-label">مختار لك</span>
-            <h2 id="featured-title">{featured.title}</h2>
-            <p>{featured.description}</p>
-            <div className="hero-actions">
-              <button type="button" className="hero-btn" onClick={() => void startBook(featured)} disabled={playing === featured.id}>
-                <Play size={17} fill="currentColor" />
-                {playing === featured.id ? 'جارٍ التجهيز…' : 'ابدأ الاستماع'}
-              </button>
-              <Link to="/books/$slug" params={{ slug: featured.slug }} className="hero-link">تفاصيل الكتاب</Link>
-            </div>
-          </div>
-          <Link to="/books/$slug" params={{ slug: featured.slug }} className="hero-cover-link" aria-label={`افتح ${featured.title}`}>
-            <CoverArt title={featured.title} coverPath={featured.cover_path} className="hero-cover" />
-          </Link>
-        </section>
+      {heroBooks.length > 0 && (
+        <HeroCarousel books={heroBooks} playingId={playing} onPlay={(book) => void startBook(book)} />
       )}
 
       {playError && <p className="form-error" role="alert">{playError}</p>}
 
-      <div className="genre-chips" role="tablist" aria-label="التصنيفات">
-        {genres.map((genre) => (
-          <button
-            key={genre}
-            type="button"
-            role="tab"
-            aria-selected={activeGenre === genre}
-            className={`genre-chip ${activeGenre === genre ? 'is-active' : ''}`}
-            onClick={() => setActiveGenre(genre)}
-          >
-            {genre}
-          </button>
-        ))}
-      </div>
+      {genres.length > 1 && (
+        <div className="genre-chips" role="tablist" aria-label="التصنيفات">
+          {genres.map((genre) => (
+            <button
+              key={genre}
+              type="button"
+              role="tab"
+              aria-selected={activeGenre === genre}
+              className={`genre-chip ${activeGenre === genre ? 'is-active' : ''}`}
+              onClick={() => setActiveGenre(genre)}
+            >
+              {genre}
+            </button>
+          ))}
+        </div>
+      )}
 
       {continueRows.length > 0 && (
         <section className="home-section">
           <div className="section-head"><h2>أكمل الاستماع</h2></div>
-          <div className="continue-grid">
+          <div className="continue-grid swipe-row">
             {continueRows.map((row) => {
               const chapter = row.chapters!
               const book = chapter.books!
@@ -163,7 +156,7 @@ export function HomePage() {
           <h2>كتب جديدة</h2>
           <Link to="/explore" className="section-link">عرض الكل</Link>
         </div>
-        {visibleBooks.length ? <BookGrid books={visibleBooks} onPlay={(book) => void startBook(book)} /> : <p className="muted-line">مفيش كتب في التصنيف ده لسه.</p>}
+        {visibleBooks.length ? <BookGrid books={visibleBooks} layout="row" onPlay={(book) => void startBook(book)} /> : <p className="muted-line">مفيش كتب في التصنيف ده لسه.</p>}
       </section>
 
       {albums.length > 0 && (
@@ -172,7 +165,7 @@ export function HomePage() {
             <h2>ألبومات مختارة</h2>
             <Link to="/explore" className="section-link">عرض الكل</Link>
           </div>
-          <div className="album-grid">
+          <div className="album-grid swipe-row">
             {albums.map((album) => {
               const count = album.album_books?.length ?? 0
               return (
