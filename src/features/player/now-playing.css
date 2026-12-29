@@ -88,6 +88,9 @@
   padding: 4px 0;
   cursor: pointer;
   direction: ltr;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .waveform-bar {
