@@ -11,14 +11,14 @@ const ExplorePage = lazy(() => import('@/features/catalog').then((module) => ({ 
 const LibraryPage = lazy(() => import('@/features/library').then((module) => ({ default: module.LibraryPage })))
 const SignInPage = lazy(() => import('@/features/auth').then((module) => ({ default: module.SignInPage })))
 
-function isHorizontalShelf(target: EventTarget | null) {
+function findHorizontalShelf(target: EventTarget | null): Element | null {
   let node = target instanceof Element ? target : null
   while (node && node !== document.body) {
     const style = getComputedStyle(node)
-    if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && node.scrollWidth > node.clientWidth + 8) return true
+    if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && node.scrollWidth > node.clientWidth + 8) return node
     node = node.parentElement
   }
-  return false
+  return null
 }
 
 const PAGE_BY_TAB: Record<TabRoute, typeof HomePage> = {
@@ -37,7 +37,7 @@ function tabIndexFor(pathname: string) {
 function watchPagerDrag(_api: unknown, event: Event) {
   const target = event.target instanceof Element ? event.target : null
   if (target?.closest('input, textarea, select, [contenteditable="true"], [role="slider"], [data-swipe-ignore]')) return false
-  if (isHorizontalShelf(target)) return false
+  if (findHorizontalShelf(target)) return false
   return true
 }
 
@@ -77,13 +77,74 @@ export function MobileTabsPager() {
     if (!emblaApi) return
     const onSelect = () => {
       const nextPath = TAB_ROUTES[emblaApi.selectedScrollSnap()]
-      if (nextPath && nextPath !== pathnameRef.current) void navigate({ to: nextPath, replace: true })
+      if (nextPath && nextPath !== pathnameRef.current) void navigate({ to: nextPath })
     }
     emblaApi.on('select', onSelect)
     return () => {
       emblaApi.off('select', onSelect)
     }
   }, [emblaApi, navigate])
+
+  // Horizontal shelves own their gesture, but when a swipe starts at a shelf
+  // edge the shelf can't move — hand that gesture off to the tab pager once.
+  useEffect(() => {
+    if (!emblaApi) return
+    const node = emblaApi.rootNode()
+    let start: { x: number; y: number; shelf: Element; scrollLeft: number } | null = null
+    let suppressClick = false
+    let clickTimer = 0
+
+    const onTouchStart = (event: TouchEvent) => {
+      const touch = event.touches[0]
+      if (!touch) return
+      const shelf = findHorizontalShelf(event.target)
+      start = shelf ? { x: touch.clientX, y: touch.clientY, shelf, scrollLeft: shelf.scrollLeft } : null
+    }
+    const onTouchEnd = (event: TouchEvent) => {
+      if (!start) return
+      const touch = event.changedTouches[0]
+      const gesture = start
+      start = null
+      if (!touch) return
+      const dx = touch.clientX - gesture.x
+      const dy = touch.clientY - gesture.y
+      const shelfMoved = Math.abs(gesture.shelf.scrollLeft - gesture.scrollLeft) > 2
+      if (shelfMoved || Math.abs(dx) < 50 || Math.abs(dy) > Math.abs(dx)) return
+      if (dx > 0) {
+        if (!emblaApi.canScrollNext()) return
+        emblaApi.scrollNext()
+      } else {
+        if (!emblaApi.canScrollPrev()) return
+        emblaApi.scrollPrev()
+      }
+      suppressClick = true
+      window.clearTimeout(clickTimer)
+      clickTimer = window.setTimeout(() => {
+        suppressClick = false
+      }, 90)
+    }
+    const onClickCapture = (event: MouseEvent) => {
+      if (!suppressClick) return
+      event.preventDefault()
+      event.stopPropagation()
+      suppressClick = false
+    }
+    const reset = () => {
+      start = null
+    }
+
+    node.addEventListener('touchstart', onTouchStart, { passive: true })
+    node.addEventListener('touchend', onTouchEnd, { passive: true })
+    node.addEventListener('touchcancel', reset, { passive: true })
+    node.addEventListener('click', onClickCapture, true)
+    return () => {
+      window.clearTimeout(clickTimer)
+      node.removeEventListener('touchstart', onTouchStart)
+      node.removeEventListener('touchend', onTouchEnd)
+      node.removeEventListener('touchcancel', reset)
+      node.removeEventListener('click', onClickCapture, true)
+    }
+  }, [emblaApi])
 
   return (
     <div className="flex h-full min-h-0 flex-1 flex-col" dir="rtl" data-mobile-tabs-pager>

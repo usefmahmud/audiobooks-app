@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { coverUrl, createSignedAudioUrl, recordPlay, saveProgress, updatePlaybackSpeed } from '@/services/api'
+import { coverUrl, createSignedAudioUrl, recordPlay, saveProgress, saveProgressKeepalive, updatePlaybackSpeed } from '@/services/api'
 import { useAuth } from '@/features/auth'
 import { nextQueueIndex } from '@/features/player/queue-utils'
 
@@ -90,6 +90,38 @@ const SLEEP_KEY = 'audiobooks-sleep-timer'
 const SKIP_KEY = 'audiobooks-skip'
 const VOLUME_KEY = 'audiobooks-volume'
 const SESSION_KEY = 'audiobooks-player-session'
+const PENDING_KEY = 'audiobooks-pending-progress'
+
+type PendingProgress = {
+  userId: string
+  chapterId: string
+  positionSec: number
+  completed?: boolean
+}
+
+function readPendingProgress(): PendingProgress[] {
+  try {
+    const raw = JSON.parse(localStorage.getItem(PENDING_KEY) || '[]') as PendingProgress[]
+    return Array.isArray(raw) ? raw.filter((item) => item && typeof item.chapterId === 'string' && typeof item.userId === 'string') : []
+  } catch {
+    return []
+  }
+}
+
+function writePendingProgress(items: PendingProgress[]) {
+  try {
+    if (items.length) localStorage.setItem(PENDING_KEY, JSON.stringify(items))
+    else localStorage.removeItem(PENDING_KEY)
+  } catch {
+    // Storage can be unavailable in private mode.
+  }
+}
+
+function queuePendingProgress(input: PendingProgress) {
+  const items = readPendingProgress().filter((item) => !(item.userId === input.userId && item.chapterId === input.chapterId))
+  items.push(input)
+  writePendingProgress(items.slice(-20))
+}
 
 type StoredSession = {
   queue: QueueItem[]
@@ -206,13 +238,20 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const item = currentRef.current
     const activeUser = userRef.current
     if (!item || !activeUser) return
-    const position = explicitPosition ?? timeRef.current
-    void saveProgress({
+    const input = {
       userId: activeUser.id,
       chapterId: item.chapterId,
-      positionSec: position,
+      positionSec: explicitPosition ?? timeRef.current,
       completed,
-    }).catch((err) => console.error('progress save failed', err))
+    }
+    if (navigator.onLine === false) {
+      queuePendingProgress(input)
+      return
+    }
+    void saveProgress(input).catch((err) => {
+      console.error('progress save failed', err)
+      queuePendingProgress(input)
+    })
   }, [])
 
   const playQueue = useCallback((items: QueueItem[], startIndex = 0, startAt = 0) => {
@@ -405,14 +444,53 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [user, current, isPlaying, persistProgress])
 
   useEffect(() => {
-    const flush = () => persistProgress()
+    const flush = () => {
+      const item = currentRef.current
+      const activeUser = userRef.current
+      if (!item || !activeUser) return
+      const input = { userId: activeUser.id, chapterId: item.chapterId, positionSec: timeRef.current }
+      if (navigator.onLine === false) {
+        queuePendingProgress(input)
+        return
+      }
+      // keepalive fetch survives the pagehide/beforeunload teardown.
+      saveProgressKeepalive(input)
+    }
     window.addEventListener('pagehide', flush)
     window.addEventListener('beforeunload', flush)
     return () => {
       window.removeEventListener('pagehide', flush)
       window.removeEventListener('beforeunload', flush)
     }
-  }, [persistProgress])
+  }, [])
+
+  useEffect(() => {
+    if (!user || navigator.onLine === false) return
+    let cancelled = false
+    const flushPending = async () => {
+      const items = readPendingProgress()
+      if (!items.length) return
+      const remaining: PendingProgress[] = []
+      for (const item of items) {
+        if (item.userId !== user.id) {
+          remaining.push(item)
+          continue
+        }
+        try {
+          await saveProgress(item)
+        } catch {
+          remaining.push(item)
+        }
+      }
+      if (!cancelled) writePendingProgress(remaining)
+    }
+    void flushPending()
+    window.addEventListener('online', flushPending)
+    return () => {
+      cancelled = true
+      window.removeEventListener('online', flushPending)
+    }
+  }, [user])
 
   const togglePlay = useCallback(() => {
     const audio = audioRef.current
