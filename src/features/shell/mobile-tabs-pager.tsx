@@ -60,7 +60,7 @@ export function MobileTabsPager() {
     startIndex: initialIndex,
     slidesToScroll: 1,
     // Embla's default 25ms tween is nearly instant; 220ms lets the release settle smoothly.
-    duration: 25,
+    duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 25,
     dragThreshold: 6,
     skipSnaps: false,
     watchDrag: watchPagerDrag,

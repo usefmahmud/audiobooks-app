@@ -21,7 +21,7 @@ const BASE_BUTTON =
   'relative grid shrink-0 place-items-center rounded-full text-muted-foreground transition-all duration-200 hover:bg-surface-raised hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-40 active:scale-95'
 
 const ACTIVE_BUTTON =
-  'bg-accent/12 text-accent-text ring-1 ring-inset ring-accent/25 hover:bg-accent/18 hover:text-accent-text'
+  'bg-accent/20 text-accent-text ring-1 ring-inset ring-accent/45 hover:bg-accent/25 hover:text-accent-text'
 
 export function TransportControls({ variant = 'panel' }: TransportControlsProps) {
   const {
@@ -83,11 +83,11 @@ export function TransportControls({ variant = 'panel' }: TransportControlsProps)
         onClick={() => skip(-skipBackward)}
         aria-label={`رجوع ${skipBackward} ثانية`}
         title={`رجوع ${skipBackward} ثانية`}
-        className={cn(BASE_BUTTON, secondarySize)}
+        className={cn(BASE_BUTTON, secondarySize, 'text-foreground/75')}
       >
         <span className="relative grid place-items-center">
           <RotateCcw size={21} aria-hidden="true" />
-          <span aria-hidden="true" className="absolute inset-0 grid place-items-center pt-px text-[8px] font-bold leading-none">
+          <span aria-hidden="true" className="absolute inset-0 grid place-items-center pt-px text-[9px] font-extrabold leading-none">
             {skipBackward}
           </span>
         </span>
@@ -118,11 +118,11 @@ export function TransportControls({ variant = 'panel' }: TransportControlsProps)
         onClick={() => skip(skipForward)}
         aria-label={`تقدّم ${skipForward} ثانية`}
         title={`تقدّم ${skipForward} ثانية`}
-        className={cn(BASE_BUTTON, secondarySize)}
+        className={cn(BASE_BUTTON, secondarySize, 'text-foreground/75')}
       >
         <span className="relative grid place-items-center">
           <RotateCw size={21} aria-hidden="true" />
-          <span aria-hidden="true" className="absolute inset-0 grid place-items-center pt-px text-[8px] font-bold leading-none">
+          <span aria-hidden="true" className="absolute inset-0 grid place-items-center pt-px text-[9px] font-extrabold leading-none">
             {skipForward}
           </span>
         </span>
