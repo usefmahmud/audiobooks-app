@@ -15,7 +15,8 @@ import {
 import { useAuth } from '@/features/auth'
 import { Logo } from '@/features/shell/logo'
 import { TopbarSearch } from '@/features/shell/topbar-search'
-import { useSwipeNavigation } from '@/features/shell/use-swipe-navigation'
+import { MobileTabsPager, TAB_ROUTES } from '@/features/shell/mobile-tabs-pager'
+import { useIsMobile } from '@/features/shell/use-is-mobile'
 import { MiniPlayer, PlayerPanel, usePlayer } from '@/features/player'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utils/cn'
@@ -57,8 +58,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const isAdminArea = pathname === '/admin' || pathname.startsWith('/admin/')
   const isNowPlaying = pathname === '/now-playing'
+  const isMobile = useIsMobile()
+  const pagerActive = isMobile && TAB_ROUTES.includes(pathname as (typeof TAB_ROUTES)[number])
   const mainRef = useRef<HTMLElement>(null)
-  useSwipeNavigation(mainRef)
 
   useEffect(() => {
     mainRef.current?.scrollTo({ top: 0 })
@@ -160,12 +162,14 @@ export function AppShell({ children }: { children: ReactNode }) {
           ref={mainRef}
           className={cn(
             'mx-auto w-full min-w-0 max-w-[1320px] flex-1 px-4 pb-[calc(176px+env(safe-area-inset-bottom))] pt-2 min-[761px]:px-6 min-[761px]:pb-12 min-[761px]:pt-6 min-[1181px]:px-8 min-[1181px]:pb-14 min-[1181px]:pt-7',
-            isNowPlaying
-              ? 'max-[760px]:h-dvh max-[760px]:max-w-none max-[760px]:overflow-hidden max-[760px]:p-0'
-              : 'max-[760px]:min-h-0 max-[760px]:overflow-y-auto max-[760px]:overflow-x-hidden max-[760px]:overscroll-y-none max-[760px]:[scrollbar-width:none] max-[760px]:[&::-webkit-scrollbar]:hidden',
+            pagerActive
+              ? 'max-[760px]:flex max-[760px]:h-full max-[760px]:min-h-0 max-[760px]:max-w-none max-[760px]:flex-col max-[760px]:overflow-hidden max-[760px]:p-0'
+              : isNowPlaying
+                ? 'max-[760px]:h-dvh max-[760px]:max-w-none max-[760px]:overflow-hidden max-[760px]:p-0'
+                : 'max-[760px]:min-h-0 max-[760px]:overflow-y-auto max-[760px]:overflow-x-hidden max-[760px]:overscroll-y-none max-[760px]:[scrollbar-width:none] max-[760px]:[&::-webkit-scrollbar]:hidden',
           )}
         >
-          {children}
+          {pagerActive ? <MobileTabsPager /> : children}
         </main>
 
         {pathname !== '/now-playing' && <MiniPlayer />}
