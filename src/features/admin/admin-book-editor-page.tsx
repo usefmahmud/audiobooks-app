@@ -14,7 +14,7 @@ import {
   type BookWriteInput,
 } from '@/features/admin/admin-api'
 import { publishedAtFor, errorMessage, type AdminStatus } from '@/features/admin/admin-utils'
-import { slugify } from '@/libs/domain/format'
+import { slugify } from '@/utils/format'
 import { setAdminFlash, takeAdminFlash } from '@/features/admin/admin-flash'
 import { CoverField } from '@/features/admin/admin-cover-field'
 import { ChapterManager } from '@/features/admin/admin-chapter-manager'

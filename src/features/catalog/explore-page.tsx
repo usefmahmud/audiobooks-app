@@ -2,12 +2,12 @@ import { useEffect, useMemo, useState } from 'react'
 import { Search } from 'lucide-react'
 import { useSearch } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { fetchBooks } from '@/libs/api'
-import { bookAuthors, bookGenres } from '@/libs/domain/format'
-import { arabicIncludes } from '@/libs/domain/search/normalize-arabic'
+import { fetchBooks } from '@/services/api'
+import { bookAuthors, bookGenres } from '@/utils/format'
+import { arabicIncludes } from '@/utils/normalize-arabic'
 import { usePlayActions } from '@/features/player'
-import { BookGrid } from '@/shared-features/catalog-ui'
-import { EmptyState, ErrorState, LoadingState } from '@/shared-features/catalog-ui'
+import { BookGrid } from '@/components'
+import { EmptyState, ErrorState, LoadingState } from '@/components'
 
 export function ExplorePage() {
   const { playBook } = usePlayActions()

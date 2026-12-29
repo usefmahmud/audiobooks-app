@@ -2,7 +2,7 @@ import { useId, useState } from 'react'
 import { ImagePlus, LoaderCircle, X } from 'lucide-react'
 import { uploadCover } from '@/features/admin/admin-media'
 import { errorMessage } from '@/features/admin/admin-utils'
-import { CoverArt } from '@/shared-features/catalog-ui'
+import { CoverArt } from '@/components'
 
 type CoverFieldProps = {
   title: string

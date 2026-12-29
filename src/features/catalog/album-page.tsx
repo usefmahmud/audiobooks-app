@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { Link, useParams } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Play } from 'lucide-react'
-import { fetchAlbum, fetchChapters } from '@/libs/api'
+import { fetchAlbum, fetchChapters } from '@/services/api'
 import { useAuth } from '@/features/auth'
 import { usePlayer } from '@/features/player'
 import { chaptersToQueue } from '@/features/player'
-import { bookAuthors } from '@/libs/domain/format'
-import { CoverArt } from '@/shared-features/catalog-ui'
-import { ErrorState, LoadingState } from '@/shared-features/catalog-ui'
+import { bookAuthors } from '@/utils/format'
+import { CoverArt } from '@/components'
+import { ErrorState, LoadingState } from '@/components'
 
 export function AlbumPage() {
   const { slug } = useParams({ strict: false }) as { slug: string }
