@@ -11,6 +11,7 @@ import {
 import { coverUrl, createSignedAudioUrl, recordPlay, saveProgress, saveProgressKeepalive, updatePlaybackSpeed } from '@/services/api'
 import { useAuth } from '@/features/auth'
 import { nextQueueIndex } from '@/features/player/queue-utils'
+import { getDownloadedAudioUrl } from '@/features/downloads'
 
 export type QueueItem = {
   chapterId: string
@@ -329,7 +330,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setBuffering(false)
     setError('')
 
-    createSignedAudioUrl(item.audioPath)
+    getDownloadedAudioUrl(item.chapterId)
+      .then((downloadedUrl) => downloadedUrl ?? createSignedAudioUrl(item.audioPath))
       .then((url) => {
         if (cancelled) return
         const startAt = pendingStart.current

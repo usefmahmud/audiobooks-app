@@ -1,11 +1,13 @@
 import { useEffect, useRef } from 'react'
-import { GripVertical, ListMusic, Play, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, GripVertical, ListMusic, Play, X } from 'lucide-react'
 import { usePlayer } from '@/features/player/player-provider'
 import { formatDuration } from '@/utils/format'
 import { cn } from '@/utils/cn'
+import { useIsMobile } from '@/features/player/use-is-mobile'
 
 export function QueuePanel({ onClose }: { onClose?: () => void }) {
   const { queue, currentIndex, jumpTo, removeAt, moveItem } = usePlayer()
+  const isMobile = useIsMobile()
   const currentItemRef = useRef<HTMLLIElement>(null)
 
   useEffect(() => {
@@ -56,7 +58,7 @@ export function QueuePanel({ onClose }: { onClose?: () => void }) {
             )}
             ref={index === currentIndex ? currentItemRef : undefined}
             aria-current={index === currentIndex ? 'true' : undefined}
-            draggable
+            draggable={!isMobile}
             onDragStart={(event) => event.dataTransfer.setData('text/plain', String(index))}
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => {
@@ -65,9 +67,11 @@ export function QueuePanel({ onClose }: { onClose?: () => void }) {
               if (Number.isInteger(from)) moveItem(from, index)
             }}
           >
-            <span className="grid size-8 flex-none cursor-grab place-items-center text-muted-foreground/60 active:cursor-grabbing" aria-hidden="true">
-              <GripVertical size={16} />
-            </span>
+            {!isMobile && (
+              <span className="grid size-8 flex-none cursor-grab place-items-center text-muted-foreground/60 active:cursor-grabbing" aria-hidden="true">
+                <GripVertical size={16} />
+              </span>
+            )}
             <button
               type="button"
               className="flex min-w-0 flex-1 flex-col gap-0.5 bg-transparent px-1 py-2 text-start"
@@ -81,17 +85,43 @@ export function QueuePanel({ onClose }: { onClose?: () => void }) {
               </span>
             </button>
             <div className="flex flex-none items-center gap-0.5">
+              {isMobile ? (
+                <>
+                  <button
+                    type="button"
+                    className="grid size-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
+                    onClick={() => moveItem(index, index - 1)}
+                    disabled={index === 0}
+                    aria-label={`تحريك ${item.title} لأعلى`}
+                  >
+                    <ArrowUp size={16} />
+                  </button>
+                  <button
+                    type="button"
+                    className="grid size-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground disabled:pointer-events-none disabled:opacity-30"
+                    onClick={() => moveItem(index, index + 1)}
+                    disabled={index === queue.length - 1}
+                    aria-label={`تحريك ${item.title} لأسفل`}
+                  >
+                    <ArrowDown size={16} />
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  className="grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
+                  onClick={() => jumpTo(index)}
+                  aria-label={`تشغيل ${item.title}`}
+                >
+                  <Play size={14} />
+                </button>
+              )}
               <button
                 type="button"
-                className="grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-primary hover:text-primary-foreground"
-                onClick={() => jumpTo(index)}
-                aria-label={`تشغيل ${item.title}`}
-              >
-                <Play size={14} />
-              </button>
-              <button
-                type="button"
-                className="grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-red-500/15 hover:text-[#ffb4a8]"
+                className={cn(
+                  'place-items-center rounded-full text-muted-foreground transition-colors hover:bg-red-500/15 hover:text-[#ffb4a8]',
+                  isMobile ? 'grid size-11' : 'grid size-9',
+                )}
                 onClick={() => removeAt(index)}
                 aria-label={`إزالة ${item.title}`}
               >
