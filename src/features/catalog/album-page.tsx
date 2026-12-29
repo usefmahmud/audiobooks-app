@@ -61,11 +61,11 @@ export function AlbumPage() {
       </Link>
 
       <section className="grid grid-cols-[100px_minmax(0,1fr)] items-start gap-3.5 rounded-[var(--radius-lg)] border border-border bg-card p-4 md:flex md:gap-6 md:p-6">
-        <CoverArt title={album.title} coverPath={album.cover_path} className="aspect-square w-full rounded-[14px] shadow-[var(--shadow-soft)] md:w-[clamp(150px,22vw,230px)] md:flex-none" />
+        <CoverArt title={album.title} coverPath={album.cover_path} className="w-full rounded-[14px] shadow-[var(--shadow-soft)] md:w-[clamp(150px,22vw,230px)] md:flex-none" />
         <div className="min-w-0 flex-1">
           <p className="mb-1.5 text-[11px] font-semibold text-accent-text">ألبوم · {books.length} كتب</p>
-          <h1 className="mb-1 mt-0 font-display text-[22px] leading-tight md:text-[clamp(27px,4vw,42px)]">{album.title}</h1>
-          <p className="m-0 max-w-[56ch] text-xs leading-relaxed text-muted-foreground md:text-sm">{album.description}</p>
+          <h1 className="mb-1 mt-0 line-clamp-2 max-md:h-[56px] font-display text-[22px] leading-tight md:text-[clamp(27px,4vw,42px)]">{album.title}</h1>
+          <p className="m-0 line-clamp-2 max-w-[56ch] text-xs leading-relaxed text-muted-foreground max-md:h-[40px] md:text-sm">{album.description}</p>
           <div className="mt-3 flex flex-wrap gap-2 md:mt-4">
             <Button type="button" className="h-11 flex-1 px-4 text-xs md:flex-none md:px-5 md:text-sm" onClick={() => void playAlbum()} disabled={!books.length}>
               <Play size={17} fill="currentColor" /> شغّل الألبوم

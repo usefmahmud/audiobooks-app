@@ -62,8 +62,8 @@ export function HeroCarousel({ books, playingId, onPlay }: HeroCarouselProps) {
             <div className="relative flex min-h-[280px] flex-1 items-center justify-between gap-6 overflow-hidden rounded-[var(--radius-lg)] border border-border/65 bg-[radial-gradient(circle_at_12%_15%,color-mix(in_srgb,var(--accent)_28%,transparent),transparent_36%),linear-gradient(135deg,#1d1d23,#0f0f12_72%)] p-8 text-[#f7f5f4] max-md:grid max-md:min-h-0 max-md:grid-cols-[minmax(0,1fr)_86px] max-md:items-center max-md:gap-3.5 max-md:p-[18px]">
               <div className="min-w-0 flex-1 md:max-w-[560px]">
                 <Badge variant="accent" className="bg-accent/20 px-2.5 py-1 text-[11px] text-[#ffb09b]">مختار لك</Badge>
-                <h2 className="my-2 font-display text-[clamp(26px,4vw,42px)] leading-tight max-md:my-2 max-md:text-[23px]">{book.title}</h2>
-                <p className="m-0 max-w-[46ch] text-[13px] text-[#c5c5cd] max-md:line-clamp-3 max-md:text-[11.5px] max-md:leading-relaxed">{book.description}</p>
+                <h2 className="my-2 line-clamp-2 font-display text-[clamp(26px,4vw,42px)] leading-tight max-md:my-2 max-md:h-[58px] max-md:text-[23px]">{book.title}</h2>
+                <p className="m-0 line-clamp-2 max-w-[46ch] text-[13px] text-[#c5c5cd] max-md:h-[38px] max-md:text-[11.5px] max-md:leading-relaxed">{book.description}</p>
                 <div className="mt-5 flex flex-wrap items-center gap-3 max-md:mt-3 max-md:gap-2.5">
                   <Button
                     type="button"

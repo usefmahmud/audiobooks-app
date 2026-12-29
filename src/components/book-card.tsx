@@ -6,10 +6,19 @@ import { bookAuthors } from '@/utils/format'
 
 export function BookCard({ book, onPlay }: { book: Book; onPlay?: (book: Book) => void }) {
   return (
-    <article className="group min-w-0 max-md:flex-[0_0_clamp(132px,42vw,158px)] max-md:snap-start">
+    <article className="group min-w-0 max-md:flex-[0_0_140px] max-md:snap-start">
       <div className="relative">
-        <Link to="/books/$slug" params={{ slug: book.slug }} aria-label={`افتح ${book.title}`} className="block transition-transform active:scale-[0.96]">
-          <CoverArt title={book.title} coverPath={book.cover_path} className="shadow-[0_10px_26px_rgba(0,0,0,0.16)] transition-transform duration-200 group-hover:-translate-y-0.5" />
+        <Link
+          to="/books/$slug"
+          params={{ slug: book.slug }}
+          aria-label={`افتح ${book.title}`}
+          className="block aspect-[3/4.2] w-full overflow-hidden rounded-md transition-transform active:scale-[0.96]"
+        >
+          <CoverArt
+            title={book.title}
+            coverPath={book.cover_path}
+            className="h-full w-full shadow-[0_10px_26px_rgba(0,0,0,0.16)] transition-transform duration-200 group-hover:-translate-y-0.5"
+          />
         </Link>
         {onPlay && (
           <button
