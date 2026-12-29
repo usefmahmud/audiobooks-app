@@ -11,6 +11,7 @@
 - Route-level code splitting for non-home pages.
 
 ## Next (priority order)
+- **Mobile native-feel refactor** — see [MOBILE-APP.md](MOBILE-APP.md) for the full phased plan (shell, tab pager, drawers, back stack, PWA).
 1. **Playback verification on physical iOS Safari and Android Chrome** — confirm autoplay, background/lock-screen controls and signed-URL expiry on real devices.
 2. **Player polish** — next-chapter preload, sleep-timer fade UX and skip preference UI.
 3. **Offline audio** — optional downloads with storage quota and explicit remove controls; keep shell offline fallback.

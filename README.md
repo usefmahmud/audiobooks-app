@@ -10,6 +10,7 @@ Arabic-first audiobook platform built with TanStack Router, React 19, Vite and S
 - [Architecture](docs/ARCHITECTURE.md)
 - [RADIO system design](docs/RADIO.md)
 - [Design tokens](docs/DESIGN-TOKENS.md)
+- [Mobile app refactor plan](docs/MOBILE-APP.md)
 
 ## Features
 
