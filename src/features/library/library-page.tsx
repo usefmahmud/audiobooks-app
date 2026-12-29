@@ -187,7 +187,7 @@ export function LibraryPage() {
                 <CoverArt title={book.title} coverPath={book.coverPath} className="w-12 shrink-0 rounded-[7px]" />
                 <div className="min-w-0 flex-1">
                   <Link to="/books/$slug" params={{ slug: book.slug }} className="block truncate text-[13px] font-semibold leading-[1.45]">{book.title}</Link>
-                  <p className="m-0 mt-0.5 text-[11px] text-muted-foreground">
+                  <p className="m-0 mt-0.5 truncate text-[11px] text-muted-foreground">
                     {book.chapters.length} فصل{book.author ? ` · ${book.author}` : ''} · {formatBytes(book.bytes)}
                   </p>
                 </div>
@@ -231,7 +231,7 @@ export function LibraryPage() {
                     onClick={() => void resume(bookmark.chapter_id, bookmark.position_sec, book.slug)}
                   >
                     <span className="shrink-0 text-xs font-semibold text-accent-text">{formatDuration(bookmark.position_sec)}</span>
-                    <strong className="font-semibold">{chapter.title}</strong>
+                    <strong className="min-w-0 truncate font-semibold">{chapter.title}</strong>
                     <em className="ms-auto truncate text-[11px] not-italic text-muted-foreground">{book.title}{bookmark.note ? ` · ${bookmark.note}` : ''}</em>
                     <Play size={14} className="shrink-0 text-muted-foreground" />
                   </button>

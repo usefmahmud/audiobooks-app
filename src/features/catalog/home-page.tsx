@@ -157,7 +157,7 @@ export function HomePage() {
               const count = album.album_books?.length ?? 0
               return (
                 <Link key={album.id} to="/albums/$slug" params={{ slug: album.slug }} className="flex items-center gap-3 rounded-[14px] bg-card p-3 transition-transform active:scale-[0.98] max-md:flex-[0_0_78%] max-md:snap-start">
-                  <CoverArt title={album.title} coverPath={album.cover_path} className="aspect-square w-[82px] flex-none rounded-xl" />
+                  <CoverArt title={album.title} coverPath={album.cover_path} className="w-[66px] flex-none rounded-xl" />
                   <div className="min-w-0">
                     <strong className="block truncate font-display text-sm">{album.title}</strong>
                     <p className="mt-0.5 text-[11px] text-muted-foreground">{count} {count === 1 ? 'كتاب' : 'كتب'}</p>

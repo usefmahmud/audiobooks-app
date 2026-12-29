@@ -51,7 +51,7 @@ export function SectionHead({
 }) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <h2 className="font-display text-[19px] font-bold leading-[1.3] text-foreground">{title}</h2>
+      <h2 className="min-w-0 truncate font-display text-[19px] font-bold leading-[1.3] text-foreground">{title}</h2>
       {(meta || action) && (
         <div className="flex shrink-0 items-center gap-2">
           {meta && <span className="text-xs text-muted-foreground tabular-nums">{meta}</span>}
