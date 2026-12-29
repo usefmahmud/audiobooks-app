@@ -1,11 +1,12 @@
 import { Link } from '@tanstack/react-router'
-import { Pause, Play, SkipForward } from 'lucide-react'
+import { LoaderCircle, Pause, Play, SkipForward } from 'lucide-react'
 import { usePlayer } from '@/features/player/player-provider'
 import { CoverArt } from '@/components/artwork/cover-art'
 
 export function MiniPlayer() {
-  const { current, isPlaying, currentTime, duration, togglePlay, next } = usePlayer()
+  const { current, isPlaying, loading, buffering, currentTime, duration, togglePlay, next } = usePlayer()
   if (!current) return null
+  const busy = loading || buffering
   const progress = Math.min(100, (currentTime / Math.max(duration || current.durationSec || 1, 1)) * 100)
   return (
     <div
@@ -29,9 +30,10 @@ export function MiniPlayer() {
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? 'إيقاف' : 'تشغيل'}
+            aria-busy={busy}
             className="grid size-11 place-items-center rounded-full bg-primary text-primary-foreground transition-transform active:scale-95"
           >
-            {isPlaying ? <Pause size={19} fill="currentColor" /> : <Play size={19} fill="currentColor" />}
+            {busy ? <LoaderCircle size={19} className="animate-spin" /> : isPlaying ? <Pause size={19} fill="currentColor" /> : <Play size={19} fill="currentColor" />}
           </button>
           <button
             type="button"

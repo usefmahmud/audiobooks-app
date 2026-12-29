@@ -29,7 +29,7 @@ const SheetContent = React.forwardRef<
     <SheetPrimitive.Content
       ref={ref}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-3xl border border-border bg-popover p-5 text-popover-foreground shadow-2xl focus:outline-none data-[state=open]:animate-[sheet-up_260ms_cubic-bezier(0.2,0.8,0.2,1)_both]',
+        'fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-3xl border border-border bg-popover p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-popover-foreground shadow-2xl focus:outline-none data-[state=open]:animate-[sheet-up_260ms_cubic-bezier(0.2,0.8,0.2,1)_both]',
         className,
       )}
       {...props}

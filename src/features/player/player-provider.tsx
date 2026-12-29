@@ -10,6 +10,7 @@ import {
 } from 'react'
 import { coverUrl, createSignedAudioUrl, recordPlay, saveProgress, updatePlaybackSpeed } from '@/services/api'
 import { useAuth } from '@/features/auth'
+import { nextQueueIndex } from '@/features/player/queue-utils'
 
 export type QueueItem = {
   chapterId: string
@@ -51,7 +52,9 @@ type PlayerContextValue = {
   shuffle: boolean
   queueOpen: boolean
   loading: boolean
+  buffering: boolean
   error: string
+  retry: () => void
   sleepTimer: SleepTimer
   skipBackward: number
   skipForward: number
@@ -84,6 +87,39 @@ function clamp(value: number, min: number, max: number) {
 
 const SLEEP_KEY = 'audiobooks-sleep-timer'
 const SKIP_KEY = 'audiobooks-skip'
+const VOLUME_KEY = 'audiobooks-volume'
+const SESSION_KEY = 'audiobooks-player-session'
+
+type StoredSession = {
+  queue: QueueItem[]
+  currentIndex: number
+  currentTime: number
+  repeat: RepeatMode
+}
+
+function readVolume() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(VOLUME_KEY) || 'null') as { volume?: number; muted?: boolean } | null
+    return { volume: clamp(Number(raw?.volume ?? 1), 0, 1), muted: Boolean(raw?.muted) }
+  } catch {
+    return { volume: 1, muted: false }
+  }
+}
+
+function readSession(): StoredSession | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null') as StoredSession | null
+    if (!raw || !Array.isArray(raw.queue) || !raw.queue.length) return null
+    const queue = raw.queue.filter((item) => item && typeof item.chapterId === 'string' && typeof item.audioPath === 'string')
+    if (!queue.length) return null
+    const currentIndex = clamp(Number(raw.currentIndex) || 0, 0, queue.length - 1)
+    const currentTime = Math.max(0, Number(raw.currentTime) || 0)
+    const repeat = raw.repeat === 'queue' || raw.repeat === 'chapter' ? raw.repeat : 'off'
+    return { queue, currentIndex, currentTime, repeat }
+  } catch {
+    return null
+  }
+}
 
 function readSleepState(): SleepState {
   try {
@@ -114,18 +150,20 @@ function readSkipPrefs() {
 export function PlayerProvider({ children }: { children: ReactNode }) {
   const { user, profile } = useAuth()
   const audioRef = useRef<HTMLAudioElement>(null)
-  const [queue, setQueue] = useState<QueueItem[]>([])
-  const [currentIndex, setCurrentIndex] = useState(0)
+  const [restored] = useState(readSession)
+  const [queue, setQueue] = useState<QueueItem[]>(() => restored?.queue ?? [])
+  const [currentIndex, setCurrentIndex] = useState(() => restored?.currentIndex ?? 0)
   const [isPlaying, setIsPlaying] = useState(false)
-  const [currentTime, setCurrentTime] = useState(0)
-  const [duration, setDuration] = useState(0)
-  const [volume, setVolumeState] = useState(1)
-  const [muted, setMuted] = useState(false)
+  const [currentTime, setCurrentTime] = useState(() => restored?.currentTime ?? 0)
+  const [duration, setDuration] = useState(() => restored?.queue[restored.currentIndex]?.durationSec ?? 0)
+  const [volume, setVolumeState] = useState(() => readVolume().volume)
+  const [muted, setMuted] = useState(() => readVolume().muted)
   const [speed, setSpeedState] = useState(1)
-  const [repeat, setRepeat] = useState<RepeatMode>('off')
+  const [repeat, setRepeat] = useState<RepeatMode>(() => restored?.repeat ?? 'off')
   const [shuffle, setShuffle] = useState(false)
   const [queueOpen, setQueueOpen] = useState(false)
   const [loading, setLoading] = useState(false)
+  const [buffering, setBuffering] = useState(false)
   const [error, setError] = useState('')
   const [loadNonce, setLoadNonce] = useState(0)
   const [sleep, setSleep] = useState<SleepState>(readSleepState)
@@ -137,13 +175,14 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const originalQueue = useRef<QueueItem[]>([])
   const pendingPlay = useRef(false)
-  const pendingStart = useRef(0)
+  const pendingStart = useRef(restored?.currentTime ?? 0)
   const currentRef = useRef<QueueItem | null>(null)
   const timeRef = useRef(0)
   const userRef = useRef(user)
   const speedRef = useRef(speed)
   const volumeRef = useRef(volume)
   const sleepRef = useRef(sleep)
+  const playingRef = useRef(false)
   const retryCountRef = useRef(0)
   const loadedChapterRef = useRef<string | null>(null)
 
@@ -153,6 +192,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   speedRef.current = speed
   volumeRef.current = volume
   sleepRef.current = sleep
+  playingRef.current = isPlaying
   timeRef.current = currentTime
 
   useEffect(() => {
@@ -246,6 +286,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
     let cancelled = false
     setLoading(true)
+    setBuffering(false)
     setError('')
 
     createSignedAudioUrl(item.audioPath)
@@ -296,6 +337,19 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [current?.chapterId, loadNonce])
 
   useEffect(() => {
+    if (!loading) return
+    const timer = window.setTimeout(() => {
+      const audio = audioRef.current
+      if (audio && audio.readyState < 1) {
+        setLoading(false)
+        setBuffering(false)
+        setError('الصوت اتأخر في التحميل. جرّب تاني.')
+      }
+    }, 15_000)
+    return () => window.clearTimeout(timer)
+  }, [loading, current?.chapterId, loadNonce])
+
+  useEffect(() => {
     const audio = audioRef.current
     if (audio) audio.playbackRate = speed
   }, [speed])
@@ -306,6 +360,35 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     audio.volume = volume
     audio.muted = muted
   }, [volume, muted])
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(VOLUME_KEY, JSON.stringify({ volume, muted }))
+    } catch {
+      // Storage can be unavailable in private browsing; audio still works.
+    }
+  }, [volume, muted])
+
+  useEffect(() => {
+    const save = () => {
+      if (!queue.length) {
+        localStorage.removeItem(SESSION_KEY)
+        return
+      }
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({ queue, currentIndex, currentTime: timeRef.current, repeat }))
+      } catch {
+        // Storage quota/privacy mode: skip persistence without breaking playback.
+      }
+    }
+    save()
+    const timer = window.setInterval(save, 5000)
+    window.addEventListener('pagehide', save)
+    return () => {
+      window.clearInterval(timer)
+      window.removeEventListener('pagehide', save)
+    }
+  }, [queue, currentIndex, repeat])
 
   useEffect(() => {
     if (!user || !current || !isPlaying) return
@@ -334,6 +417,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const audio = audioRef.current
     if (!audio || !currentRef.current) return
     if (audio.paused) {
+      setError('')
       void audio.play().catch((err) => {
         console.error('play failed', err)
         setError('تعذر تشغيل الصوت. جرّب تاني.')
@@ -357,29 +441,22 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     seek(timeRef.current + delta)
   }, [seek])
 
-  const next = useCallback(() => {
+  const advance = useCallback((completed: boolean) => {
     if (!queue.length) return
-    persistProgress()
-    let target = currentIndex
-    if (shuffle && queue.length > 1) {
-      do {
-        target = Math.floor(Math.random() * queue.length)
-      } while (target === currentIndex)
-    } else if (currentIndex < queue.length - 1) {
-      target = currentIndex + 1
-    } else if (repeat === 'queue') {
-      target = 0
-    } else {
-      setCurrentIndex(0)
-      setCurrentTime(0)
+    if (!completed) persistProgress()
+    const target = nextQueueIndex(currentIndex, queue.length, repeat, shuffle)
+    if (target === null) {
       audioRef.current?.pause()
+      setIsPlaying(false)
       return
     }
     pendingPlay.current = true
     pendingStart.current = 0
     setCurrentIndex(target)
     setLoadNonce((n) => n + 1)
-  }, [queue, currentIndex, shuffle, repeat, persistProgress])
+  }, [queue.length, currentIndex, shuffle, repeat, persistProgress])
+
+  const next = useCallback(() => advance(false), [advance])
 
   const previous = useCallback(() => {
     if (!queue.length) return
@@ -410,8 +487,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       void audioRef.current?.play()
       return
     }
-    next()
-  }, [repeat, next, seek, persistProgress, clearSleep])
+    advance(true)
+  }, [repeat, advance, seek, persistProgress, clearSleep])
 
   const setSpeed = useCallback((nextSpeed: number) => {
     const clamped = clamp(nextSpeed, 0.5, 3)
@@ -589,17 +666,24 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     if (!currentRef.current) return
     if (retryCountRef.current >= 1) {
       setLoading(false)
+      setBuffering(false)
       setError('تعذر تشغيل الصوت. جرّب تاني.')
       return
     }
     retryCountRef.current += 1
     const audio = audioRef.current
-    pendingPlay.current = Boolean(audio && (!audio.paused || pendingPlay.current))
+    pendingPlay.current = Boolean(playingRef.current || pendingPlay.current || (audio && !audio.paused))
     pendingStart.current = timeRef.current
     setLoading(true)
+    setBuffering(false)
     setError('')
     setLoadNonce((n) => n + 1)
   }, [])
+
+  const retry = useCallback(() => {
+    retryCountRef.current = 0
+    retryAudio()
+  }, [retryAudio])
 
   const sleepTimer = useMemo<SleepTimer>(
     () => ({ mode: sleep.mode, minutes: sleep.minutes, remainingSec: sleepRemaining }),
@@ -621,7 +705,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       shuffle,
       queueOpen,
       loading,
+      buffering,
       error,
+      retry,
       sleepTimer,
       skipBackward: skipPrefs.back,
       skipForward: skipPrefs.forward,
@@ -659,7 +745,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       shuffle,
       queueOpen,
       loading,
+      buffering,
       error,
+      retry,
       sleepTimer,
       skipPrefs,
       playQueue,
@@ -695,14 +783,30 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         onDurationChange={(event) => {
           if (Number.isFinite(event.currentTarget.duration)) setDuration(event.currentTarget.duration)
         }}
-        onPlay={() => setIsPlaying(true)}
+        preload="metadata"
+        playsInline
+        onPlay={() => {
+          setIsPlaying(true)
+          setBuffering(false)
+        }}
+        onPlaying={() => {
+          setLoading(false)
+          setBuffering(false)
+        }}
+        onCanPlay={() => setBuffering(false)}
+        onWaiting={() => setBuffering(true)}
+        onStalled={() => setBuffering(true)}
         onPause={(event) => {
           timeRef.current = event.currentTarget.currentTime
           setIsPlaying(false)
+          setBuffering(false)
           persistProgress(false, event.currentTarget.currentTime)
         }}
         onEnded={handleEnded}
-        onError={retryAudio}
+        onError={() => {
+          setBuffering(false)
+          retryAudio()
+        }}
         hidden
       />
     </PlayerContext.Provider>
