@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Play } from 'lucide-react'
-import type { Book } from '@/libs/domain/types'
-import { CoverArt } from '@/shared-features/catalog-ui'
+import type { Book } from '@/types'
+import { CoverArt } from '@/components'
 
 type HeroCarouselProps = {
   books: Book[]

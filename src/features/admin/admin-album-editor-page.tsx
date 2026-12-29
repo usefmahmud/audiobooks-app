@@ -19,9 +19,9 @@ import {
   publishedAtFor,
   type AdminStatus,
 } from '@/features/admin/admin-utils'
-import { slugify } from '@/libs/domain/format'
+import { slugify } from '@/utils/format'
 import { setAdminFlash, takeAdminFlash } from '@/features/admin/admin-flash'
-import { CoverArt } from '@/shared-features/catalog-ui'
+import { CoverArt } from '@/components'
 import { CoverField } from '@/features/admin/admin-cover-field'
 
 type AlbumFormState = {

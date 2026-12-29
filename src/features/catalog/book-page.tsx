@@ -11,12 +11,12 @@ import {
   fetchFavorites,
   fetchUserProgressForBook,
   toggleFavorite,
-} from '@/libs/api'
+} from '@/services/api'
 import { useAuth } from '@/features/auth'
-import { bookAuthors, bookGenres, formatDuration, formatLongDuration } from '@/libs/domain/format'
+import { bookAuthors, bookGenres, formatDuration, formatLongDuration } from '@/utils/format'
 import { usePlayActions } from '@/features/player'
-import { CoverArt } from '@/shared-features/catalog-ui'
-import { ErrorState, LoadingState } from '@/shared-features/catalog-ui'
+import { CoverArt } from '@/components'
+import { ErrorState, LoadingState } from '@/components'
 import { usePlayer } from '@/features/player'
 
 export function BookPage() {

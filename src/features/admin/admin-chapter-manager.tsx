@@ -33,7 +33,7 @@ import {
   titleFromFilename,
   withSequentialPositions,
 } from '@/features/admin/admin-utils'
-import { formatDuration } from '@/libs/domain/format'
+import { formatDuration } from '@/utils/format'
 
 type UploadStatus = 'queued' | 'reading' | 'uploading' | 'error'
 

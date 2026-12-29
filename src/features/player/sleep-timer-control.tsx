@@ -1,9 +1,9 @@
 import { useState } from 'react'
 import { Moon } from 'lucide-react'
 import { usePlayer } from '@/features/player/player-provider'
-import { Button } from '@/libs/ui/components/button'
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/libs/ui/components/sheet'
-import { formatDuration } from '@/libs/domain/format'
+import { Button } from '@/components/ui/button'
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from '@/components/ui/sheet'
+import { formatDuration } from '@/utils/format'
 
 const PRESETS = [5, 15, 30, 45, 60, 90]
 

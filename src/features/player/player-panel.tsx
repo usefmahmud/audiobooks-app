@@ -15,11 +15,11 @@ import {
   VolumeX,
 } from 'lucide-react'
 import { usePlayer } from '@/features/player/player-provider'
-import { formatDuration } from '@/libs/domain/format'
-import { CoverArt } from '@/shared-features/catalog-ui'
+import { formatDuration } from '@/utils/format'
+import { CoverArt } from '@/components'
 import { QueuePanel } from '@/features/player/queue-panel'
 import { SleepTimerControl } from '@/features/player/sleep-timer-control'
-import { Slider } from '@/libs/ui/components/slider'
+import { Slider } from '@/components/ui/slider'
 
 export function PlayerPanel() {
   const {

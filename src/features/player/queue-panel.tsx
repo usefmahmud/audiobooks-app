@@ -1,6 +1,6 @@
 import { GripVertical, Play, X } from 'lucide-react'
 import { usePlayer } from '@/features/player/player-provider'
-import { formatDuration } from '@/libs/domain/format'
+import { formatDuration } from '@/utils/format'
 
 export function QueuePanel({ onClose }: { onClose?: () => void }) {
   const { queue, currentIndex, jumpTo, removeAt, moveItem } = usePlayer()

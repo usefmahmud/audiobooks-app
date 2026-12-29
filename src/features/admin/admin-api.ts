@@ -1,5 +1,5 @@
-import { supabase } from '@/libs/api/client'
-import type { Chapter } from '@/libs/domain/types'
+import { supabase } from '@/services/api/client'
+import type { Chapter } from '@/types'
 import { publishedAtFor, topPlayedBooks, type AdminStatus, type PlayEventRow, type TopPlayedBook } from '@/features/admin/admin-utils'
 
 export class AdminError extends Error {
