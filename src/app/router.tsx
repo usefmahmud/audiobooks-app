@@ -1,42 +1,21 @@
-import { createRootRoute, createRoute, createRouter, Link, Outlet } from '@tanstack/react-router'
+import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Outlet } from '@tanstack/react-router'
 import { AppShell } from '@/features/shell/app-shell'
-import { SignInPage } from '@/features/auth/sign-in-page'
-import { NowPlayingPage } from '@/features/player/now-playing-page'
 import { HomePage } from '@/features/catalog/home-page'
-import { ExplorePage } from '@/features/catalog/explore-page'
-import { BookPage } from '@/features/catalog/book-page'
-import { AlbumPage } from '@/features/catalog/album-page'
-import { LibraryPage } from '@/features/library/library-page'
-import { AdminLayout } from '@/features/admin/admin-layout'
-import { AdminOverviewPage } from '@/features/admin/admin-overview-page'
-import { AdminBooksPage } from '@/features/admin/admin-books-page'
-import { AdminBookEditorPage } from '@/features/admin/admin-book-editor-page'
-import { AdminAlbumsPage } from '@/features/admin/admin-albums-page'
-import { AdminAlbumEditorPage } from '@/features/admin/admin-album-editor-page'
-import { AdminTaxonomyPage } from '@/features/admin/admin-taxonomy-page'
+import { LoadingState } from '@/features/catalog/states'
 
-function Placeholder({ title, note }: { title: string; note: string }) {
-  return (
-    <section className="placeholder-page">
-      <p className="eyebrow">أصداء</p>
-      <h1>{title}</h1>
-      <p>{note}</p>
-      <Link to="/" className="text-link">
-        العودة للرئيسية
-      </Link>
-    </section>
-  )
-}
-
-function Home() {
-  return (
-    <section className="placeholder-page">
-      <p className="eyebrow">صباح الخير</p>
-      <h1>حكايات ترافقك في طريق العودة</h1>
-      <p>هنا هتظهر الكتب والألبومات من المكتبة.</p>
-    </section>
-  )
-}
+const ExplorePage = lazyRouteComponent(() => import('@/features/catalog/explore-page'), 'ExplorePage')
+const BookPage = lazyRouteComponent(() => import('@/features/catalog/book-page'), 'BookPage')
+const AlbumPage = lazyRouteComponent(() => import('@/features/catalog/album-page'), 'AlbumPage')
+const LibraryPage = lazyRouteComponent(() => import('@/features/library/library-page'), 'LibraryPage')
+const NowPlayingPage = lazyRouteComponent(() => import('@/features/player/now-playing-page'), 'NowPlayingPage')
+const SignInPage = lazyRouteComponent(() => import('@/features/auth/sign-in-page'), 'SignInPage')
+const AdminLayout = lazyRouteComponent(() => import('@/features/admin/admin-layout'), 'AdminLayout')
+const AdminOverviewPage = lazyRouteComponent(() => import('@/features/admin/admin-overview-page'), 'AdminOverviewPage')
+const AdminBooksPage = lazyRouteComponent(() => import('@/features/admin/admin-books-page'), 'AdminBooksPage')
+const AdminBookEditorPage = lazyRouteComponent(() => import('@/features/admin/admin-book-editor-page'), 'AdminBookEditorPage')
+const AdminAlbumsPage = lazyRouteComponent(() => import('@/features/admin/admin-albums-page'), 'AdminAlbumsPage')
+const AdminAlbumEditorPage = lazyRouteComponent(() => import('@/features/admin/admin-album-editor-page'), 'AdminAlbumEditorPage')
+const AdminTaxonomyPage = lazyRouteComponent(() => import('@/features/admin/admin-taxonomy-page'), 'AdminTaxonomyPage')
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -144,6 +123,9 @@ export const router = createRouter({
     nowPlayingRoute,
   ]),
   defaultPreload: 'intent',
+  defaultPendingComponent: () => <LoadingState />,
+  defaultPendingMs: 120,
+  defaultPendingMinMs: 250,
 })
 
 declare module '@tanstack/react-router' {
