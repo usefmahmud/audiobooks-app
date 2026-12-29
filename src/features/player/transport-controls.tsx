@@ -52,6 +52,7 @@ export function TransportControls({ variant = 'panel' }: TransportControlsProps)
     <div
       role="group"
       aria-label="أدوات التشغيل"
+      data-swipe-ignore
       className={cn('flex items-center justify-center', stage ? 'gap-0.5 sm:gap-1.5' : 'gap-0.5')}
     >
       {stage && (
