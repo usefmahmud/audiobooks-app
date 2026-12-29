@@ -40,11 +40,10 @@ Source: `Tokens.dc.html` from the supplied design export. The interface is Arabi
 
 ## Implementation
 
-- Tokens: `src/libs/ui/styles/tokens.css` (dark + `:root[data-theme='light']`).
-- Tailwind mapping: `src/libs/ui/styles/tailwind.css`.
-- Reset, scrollbars and motion: `src/libs/ui/styles/global.css`.
-- Primitives: `src/libs/ui/components/*` exported from `src/libs/ui/index.ts`.
-- Feature CSS consumes the tokens; never raw hex for new UI.
+- Single entry: `src/index.css` holds Tailwind import, dark/light tokens, `@theme` mapping and base layer.
+- Primitives: `src/components/ui/*` (shadcn-style, Tailwind only).
+- Generic components: `src/components/*` (CoverArt, BookCard, states).
+- All component styling uses Tailwind utility classes; no feature CSS files.
 
 ## Interface rules
 

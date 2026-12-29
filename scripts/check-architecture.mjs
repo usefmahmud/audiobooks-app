@@ -1,9 +1,13 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, basename } from 'node:path'
 
 const root = process.cwd()
 const src = join(root, 'src')
 const errors = []
+
+for (const forbidden of ['libs', 'shared', 'shared-features']) {
+  if (existsSync(join(src, forbidden))) errors.push(`src/${forbidden}: forbidden folder; keep a pure feature-based structure`)
+}
 
 function walk(dir) {
   return readdirSync(dir).flatMap((name) => {
@@ -12,68 +16,78 @@ function walk(dir) {
   })
 }
 
-const files = walk(src).filter((file) => /\.(ts|tsx)$/.test(file))
+const files = walk(src)
+const codeFiles = files.filter((file) => /\.(ts|tsx)$/.test(file))
 const importPattern = /(?:from\s+|import\s*\(\s*)['"](@\/[^'"]+)['"]/g
 
 function layerOf(path) {
   const rel = relative(src, path).replaceAll('\\', '/')
   const parts = rel.split('/')
-  if (parts[0] === 'libs') return { kind: 'lib', name: parts[1] }
   if (parts[0] === 'features') return { kind: 'feature', name: parts[1] }
-  if (parts[0] === 'shared-features') return { kind: 'shared-feature', name: parts[1] }
+  if (parts[0] === 'components') return { kind: 'component', name: parts[1] === 'ui' ? 'ui' : 'component' }
+  if (parts[0] === 'services') return { kind: 'service', name: parts[1] }
+  if (parts[0] === 'types') return { kind: 'type', name: 'types' }
+  if (parts[0] === 'utils') return { kind: 'util', name: parts[1] }
   if (parts[0] === 'app') return { kind: 'app', name: 'app' }
   return { kind: 'root', name: parts[0] }
 }
 
 function targetOf(specifier) {
   const parts = specifier.slice(2).split('/')
-  if (parts[0] === 'libs') return { kind: 'lib', name: parts[1], rest: parts.slice(2) }
   if (parts[0] === 'features') return { kind: 'feature', name: parts[1], rest: parts.slice(2) }
-  if (parts[0] === 'shared-features') return { kind: 'shared-feature', name: parts[1], rest: parts.slice(2) }
-  if (parts[0] === 'app') return { kind: 'app', name: 'app', rest: parts.slice(1) }
-  return { kind: 'root', name: parts[0], rest: parts.slice(1) }
+  if (parts[0] === 'components') return { kind: 'component', name: parts[1] === 'ui' ? 'ui' : 'component' }
+  if (parts[0] === 'services') return { kind: 'service', name: parts[1] }
+  if (parts[0] === 'types') return { kind: 'type', name: 'types' }
+  if (parts[0] === 'utils') return { kind: 'util', name: parts[1] }
+  if (parts[0] === 'app') return { kind: 'app', name: 'app' }
+  return { kind: 'root', name: parts[0] }
 }
 
 for (const file of files) {
   const rel = relative(src, file).replaceAll('\\', '/')
-  const base = basename(file).replace(/\.[^.]+$/, '')
-  if (!/^[a-z0-9.-]+$/.test(base)) {
-    errors.push(`${rel}: filename must be kebab-case`)
+  if (file.endsWith('.css') && rel !== 'index.css') {
+    errors.push(`${rel}: only src/index.css (the Tailwind entry) may be a CSS file`)
   }
+}
+
+for (const file of codeFiles) {
+  const rel = relative(src, file).replaceAll('\\', '/')
+  const base = basename(file).replace(/\.[^.]+$/, '')
+  if (!/^[a-z0-9.-]+$/.test(base)) errors.push(`${rel}: filename must be kebab-case`)
 
   const source = readFileSync(file, 'utf8')
   const from = layerOf(file)
   for (const match of source.matchAll(importPattern)) {
-    const target = targetOf(match[1])
-    if (from.kind === 'lib') {
-      if (from.name === 'ui' && ['feature', 'shared-feature', 'app'].includes(target.kind)) {
-        errors.push(`${rel}: libs/ui must not import ${match[1]}`)
-      }
-      if (from.name === 'ui' && target.kind === 'lib' && ['domain', 'api'].includes(target.name)) {
-        errors.push(`${rel}: libs/ui must not depend on libs/${target.name}`)
-      }
-      if (from.name === 'domain' && ['feature', 'shared-feature', 'app'].includes(target.kind)) {
-        errors.push(`${rel}: libs/domain must not import ${match[1]}`)
-      }
-      if (from.name === 'domain' && target.kind === 'lib' && ['ui', 'api'].includes(target.name)) {
-        errors.push(`${rel}: libs/domain must not depend on libs/${target.name}`)
-      }
-      if (from.name === 'api' && ['feature', 'shared-feature', 'app'].includes(target.kind)) {
-        errors.push(`${rel}: libs/api must not import ${match[1]}`)
-      }
-      if (from.name === 'api' && target.kind === 'lib' && target.name === 'ui') {
-        errors.push(`${rel}: libs/api must not depend on libs/ui`)
+    const spec = match[1]
+    const target = targetOf(spec)
+
+    if (from.kind === 'component' && from.name === 'ui') {
+      if (target.kind !== 'util' || target.name !== 'cn') {
+        if (target.kind === 'component' && target.name === 'ui') continue
+        if (target.kind !== 'root') errors.push(`${rel}: components/ui may only import ui primitives or utils/cn (${spec})`)
       }
     }
 
-    if (from.kind === 'shared-feature' && ['feature', 'app'].includes(target.kind)) {
-      errors.push(`${rel}: shared-features must not import ${match[1]}`)
+    if (from.kind === 'type' && ['feature', 'component', 'service', 'app'].includes(target.kind)) {
+      errors.push(`${rel}: types must stay pure (${spec})`)
+    }
+
+    if (from.kind === 'util' && ['feature', 'component', 'service', 'app'].includes(target.kind)) {
+      errors.push(`${rel}: utils must stay pure (${spec})`)
+    }
+
+    if (from.kind === 'service' && ['feature', 'component', 'app'].includes(target.kind)) {
+      errors.push(`${rel}: services must not import ${spec}`)
+    }
+
+    if (from.kind === 'component' && from.name !== 'ui' && ['feature', 'service', 'app'].includes(target.kind)) {
+      errors.push(`${rel}: generic components must not import ${spec}`)
     }
 
     if (from.kind === 'feature') {
       if (target.kind === 'app') errors.push(`${rel}: features must not import app code`)
       if (target.kind === 'feature' && target.name !== from.name && target.rest.length > 0) {
-        errors.push(`${rel}: import features through their public barrel, not ${match[1]}`)
+        errors.push(`${rel}: import features through their public barrel, not ${spec}`)
       }
     }
   }
@@ -85,4 +99,4 @@ if (errors.length) {
   process.exit(1)
 }
 
-console.log(`Architecture check passed (${files.length} files).`)
+console.log(`Architecture check passed (${codeFiles.length} files).`)
