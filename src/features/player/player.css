@@ -80,8 +80,8 @@
 .control-btn {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   border: 0;
   border-radius: var(--radius-pill);
   background: transparent;
@@ -120,11 +120,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
 
 .chip-btn {
-  min-height: 34px;
+  min-height: 44px;
   min-width: 52px;
   border: 1px solid var(--border);
   border-radius: var(--radius-pill);
@@ -132,6 +133,67 @@
   color: var(--text);
   font-weight: 600;
   font-size: 12px;
+}
+
+.sleep-trigger {
+  min-height: 44px;
+  padding-inline: 12px;
+  font-size: 12px;
+}
+
+.sleep-active {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  font-size: 12px;
+}
+
+.sleep-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sleep-options button {
+  width: 100%;
+}
+
+.sleep-custom {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.sleep-custom label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sleep-custom-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sleep-custom-row input {
+  width: 72px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  text-align: center;
+}
+
+.sleep-custom-row button:last-child {
+  flex: 1;
 }
 
 .volume-control {
