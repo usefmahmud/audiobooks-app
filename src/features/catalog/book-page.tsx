@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Link, useParams } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ArrowRight, Bookmark, Heart, Play } from 'lucide-react'
+import { ArrowRight, Bookmark, Heart, Play, Trash2 } from 'lucide-react'
 import {
   addBookmark,
+  deleteBookmark,
   fetchBook,
   fetchBookmarks,
   fetchChapters,
@@ -23,11 +24,12 @@ export function BookPage() {
   const { user } = useAuth()
   const queryClient = useQueryClient()
   const { playBook } = usePlayActions()
-  const { current } = usePlayer()
+  const { current, currentTime } = usePlayer()
   const [error, setError] = useState('')
   const [favoriteBusy, setFavoriteBusy] = useState(false)
   const [bookmarkNote, setBookmarkNote] = useState('')
   const [bookmarkState, setBookmarkState] = useState('')
+  const [deletingBookmarkId, setDeletingBookmarkId] = useState<string | null>(null)
 
   const bookQuery = useQuery({ queryKey: ['book', slug], queryFn: () => fetchBook(slug) })
   const book = bookQuery.data
@@ -62,6 +64,13 @@ export function BookPage() {
   const totalDuration = useMemo(() => chapters.reduce((sum, chapter) => sum + (chapter.duration_sec ?? 0), 0), [chapters])
   const currentChapterId = current && current.bookId === book?.id ? current.chapterId : undefined
   const activeChapter = latestProgress?.chapter_id
+  const bookmarkChapterId = currentChapterId ?? activeChapter ?? chapters[0]?.id
+  const bookmarkPosition =
+    bookmarkChapterId && bookmarkChapterId === currentChapterId
+      ? currentTime
+      : bookmarkChapterId && bookmarkChapterId === activeChapter
+        ? latestProgress?.position_sec ?? 0
+        : 0
 
   async function startFrom(chapterId?: string, startAt = 0) {
     if (!book) return
@@ -95,15 +104,27 @@ export function BookPage() {
       window.location.assign(`/signin?next=${encodeURIComponent(location.pathname)}`)
       return
     }
-    const chapterId = currentChapterId ?? chapters[0]?.id
-    if (!chapterId) return
+    if (!bookmarkChapterId) return
     try {
-      await addBookmark({ userId: user.id, chapterId, positionSec: 0, note: bookmarkNote.trim() })
+      await addBookmark({ userId: user.id, chapterId: bookmarkChapterId, positionSec: bookmarkPosition, note: bookmarkNote.trim() })
       setBookmarkState('اتحفظت العلامة.')
       setBookmarkNote('')
       await queryClient.invalidateQueries({ queryKey: ['bookmarks', user.id] })
     } catch (err) {
       setBookmarkState(err instanceof Error ? err.message : 'تعذر حفظ العلامة')
+    }
+  }
+
+  async function onDeleteBookmark(bookmarkId: string) {
+    if (!user) return
+    setDeletingBookmarkId(bookmarkId)
+    try {
+      await deleteBookmark(user.id, bookmarkId)
+      await queryClient.invalidateQueries({ queryKey: ['bookmarks', user.id] })
+    } catch (err) {
+      setBookmarkState(err instanceof Error ? err.message : 'تعذر حذف العلامة')
+    } finally {
+      setDeletingBookmarkId(null)
     }
   }
 
@@ -172,12 +193,21 @@ export function BookPage() {
           {bookBookmarks.length > 0 ? (
             <ul className="bookmark-list">
               {bookBookmarks.map((bookmark) => (
-                <li key={bookmark.id}>
+                <li key={bookmark.id} className="library-bookmark-row">
                   <button type="button" onClick={() => void startFrom(bookmark.chapter_id, bookmark.position_sec)}>
                     <span>{formatDuration(bookmark.position_sec)}</span>
                     <strong>{bookmark.chapters?.title}</strong>
                     {bookmark.note && <em>{bookmark.note}</em>}
                     <Play size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className="bookmark-delete"
+                    onClick={() => void onDeleteBookmark(bookmark.id)}
+                    disabled={deletingBookmarkId === bookmark.id}
+                    aria-label={`حذف علامة ${bookmark.chapters?.title ?? ''}`}
+                  >
+                    <Trash2 size={15} />
                   </button>
                 </li>
               ))}

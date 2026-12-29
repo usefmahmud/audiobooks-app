@@ -151,6 +151,11 @@ export async function addBookmark(input: { userId: string; chapterId: string; po
   if (error) throw error
 }
 
+export async function deleteBookmark(userId: string, bookmarkId: string) {
+  const { error } = await supabase.from('bookmarks').delete().eq('user_id', userId).eq('id', bookmarkId)
+  if (error) throw error
+}
+
 export async function createSignedAudioUrl(audioPath: string, expiresIn = 3600) {
   const { data, error } = await supabase.storage.from('audio').createSignedUrl(audioPath, expiresIn)
   if (error) throw error

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { useQuery } from '@tanstack/react-query'
-import { Bookmark, Heart, Headphones, Play } from 'lucide-react'
-import { fetchBookmarks, fetchFavorites, fetchProgress } from '@/shared/lib/api'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { Bookmark, Heart, Headphones, Play, Trash2 } from 'lucide-react'
+import { deleteBookmark, fetchBookmarks, fetchFavorites, fetchProgress } from '@/shared/lib/api'
 import { useAuth } from '@/features/auth/auth-provider'
 import { usePlayActions } from '@/features/player/player-actions'
 import { formatDuration } from '@/shared/lib/format'
@@ -15,9 +15,11 @@ type Tab = 'continue' | 'favorites' | 'bookmarks'
 
 export function LibraryPage() {
   const { user } = useAuth()
+  const queryClient = useQueryClient()
   const { playBookBySlug } = usePlayActions()
   const [tab, setTab] = useState<Tab>('continue')
   const [error, setError] = useState('')
+  const [deletingId, setDeletingId] = useState<string | null>(null)
 
   const progressQuery = useQuery({
     queryKey: ['progress', user?.id],
@@ -35,7 +37,15 @@ export function LibraryPage() {
     enabled: Boolean(user),
   })
 
-  const progress = useMemo(() => progressQuery.data ?? [], [progressQuery.data])
+  const progress = useMemo(() => {
+    const seen = new Set<string>()
+    return (progressQuery.data ?? []).filter((row) => {
+      const book = row.chapters?.books
+      if (!book || row.completed || seen.has(book.slug)) return false
+      seen.add(book.slug)
+      return true
+    })
+  }, [progressQuery.data])
   const favorites = favoritesQuery.data ?? []
   const favoriteBooks = favorites.map((row) => row.books).filter((book): book is Book => Boolean(book))
   const bookmarks = bookmarksQuery.data ?? []
@@ -59,6 +69,20 @@ export function LibraryPage() {
       await playBookBySlug(slug, chapterId, position ?? 0)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'تعذر تشغيل الحلقة')
+    }
+  }
+
+  async function removeBookmark(bookmarkId: string) {
+    if (!user) return
+    setDeletingId(bookmarkId)
+    setError('')
+    try {
+      await deleteBookmark(user.id, bookmarkId)
+      await queryClient.invalidateQueries({ queryKey: ['bookmarks', user.id] })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'تعذر حذف العلامة')
+    } finally {
+      setDeletingId(null)
     }
   }
 
@@ -127,12 +151,21 @@ export function LibraryPage() {
               const book = chapter?.books
               if (!chapter || !book) return null
               return (
-                <li key={bookmark.id}>
+                <li key={bookmark.id} className="library-bookmark-row">
                   <button type="button" onClick={() => void resume(bookmark.chapter_id, bookmark.position_sec, book.slug)}>
                     <span>{formatDuration(bookmark.position_sec)}</span>
                     <strong>{chapter.title}</strong>
                     <em>{book.title}{bookmark.note ? ` · ${bookmark.note}` : ''}</em>
                     <Play size={14} />
+                  </button>
+                  <button
+                    type="button"
+                    className="bookmark-delete"
+                    onClick={() => void removeBookmark(bookmark.id)}
+                    disabled={deletingId === bookmark.id}
+                    aria-label={`حذف علامة ${chapter.title}`}
+                  >
+                    <Trash2 size={15} />
                   </button>
                 </li>
               )
