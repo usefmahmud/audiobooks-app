@@ -14,14 +14,16 @@ Goal: on phones (≤760px) أصداء should feel like an installed app, not a r
 - **Phase 1 — done:** mobile shell locks the viewport (`100dvh`), scrolls inside each screen surface, hides scrollbars, blocks overscroll/pull-to-refresh, handles top safe area, and resets scroll on route changes. Desktop remains a normal scrolling page.
 - **Phase 2 — done:** `MobileTabsPager` uses Embla with four real slides (`/`, `/explore`, `/library`, `/signin`) in RTL order, `direction: 'rtl'`, and URL sync after the snap settles. Slides stay mounted so the next page is visible under the finger; each slide owns its own scroll. Embla options are stable across renders (initial `startIndex` captured once, static `watchDrag`), so navigation no longer re-inits the pager mid-transition and release animates smoothly instead of jumping.
 - **Phase 3 — done:** the queue, speed, sleep-timer, bookmark and skip-settings overlays use Vaul/shadcn `Drawer` on mobile through `PlayerSheet`; desktop keeps Radix `Sheet` and the inline queue.
+- **Phase 4 — partially done:** opening a player overlay (queue, bookmark, speed, sleep timer, skip settings) pushes a same-URL history marker, so Android/browser back closes the overlay first and stays on the page. Closing via UI removes the marker again. Tab navigation history semantics are still pending.
+- **Phase 6 — mostly done:** manifest now has `id`, `display_override`, shortcuts and separate `any`/`maskable` icons; apple-touch-icon, offline.html, iOS title meta and dynamic theme-color are in place. Service worker v2 keeps a waiting worker so the app shows an "update available" prompt before activating; offline navigations fall back to cached shell/offline page. An install button appears when the browser fires `beforeinstallprompt`, and an offline status pill is shown. iOS startup splash images and offline data/catalogue caching remain.
 - **Phase 5 — in progress:** mobile transport exposes shuffle and repeat, quick-skip intervals are configurable (10/15/30/60 back, 15/30/45/90 forward) and saved locally. Swiping the floating mini-player left/right moves to the next/previous chapter (taps still work, clicks after a swipe are suppressed). Swiping down on the full-screen player closes it with a slide-down animation and returns to the previous screen while playback continues in the mini-player; drags on sliders, controls and open drawers are ignored. Lock-screen QA on physical devices and a shared-element mini → full-screen transition remain.
 
 ## Current gaps after Phase 2
 
 - **Snap points:** Vaul `Drawer` currently has one fixed height (`86dvh`); add peek/half/full snap points for the queue.
-- **Back stack:** Android/browser back closes history pages, not overlays; no overlay stack yet.
+- **Back stack:** player overlays close on browser back; tab history policy and non-player dialogs are still to review.
 - **Player polish:** mini-player → full-screen transition is still a route swap; swipe-down-to-dismiss is implemented; lock-screen QA on physical devices is pending.
-- **PWA hardening:** themed splash/status-bar handling, maskable icons, update prompt and offline catalogue state are pending.
+- **PWA hardening:** update prompt, maskable icons, offline fallback and install button are done; iOS startup splash images and offline catalogue data are pending.
 - **Forms/keyboard:** 16px inputs and safe areas are in place, but keyboard-safe bottom actions and scroll-into-view are not systematic.
 - **Touch feedback:** some hover-only styles and missing pressed states remain.
 - **Gesture policy:** Embla ignores drags starting on horizontal shelves (`watchDrag`) so shelves keep native scroll; edge hand-off inside one continuous gesture is not implemented in the library path.
