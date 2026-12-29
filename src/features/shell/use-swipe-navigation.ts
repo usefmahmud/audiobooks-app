@@ -5,13 +5,20 @@ const TABS = ['/', '/explore', '/library', '/signin'] as const
 const MIN_DISTANCE = 72
 const MAX_OFF_AXIS = 56
 
-type Point = { x: number; y: number }
+type Point = { x: number; y: number; target: Element | null }
 
-function hasHorizontalScroll(target: EventTarget | null) {
-  let node = target instanceof Element ? target : null
+function horizontalScrollBlocks(target: Element | null, dx: number) {
+  let node = target
   while (node && node !== document.body) {
     const style = getComputedStyle(node)
-    if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && node.scrollWidth > node.clientWidth + 8) return true
+    if ((style.overflowX === 'auto' || style.overflowX === 'scroll') && node.scrollWidth > node.clientWidth + 8) {
+      const max = node.scrollWidth - node.clientWidth
+      const rtl = style.direction === 'rtl'
+      // RTL scroll positions are negative in Chromium/Safari; normalize to 0..max.
+      const progress = rtl ? Math.max(0, -node.scrollLeft) : Math.max(0, node.scrollLeft)
+      // Let a horizontal shelf finish its own drag; hand off to the tab pager at its edge.
+      return dx < 0 ? progress < max - 1 : progress > 1
+    }
     node = node.parentElement
   }
   return false
@@ -29,13 +36,11 @@ export function useSwipeNavigation() {
     const onStart = (event: TouchEvent) => {
       start.current = null
       if (event.touches.length !== 1 || !window.matchMedia('(max-width: 760px)').matches) return
-      const target = event.target as Element | null
+      const target = event.target instanceof Element ? event.target : null
       if (!target?.closest('main')) return
       if (target.closest('input, textarea, select, [contenteditable="true"], [role="slider"], [data-swipe-ignore], [role="dialog"]')) return
-      if (hasHorizontalScroll(target)) return
       const touch = event.touches[0]
-      if (touch.clientX < 20 || touch.clientX > window.innerWidth - 20) return
-      start.current = { x: touch.clientX, y: touch.clientY }
+      start.current = { x: touch.clientX, y: touch.clientY, target }
     }
 
     const onEnd = (event: TouchEvent) => {
@@ -47,6 +52,7 @@ export function useSwipeNavigation() {
       const dx = touch.clientX - origin.x
       const dy = touch.clientY - origin.y
       if (Math.abs(dx) < MIN_DISTANCE || Math.abs(dy) > MAX_OFF_AXIS || Math.abs(dx) <= Math.abs(dy) * 1.5) return
+      if (horizontalScrollBlocks(origin.target, dx)) return
       const index = TABS.indexOf(pathRef.current as (typeof TABS)[number])
       if (index < 0) return
       // Pages are laid out right-to-left: swipe left moves to the next tab.
