@@ -1,20 +1,6 @@
 import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import {
-  ArrowRight,
-  BookmarkPlus,
-  ListMusic,
-  LoaderCircle,
-  Pause,
-  Play,
-  Repeat,
-  Repeat1,
-  RotateCcw,
-  RotateCw,
-  Shuffle,
-  SkipBack,
-  SkipForward,
-} from 'lucide-react'
+import { ArrowRight, BookmarkPlus, ListMusic, Moon } from 'lucide-react'
 import { addBookmark } from '@/services/api'
 import { useAuth } from '@/features/auth'
 import { usePlayer } from '@/features/player/player-provider'
@@ -23,32 +9,24 @@ import { CoverArt } from '@/components'
 import { QueuePanel } from '@/features/player/queue-panel'
 import { Waveform } from '@/features/player/waveform'
 import { SleepTimerControl } from '@/features/player/sleep-timer-control'
+import { TransportControls } from '@/features/player/transport-controls'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 
 export function NowPlayingPage() {
   const { user } = useAuth()
   const {
     current,
-    isPlaying,
     currentTime,
     duration,
-    loading,
     error,
     speed,
     repeat,
-    shuffle,
     queueOpen,
     queue,
     currentIndex,
-    togglePlay,
     seek,
-    skip,
-    skipBackward,
-    skipForward,
-    next,
-    previous,
     setSpeed,
-    toggleShuffle,
-    cycleRepeat,
     setQueueOpen,
   } = usePlayer()
   const [note, setNote] = useState('')
@@ -56,11 +34,16 @@ export function NowPlayingPage() {
 
   if (!current) {
     return (
-      <section className="np-empty">
-        <p className="eyebrow">يُشغَّل الآن</p>
-        <h1>مفيش حاجة شغالة</h1>
-        <p>اختار كتاب من المكتبة وابدأ الاستماع.</p>
-        <Link to="/" className="primary-btn">المكتبة</Link>
+      <section className="relative mx-auto flex w-full max-w-[620px] flex-1 flex-col items-center justify-center gap-3 overflow-hidden rounded-[var(--radius-lg)] border border-border bg-card p-8 text-center">
+        <span className="grid size-14 place-items-center rounded-full bg-surface-raised text-accent-text" aria-hidden="true">
+          <Moon size={24} />
+        </span>
+        <p className="m-0 text-[11px] font-semibold text-accent-text">يُشغَّل الآن</p>
+        <h1 className="m-0 font-display text-3xl leading-tight">مفيش حاجة شغالة</h1>
+        <p className="m-0 max-w-[34ch] text-sm text-muted-foreground">اختار كتاب من المكتبة وابدأ الاستماع.</p>
+        <Button asChild className="mt-2 h-11 px-6 text-sm">
+          <Link to="/">المكتبة</Link>
+        </Button>
       </section>
     )
   }
@@ -86,73 +69,104 @@ export function NowPlayingPage() {
   }
 
   return (
-    <section className="now-playing-page">
-      <div className="np-head">
-        <Link to="/" className="back-link"><ArrowRight size={17} /> رجوع</Link>
-        <span className="eyebrow">يُشغَّل الآن</span>
-        <button type="button" className="icon-button" onClick={() => setQueueOpen(!queueOpen)} aria-label="القائمة" title="القائمة">
+    <section className="relative mx-auto flex w-full max-w-[1000px] flex-1 flex-col gap-5 overflow-hidden rounded-[var(--radius-lg)] border border-border bg-card p-4 pb-28 lg:gap-7 lg:p-8">
+      <div className="pointer-events-none absolute -top-40 left-1/2 h-[460px] w-[620px] -translate-x-1/2 rounded-full bg-accent/15 blur-[120px]" aria-hidden="true" />
+
+      <div className="relative z-[1] flex items-center justify-between gap-3">
+        <Link to="/" className="inline-flex min-h-11 items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground">
+          <ArrowRight size={17} /> رجوع
+        </Link>
+        <span className="text-[10px] font-semibold tracking-wide text-accent-text">يُشغَّل الآن</span>
+        <button
+          type="button"
+          className="grid size-11 place-items-center rounded-full bg-surface-raised text-muted-foreground transition-colors hover:bg-accent/15 hover:text-accent-text"
+          onClick={() => setQueueOpen(!queueOpen)}
+          aria-label="القائمة"
+          aria-pressed={queueOpen}
+          title="القائمة"
+        >
           <ListMusic size={19} />
         </button>
       </div>
 
-      <div className="np-cover-stage">
-        <svg className="np-ring" viewBox="0 0 300 300" aria-hidden="true">
-          <circle cx="150" cy="150" r={radius} className="np-ring-track" />
-          <circle
-            cx="150"
-            cy="150"
-            r={radius}
-            className="np-ring-progress"
-            strokeDasharray={circumference}
-            strokeDashoffset={circumference * (1 - progress)}
-          />
-        </svg>
-        <CoverArt title={current.bookTitle} coverPath={current.coverPath} className="np-cover" />
-      </div>
-
-      <div className="np-meta">
-        <h1>{current.title}</h1>
-        <p>{current.bookTitle}{current.author ? ` · ${current.author}` : ''}</p>
-      </div>
-
-      <Waveform progress={currentTime} duration={total} onSeek={seek} />
-      <div className="np-times">
-        <span>{formatDuration(currentTime)}</span>
-        <span>{formatDuration(total)}</span>
-      </div>
-
-      {error && <p className="player-error" role="alert">{error}</p>}
-
-      <div className="np-controls">
-        <button type="button" className={`control-btn ${shuffle ? 'is-active' : ''}`} onClick={toggleShuffle} aria-label="عشوائي" aria-pressed={shuffle}><Shuffle size={18} /></button>
-        <button type="button" className="control-btn" onClick={previous} aria-label="السابق"><SkipBack size={21} /></button>
-        <button type="button" className="control-btn" onClick={() => skip(-skipBackward)} aria-label={`رجوع ${skipBackward} ثانية`}><RotateCcw size={18} /></button>
-        <button type="button" className="np-play" onClick={togglePlay} aria-label={isPlaying ? 'إيقاف' : 'تشغيل'}>
-          {loading ? <LoaderCircle className="spin" size={26} /> : isPlaying ? <Pause size={27} fill="currentColor" /> : <Play size={27} fill="currentColor" />}
-        </button>
-        <button type="button" className="control-btn" onClick={() => skip(skipForward)} aria-label={`تقدّم ${skipForward} ثانية`}><RotateCw size={18} /></button>
-        <button type="button" className="control-btn" onClick={next} aria-label="التالي"><SkipForward size={21} /></button>
-        <button type="button" className={`control-btn ${repeat !== 'off' ? 'is-active' : ''}`} onClick={cycleRepeat} aria-label="تكرار" aria-pressed={repeat !== 'off'}>{repeat === 'chapter' ? <Repeat1 size={18} /> : <Repeat size={18} />}</button>
-      </div>
-
-      <div className="np-options">
-        <button type="button" className="chip-btn" onClick={() => setSpeed(speed >= 3 ? 0.5 : Number((speed + 0.25).toFixed(2)))} aria-label={`سرعة التشغيل ${speed} ضعف`}>{speed}x</button>
-        <SleepTimerControl />
-        <span className="np-next">التالي: {queue[currentIndex + 1]?.title || (repeat === 'queue' ? queue[0]?.title : 'نهاية القائمة')}</span>
-      </div>
-
-      <div className="np-bookmark">
-        <label htmlFor="bookmark-note">احفظ اللحظة دي</label>
-        <div className="np-bookmark-row">
-          <input id="bookmark-note" value={note} onChange={(event) => setNote(event.target.value)} placeholder="ملاحظة اختيارية…" />
-          <button type="button" className="secondary-btn" onClick={() => void onBookmark()}>
-            <BookmarkPlus size={17} /> حفظ
-          </button>
+      <div className="relative z-[1] grid items-center gap-4 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:gap-10">
+        <div className="relative mx-auto aspect-square w-full max-w-[210px] lg:max-w-[360px]">
+          <div className="pointer-events-none absolute inset-6 rounded-full bg-accent/25 blur-[70px]" aria-hidden="true" />
+          <svg className="absolute inset-0 z-[1] size-full -rotate-90" viewBox="0 0 300 300" aria-hidden="true">
+            <circle cx="150" cy="150" r={radius} className="fill-none stroke-muted-foreground/25" strokeWidth="3" />
+            <circle
+              cx="150"
+              cy="150"
+              r={radius}
+              className="fill-none stroke-primary transition-[stroke-dashoffset] duration-500"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray={circumference}
+              strokeDashoffset={circumference * (1 - progress)}
+            />
+          </svg>
+          <div className="absolute inset-[22px] z-[2] overflow-hidden rounded-[24px] lg:inset-[30px] shadow-[0_30px_70px_-20px_rgba(0,0,0,0.8)]">
+            <CoverArt title={current.bookTitle} coverPath={current.coverPath} className="rounded-[24px]" />
+          </div>
         </div>
-        {bookmarkState && <p className="np-bookmark-state" role="status">{bookmarkState}</p>}
+
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="min-w-0">
+            <p className="mb-1 text-[11px] font-semibold text-accent-text">{current.bookTitle}{current.author ? ` · ${current.author}` : ''}</p>
+            <h1 className="m-0 text-balance font-display line-clamp-2 text-[19px] leading-tight lg:line-clamp-3 lg:text-[clamp(24px,3vw,36px)]">{current.title}</h1>
+          </div>
+
+          <Waveform progress={currentTime} duration={total} onSeek={seek} />
+          <div className="flex items-center justify-between text-[11px] tabular-nums text-muted-foreground" dir="ltr">
+            <span>{formatDuration(currentTime)}</span>
+            <span>{formatDuration(total)}</span>
+          </div>
+
+          {error && <p className="m-0 rounded-[var(--radius-sm)] bg-red-500/15 px-3 py-2.5 text-xs text-foreground" role="alert">{error}</p>}
+
+          <div className="py-1">
+            <TransportControls variant="stage" />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              className="h-10 rounded-full border border-border bg-surface-raised px-3.5 text-xs font-semibold text-foreground transition-colors hover:border-accent/40 hover:text-accent-text"
+              onClick={() => setSpeed(speed >= 3 ? 0.5 : Number((speed + 0.25).toFixed(2)))}
+              aria-label={`سرعة التشغيل ${speed} ضعف`}
+            >
+              {speed}x
+            </button>
+            <SleepTimerControl className="h-10 rounded-full border border-border bg-surface-raised px-3.5 text-xs font-medium text-foreground hover:border-accent/40 hover:bg-surface-raised hover:text-accent-text" />
+            <span className="w-full text-center text-[11px] text-muted-foreground md:ms-auto md:w-auto md:text-start">
+              التالي: {queue[currentIndex + 1]?.title || (repeat === 'queue' ? queue[0]?.title : 'نهاية القائمة')}
+            </span>
+          </div>
+
+          <div className="mt-1 rounded-[18px] border border-border bg-background/50 p-3.5">
+            <label htmlFor="bookmark-note" className="mb-2 block text-xs font-semibold text-foreground">احفظ اللحظة دي</label>
+            <div className="flex gap-2">
+              <Input
+                id="bookmark-note"
+                value={note}
+                onChange={(event) => setNote(event.target.value)}
+                placeholder="ملاحظة اختيارية…"
+                className="h-11 flex-1 rounded-[14px]"
+              />
+              <Button type="button" variant="outline" className="h-11 shrink-0 px-4 text-xs" onClick={() => void onBookmark()}>
+                <BookmarkPlus size={17} /> حفظ
+              </Button>
+            </div>
+            {bookmarkState && <p className="mb-0 mt-2 text-[11px] text-muted-foreground" role="status">{bookmarkState}</p>}
+          </div>
+        </div>
       </div>
 
-      {queueOpen && <div className="np-queue"><QueuePanel onClose={() => setQueueOpen(false)} /></div>}
+      {queueOpen && (
+        <div className="relative z-[1] flex max-h-[420px] min-h-0 flex-col overflow-hidden rounded-[18px] border border-border bg-background/60">
+          <QueuePanel onClose={() => setQueueOpen(false)} />
+        </div>
+      )}
     </section>
   )
 }
