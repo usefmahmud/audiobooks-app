@@ -84,7 +84,7 @@ const browser = await chromium.launch({
   await page.waitForURL(/\/explore/)
   await page.waitForTimeout(600)
   check('search syncs query', (await page.locator('input[type="search"]').inputValue()) === 'الرحيق')
-  check('explore result count', (await page.getByText(/\d+ كتاب/).count()) > 0)
+  check('explore result count', (await page.getByText(/\d+ كتب|\d+ كتابًا|كتاب واحد|كتابان/).count()) > 0)
   const exploreViolations = await runAxe(page)
   check('explore axe', exploreViolations.length === 0, JSON.stringify(exploreViolations))
 
