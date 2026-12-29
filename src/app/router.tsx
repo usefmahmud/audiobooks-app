@@ -1,7 +1,7 @@
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Outlet } from '@tanstack/react-router'
 import { AppShell } from '@/features/shell/app-shell'
 import { HomePage } from '@/features/catalog/home-page'
-import { LoadingState } from '@/features/catalog/states'
+import { LoadingState } from '@/shared-features/catalog-ui'
 
 const ExplorePage = lazyRouteComponent(() => import('@/features/catalog/explore-page'), 'ExplorePage')
 const BookPage = lazyRouteComponent(() => import('@/features/catalog/book-page'), 'BookPage')
@@ -29,6 +29,8 @@ const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', com
 const exploreRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/explore',
+  validateSearch: (search: Record<string, unknown>): { q?: string } =>
+    typeof search.q === 'string' ? { q: search.q } : {},
   component: ExplorePage,
 })
 const libraryRoute = createRoute({
