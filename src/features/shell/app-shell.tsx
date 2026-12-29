@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import {
   Compass,
@@ -57,13 +57,18 @@ export function AppShell({ children }: { children: ReactNode }) {
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const isAdminArea = pathname === '/admin' || pathname.startsWith('/admin/')
   const isNowPlaying = pathname === '/now-playing'
+  const mainRef = useRef<HTMLElement>(null)
   useSwipeNavigation()
+
+  useEffect(() => {
+    mainRef.current?.scrollTo({ top: 0 })
+  }, [pathname])
 
   return (
     <div
       className={cn(
         'grid min-h-dvh grid-cols-1 bg-background bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,color-mix(in_srgb,var(--accent)_5%,transparent),transparent)]',
-        isNowPlaying && 'max-[760px]:h-dvh max-[760px]:min-h-0 max-[760px]:overflow-hidden',
+        'max-[760px]:h-dvh max-[760px]:min-h-0 max-[760px]:overflow-hidden',
         'min-[761px]:grid-cols-[204px_minmax(0,1fr)]',
         current ? 'min-[1181px]:grid-cols-[236px_minmax(0,1fr)_340px]' : 'min-[1181px]:grid-cols-[236px_minmax(0,1fr)]',
       )}
@@ -119,8 +124,8 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className={cn('flex min-h-dvh min-w-0 flex-col', isNowPlaying && 'max-[760px]:h-dvh max-[760px]:min-h-0 max-[760px]:overflow-hidden')}>
-        <header className={cn('sticky top-0 z-[15] flex min-h-[58px] items-center justify-between gap-4 border-b border-b-transparent bg-[color-mix(in_srgb,var(--bg)_90%,transparent)] px-4 py-3 backdrop-blur-[18px] min-[761px]:min-h-16 min-[761px]:border-b-[color-mix(in_srgb,var(--border)_55%,transparent)] min-[761px]:bg-[color-mix(in_srgb,var(--bg)_86%,transparent)] min-[761px]:px-6 min-[761px]:py-2.5 min-[1181px]:px-8', isNowPlaying && 'max-[760px]:hidden')}>
+      <div className="flex min-h-dvh min-w-0 flex-col max-[760px]:h-dvh max-[760px]:min-h-0 max-[760px]:overflow-hidden">
+        <header className={cn('sticky top-0 z-[15] flex min-h-[58px] shrink-0 items-center justify-between gap-4 border-b border-b-transparent bg-[color-mix(in_srgb,var(--bg)_90%,transparent)] px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] backdrop-blur-[18px] min-[761px]:min-h-16 min-[761px]:border-b-[color-mix(in_srgb,var(--border)_55%,transparent)] min-[761px]:bg-[color-mix(in_srgb,var(--bg)_86%,transparent)] min-[761px]:px-6 min-[761px]:py-2.5 min-[1181px]:px-8', isNowPlaying && 'max-[760px]:hidden')}>
           <Link to="/" className="min-[761px]:hidden" aria-label="أصداء — الرئيسية">
             <Logo compact />
           </Link>
@@ -151,7 +156,15 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         </header>
 
-        <main className={cn('mx-auto w-full min-w-0 max-w-[1320px] flex-1 px-4 pb-[calc(176px+env(safe-area-inset-bottom))] pt-2 min-[761px]:px-6 min-[761px]:pb-12 min-[761px]:pt-6 min-[1181px]:px-8 min-[1181px]:pb-14 min-[1181px]:pt-7', isNowPlaying && 'max-[760px]:h-dvh max-[760px]:max-w-none max-[760px]:p-0')}>
+        <main
+          ref={mainRef}
+          className={cn(
+            'mx-auto w-full min-w-0 max-w-[1320px] flex-1 px-4 pb-[calc(176px+env(safe-area-inset-bottom))] pt-2 min-[761px]:px-6 min-[761px]:pb-12 min-[761px]:pt-6 min-[1181px]:px-8 min-[1181px]:pb-14 min-[1181px]:pt-7',
+            isNowPlaying
+              ? 'max-[760px]:h-dvh max-[760px]:max-w-none max-[760px]:overflow-hidden max-[760px]:p-0'
+              : 'max-[760px]:min-h-0 max-[760px]:overflow-y-auto max-[760px]:overscroll-y-none max-[760px]:[scrollbar-width:none] max-[760px]:[&::-webkit-scrollbar]:hidden',
+          )}
+        >
           {children}
         </main>
 
