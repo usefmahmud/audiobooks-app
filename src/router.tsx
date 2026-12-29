@@ -7,6 +7,13 @@ import { ExplorePage } from './pages/ExplorePage'
 import { BookPage } from './pages/BookPage'
 import { AlbumPage } from './pages/AlbumPage'
 import { LibraryPage } from './pages/LibraryPage'
+import { AdminLayout } from './pages/admin/AdminLayout'
+import { AdminOverviewPage } from './pages/admin/AdminOverviewPage'
+import { AdminBooksPage } from './pages/admin/AdminBooksPage'
+import { AdminBookEditorPage } from './pages/admin/AdminBookEditorPage'
+import { AdminAlbumsPage } from './pages/admin/AdminAlbumsPage'
+import { AdminAlbumEditorPage } from './pages/admin/AdminAlbumEditorPage'
+import { AdminTaxonomyPage } from './pages/admin/AdminTaxonomyPage'
 
 function Placeholder({ title, note }: { title: string; note: string }) {
   return (
@@ -53,7 +60,47 @@ const libraryRoute = createRoute({
 const adminRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/admin',
-  component: () => <Placeholder title="لوحة التحكم" note="إدارة الكتب قادمة." />,
+  component: AdminLayout,
+})
+const adminIndexRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: '/',
+  component: AdminOverviewPage,
+})
+const adminBooksRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'books',
+  component: AdminBooksPage,
+})
+const adminNewBookRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'books/new',
+  component: AdminBookEditorPage,
+})
+const adminBookEditorRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'books/$bookId',
+  component: AdminBookEditorPage,
+})
+const adminAlbumsRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'albums',
+  component: AdminAlbumsPage,
+})
+const adminNewAlbumRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'albums/new',
+  component: AdminAlbumEditorPage,
+})
+const adminAlbumEditorRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'albums/$albumId',
+  component: AdminAlbumEditorPage,
+})
+const adminTaxonomyRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'taxonomy',
+  component: AdminTaxonomyPage,
 })
 const signinRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -81,7 +128,16 @@ export const router = createRouter({
     indexRoute,
     exploreRoute,
     libraryRoute,
-    adminRoute,
+    adminRoute.addChildren([
+      adminIndexRoute,
+      adminBooksRoute,
+      adminNewBookRoute,
+      adminBookEditorRoute,
+      adminAlbumsRoute,
+      adminNewAlbumRoute,
+      adminAlbumEditorRoute,
+      adminTaxonomyRoute,
+    ]),
     signinRoute,
     bookRoute,
     albumRoute,
