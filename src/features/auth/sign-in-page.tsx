@@ -58,8 +58,15 @@ export function SignInPage() {
           </h1>
           <p className="mb-[22px] text-muted-foreground">إنت داخل بالفعل.</p>
           <div className="flex flex-col gap-2.5">
-            <Button type="button" className="h-[46px] w-full" onClick={() => navigate({ to: '/library' })}>
-              افتح مكتبتي
+            <Button
+              type="button"
+              className="h-[46px] w-full"
+              onClick={() => {
+                if (safeNext !== '/') window.location.assign(safeNext)
+                else navigate({ to: '/library' })
+              }}
+            >
+              {safeNext !== '/' ? 'كمّل لصفحتك' : 'افتح مكتبتي'}
             </Button>
             <Button type="button" variant="secondary" className="h-[46px] w-full gap-[9px] [&_svg]:size-[17px]" onClick={() => void signOut()}>
               <LogOut size={17} aria-hidden="true" />
