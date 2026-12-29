@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useRouterState } from '@tanstack/react-router'
 import {
   Bell,
   Compass,
@@ -41,9 +41,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { user, profile, signOut } = useAuth()
   const visibleNav = navItems.filter((item) => item.to !== '/admin' || profile?.role === 'admin')
   const initial = (profile?.name || user?.email || 'أ').trim().charAt(0)
+  const pathname = useRouterState({ select: (state) => state.location.pathname })
+  const isAdminArea = pathname === '/admin' || pathname.startsWith('/admin/')
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${isAdminArea ? ' app-shell--admin' : ''}`}>
       <aside className="sidebar" aria-label="التنقل الرئيسي">
         <Link to="/" className="sidebar-brand" aria-label="أصداء — الرئيسية">
           <Logo />
