@@ -2,6 +2,12 @@
 
 Goal: on phones (≤760px) أصداء should feel like an installed app, not a responsive website. Desktop layout stays as-is.
 
+## Progress
+
+- **Phase 1 — done:** mobile shell locks the viewport (`100dvh`), scrolls only inside `<main>`, hides scrollbars, blocks overscroll/pull-to-refresh, handles the top safe area, and resets the scroll body on route changes. Desktop remains a normal scrolling page.
+- **Phase 2 — in progress:** swipe between tabs works from content and hands off at horizontal shelf edges; interactive drag-follow pager is pending.
+- **Phase 3 — in progress:** queue uses a draggable bottom drawer; snap points and a shared `Drawer` primitive are pending.
+
 ## Current gaps
 
 - **Page swipe is partial.** The tab swipe works only outside horizontal shelves because shelves consume the gesture. It needs one gesture owner (tab pager) with deliberate hand-off at shelf edges.
@@ -50,7 +56,7 @@ src/features/player/
 
 ## Work plan
 
-### Phase 1 — Mobile shell foundation
+### Phase 1 — Mobile shell foundation (done)
 Scope: `mobile-shell.tsx`, safe-area tokens, route scroll restoration, no browser-like chrome.
 - Lock viewport on mobile: `h-dvh overflow-hidden` shell, one `<main>` scroll body per route.
 - Hide scrollbars on touch scroll containers; `overscroll-behavior-y: none`; prevent pull-to-refresh.
