@@ -11,13 +11,16 @@ import {
   fetchFavorites,
   fetchUserProgressForBook,
   toggleFavorite,
-} from '@/libs/api'
+} from '@/services/api'
 import { useAuth } from '@/features/auth'
-import { bookAuthors, bookGenres, formatDuration, formatLongDuration } from '@/libs/domain/format'
+import { bookAuthors, bookGenres, formatDuration, formatLongDuration } from '@/utils/format'
 import { usePlayActions } from '@/features/player'
-import { CoverArt } from '@/shared-features/catalog-ui'
-import { ErrorState, LoadingState } from '@/shared-features/catalog-ui'
 import { usePlayer } from '@/features/player'
+import { CoverArt, ErrorState, LoadingState } from '@/components'
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { SectionHead } from '@/features/catalog/catalog-ui'
+import { cn } from '@/utils/cn'
 
 export function BookPage() {
   const { slug } = useParams({ strict: false }) as { slug: string }
@@ -134,46 +137,74 @@ export function BookPage() {
   }
 
   return (
-    <div className="book-page">
-      <Link to="/" className="back-link"><ArrowRight size={17} /> الرئيسية</Link>
+    <div className="flex flex-col gap-5">
+      <Link to="/" className="mb-0 inline-flex min-h-11 w-fit items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground">
+        <ArrowRight size={17} /> الرئيسية
+      </Link>
 
-      <section className="book-hero">
-        <CoverArt title={book.title} coverPath={book.cover_path} className="book-hero-cover" />
-        <div className="book-hero-copy">
-          <p className="eyebrow">{bookGenres(book).join(' · ') || 'كتب صوتية'}</p>
-          <h1>{book.title}</h1>
-          <p className="book-byline">
+      <section className="grid grid-cols-[100px_minmax(0,1fr)] items-start gap-3.5 rounded-[var(--radius-lg)] border border-border bg-card p-4 md:flex md:gap-6 md:p-6">
+        <CoverArt title={book.title} coverPath={book.cover_path} className="w-full rounded-[14px] shadow-[var(--shadow-soft)] md:w-[clamp(150px,22vw,230px)] md:flex-none" />
+        <div className="min-w-0 flex-1">
+          <p className="mb-1.5 text-[11px] font-semibold text-accent-text">{bookGenres(book).join(' · ') || 'كتب صوتية'}</p>
+          <h1 className="mb-1 mt-0 font-display text-[22px] leading-tight md:text-[clamp(27px,4vw,42px)]">{book.title}</h1>
+          <p className="m-0 text-xs font-semibold md:text-sm">
             {bookAuthors(book)}
             {book.narrators?.name ? ` · بصوت ${book.narrators.name}` : ''}
           </p>
-          <p className="book-facts">{chapters.length} فصول{totalDuration ? ` · ${formatLongDuration(totalDuration)}` : ''}</p>
-          <p className="book-description">{book.description}</p>
-          <div className="book-actions">
-            <button type="button" className="primary-btn" onClick={() => void startFrom(activeChapter, latestProgress?.position_sec ?? 0)} disabled={!chapters.length}>
+          <p className="mt-1.5 text-[11px] text-muted-foreground md:text-xs">
+            {chapters.length} فصول{totalDuration ? ` · ${formatLongDuration(totalDuration)}` : ''}
+          </p>
+          <p className="mb-0 mt-2.5 line-clamp-3 max-w-[58ch] text-xs leading-relaxed text-muted-foreground md:mt-3.5 md:line-clamp-none md:text-sm">
+            {book.description}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2 md:mt-4">
+            <Button
+              type="button"
+              className="h-11 flex-1 px-3 text-xs md:flex-none md:px-5 md:text-sm"
+              onClick={() => void startFrom(activeChapter, latestProgress?.position_sec ?? 0)}
+              disabled={!chapters.length}
+            >
               <Play size={17} fill="currentColor" />
               {latestProgress ? `أكمل ${chapters.find((c) => c.id === activeChapter)?.title || 'الاستماع'}` : 'ابدأ الاستماع'}
-            </button>
-            <button type="button" className={`secondary-btn ${isFavorite ? 'is-favorite' : ''}`} onClick={() => void onFavorite()} disabled={favoriteBusy}>
+            </Button>
+            <Button
+              type="button"
+              variant={isFavorite ? 'secondary' : 'outline'}
+              className={cn('h-11 flex-1 px-3 text-xs md:flex-none md:px-5 md:text-sm', isFavorite && 'border border-accent/30 text-accent-text')}
+              onClick={() => void onFavorite()}
+              disabled={favoriteBusy}
+            >
               <Heart size={17} fill={isFavorite ? 'currentColor' : 'none'} />
               {isFavorite ? 'في المفضلة' : 'المفضلة'}
-            </button>
+            </Button>
           </div>
-          {error && <p className="form-error" role="alert">{error}</p>}
+          {error && <p role="alert" className="mt-3 rounded-[var(--radius-sm)] bg-red-500/15 px-3 py-2.5 text-xs text-foreground">{error}</p>}
         </div>
       </section>
 
-      <section className="book-chapters">
-        <div className="section-head"><h2>الفصول</h2><span className="muted-line">{chapters.length} فصول</span></div>
+      <section className="flex flex-col gap-3">
+        <SectionHead title="الفصول" meta={`${chapters.length} فصول`} />
         {chaptersQuery.isLoading ? <LoadingState /> : (
-          <ol className="chapter-list">
+          <ol className="m-0 list-none overflow-hidden rounded-[14px] border border-border bg-card p-0">
             {chapters.map((chapter) => (
-              <li key={chapter.id} className={`chapter-row ${currentChapterId === chapter.id ? 'is-current' : ''}`}>
-                <span className="chapter-index">{chapter.position}</span>
-                <div className="chapter-copy">
-                  <strong>{chapter.title}</strong>
-                  <span>{formatDuration(chapter.duration_sec)}</span>
+              <li
+                key={chapter.id}
+                className={cn(
+                  'flex min-h-16 items-center gap-2.5 border-b border-border px-3 py-2.5 last:border-b-0 md:gap-3.5 md:px-3.5',
+                  currentChapterId === chapter.id && 'bg-accent/10',
+                )}
+              >
+                <span className="grid size-8 flex-none place-items-center rounded-full bg-surface-raised text-[11px] font-semibold text-muted-foreground">{chapter.position}</span>
+                <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                  <strong className="truncate text-[12.5px] font-semibold md:text-[13px]">{chapter.title}</strong>
+                  <span className="text-[11px] text-muted-foreground">{formatDuration(chapter.duration_sec)}</span>
                 </div>
-                <button type="button" className="chapter-play" onClick={() => void startFrom(chapter.id)} aria-label={`تشغيل ${chapter.title}`}>
+                <button
+                  type="button"
+                  className="grid size-11 flex-none place-items-center rounded-full bg-surface-raised text-foreground transition-colors hover:bg-primary hover:text-primary-foreground active:scale-95"
+                  onClick={() => void startFrom(chapter.id)}
+                  aria-label={`تشغيل ${chapter.title}`}
+                >
                   <Play size={16} fill="currentColor" />
                 </button>
               </li>
@@ -183,26 +214,38 @@ export function BookPage() {
       </section>
 
       {user && (
-        <section className="book-bookmarks">
-          <div className="section-head"><h2>علاماتك المحفوظة</h2><span className="muted-line">{bookBookmarks.length}</span></div>
-          <div className="bookmark-add-row">
-            <input value={bookmarkNote} onChange={(event) => setBookmarkNote(event.target.value)} placeholder="ملاحظة على لحظة…" aria-label="ملاحظة العلامة" />
-            <button type="button" className="secondary-btn" onClick={() => void onBookmark()}><Bookmark size={16} /> حفظ</button>
+        <section className="flex flex-col gap-3 border-t border-border pt-4">
+          <SectionHead title="علاماتك المحفوظة" meta={bookBookmarks.length} />
+          <div className="flex gap-2">
+            <Input
+              value={bookmarkNote}
+              onChange={(event) => setBookmarkNote(event.target.value)}
+              placeholder="ملاحظة على لحظة…"
+              aria-label="ملاحظة العلامة"
+              className="h-11 flex-1 rounded-[14px]"
+            />
+            <Button type="button" variant="outline" className="h-11 shrink-0 px-4 text-xs" onClick={() => void onBookmark()}>
+              <Bookmark size={16} /> حفظ
+            </Button>
           </div>
-          {bookmarkState && <p className="muted-line">{bookmarkState}</p>}
+          {bookmarkState && <p className="m-0 text-xs text-muted-foreground">{bookmarkState}</p>}
           {bookBookmarks.length > 0 ? (
-            <ul className="bookmark-list">
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
               {bookBookmarks.map((bookmark) => (
-                <li key={bookmark.id} className="library-bookmark-row">
-                  <button type="button" onClick={() => void startFrom(bookmark.chapter_id, bookmark.position_sec)}>
-                    <span>{formatDuration(bookmark.position_sec)}</span>
-                    <strong>{bookmark.chapters?.title}</strong>
-                    {bookmark.note && <em>{bookmark.note}</em>}
-                    <Play size={14} />
+                <li key={bookmark.id} className="flex items-stretch gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => void startFrom(bookmark.chapter_id, bookmark.position_sec)}
+                    className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border border-border bg-card px-3 py-2.5 text-start text-xs text-foreground transition-colors hover:border-accent/40"
+                  >
+                    <span className="flex-none text-xs font-semibold text-accent-text">{formatDuration(bookmark.position_sec)}</span>
+                    <strong className="truncate font-semibold">{bookmark.chapters?.title}</strong>
+                    {bookmark.note && <em className="ms-auto truncate not-italic text-[11px] text-muted-foreground">{bookmark.note}</em>}
+                    <Play size={14} className="flex-none text-muted-foreground" />
                   </button>
                   <button
                     type="button"
-                    className="bookmark-delete"
+                    className="grid size-11 flex-none place-items-center rounded-[14px] border border-border bg-card text-muted-foreground transition-colors hover:border-red-500/40 hover:text-[#ffb4a8] disabled:opacity-40"
                     onClick={() => void onDeleteBookmark(bookmark.id)}
                     disabled={deletingBookmarkId === bookmark.id}
                     aria-label={`حذف علامة ${bookmark.chapters?.title ?? ''}`}
@@ -212,7 +255,7 @@ export function BookPage() {
                 </li>
               ))}
             </ul>
-          ) : <p className="muted-line">لسه مفيش علامات في الكتاب ده.</p>}
+          ) : <p className="m-0 text-xs text-muted-foreground">لسه مفيش علامات في الكتاب ده.</p>}
         </section>
       )}
     </div>

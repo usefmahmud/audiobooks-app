@@ -8,7 +8,7 @@ import {
   useState,
   type ReactNode,
 } from 'react'
-import { coverUrl, createSignedAudioUrl, recordPlay, saveProgress, updatePlaybackSpeed } from '@/libs/api'
+import { coverUrl, createSignedAudioUrl, recordPlay, saveProgress, updatePlaybackSpeed } from '@/services/api'
 import { useAuth } from '@/features/auth'
 
 export type QueueItem = {

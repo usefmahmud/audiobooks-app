@@ -1,8 +1,11 @@
 import { useMemo, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Play } from 'lucide-react'
-import type { Book } from '@/libs/domain/types'
-import { CoverArt } from '@/shared-features/catalog-ui'
+import type { Book } from '@/types'
+import { CoverArt } from '@/components/artwork/cover-art'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/utils/cn'
 
 type HeroCarouselProps = {
   books: Book[]
@@ -42,45 +45,51 @@ export function HeroCarousel({ books, playingId, onPlay }: HeroCarouselProps) {
   if (!slides.length) return null
 
   return (
-    <section
-      className="hero-carousel"
-      aria-roledescription="carousel"
-      aria-label="كتب مختارة لك"
-    >
-      <div ref={trackRef} className="hero-track" onScroll={syncActive}>
+    <section className="min-w-0" aria-roledescription="carousel" aria-label="كتب مختارة لك">
+      <div
+        ref={trackRef}
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth [scrollbar-width:none] [overscroll-behavior-inline:contain] [&::-webkit-scrollbar]:hidden max-md:-mx-4 max-md:gap-2.5 max-md:px-4 max-md:scroll-px-4"
+        onScroll={syncActive}
+      >
         {slides.map((book, index) => (
           <article
             key={book.id}
-            className="hero-slide"
+            className="flex min-w-0 flex-[0_0_100%] snap-start"
             role="group"
             aria-roledescription="slide"
             aria-label={`${index + 1} من ${slides.length}: ${book.title}`}
           >
-            <div className="hero-banner">
-              <div className="hero-copy">
-                <span className="hero-label">مختار لك</span>
-                <h2>{book.title}</h2>
-                <p>{book.description}</p>
-                <div className="hero-actions">
-                  <button
+            <div className="relative flex min-h-[280px] flex-1 items-center justify-between gap-6 overflow-hidden rounded-[var(--radius-lg)] border border-border/65 bg-[radial-gradient(circle_at_12%_15%,color-mix(in_srgb,var(--accent)_28%,transparent),transparent_36%),linear-gradient(135deg,#1d1d23,#0f0f12_72%)] p-8 text-[#f7f5f4] max-md:grid max-md:min-h-0 max-md:grid-cols-[minmax(0,1fr)_86px] max-md:items-center max-md:gap-3.5 max-md:p-[18px]">
+              <div className="min-w-0 flex-1 md:max-w-[560px]">
+                <Badge variant="accent" className="bg-accent/20 px-2.5 py-1 text-[11px] text-[#ffb09b]">مختار لك</Badge>
+                <h2 className="my-2 font-display text-[clamp(26px,4vw,42px)] leading-tight max-md:my-2 max-md:text-[23px]">{book.title}</h2>
+                <p className="m-0 max-w-[46ch] text-[13px] text-[#c5c5cd] max-md:line-clamp-3 max-md:text-[11.5px] max-md:leading-relaxed">{book.description}</p>
+                <div className="mt-5 flex flex-wrap items-center gap-3 max-md:mt-3 max-md:gap-2.5">
+                  <Button
                     type="button"
-                    className="hero-btn"
+                    className="h-11 px-4 text-xs font-semibold max-md:px-3.5"
                     onClick={() => onPlay(book)}
                     disabled={playingId === book.id}
                   >
                     <Play size={17} fill="currentColor" />
                     {playingId === book.id ? 'جارٍ التجهيز…' : 'ابدأ الاستماع'}
-                  </button>
-                  <Link to="/books/$slug" params={{ slug: book.slug }} className="hero-link">تفاصيل الكتاب</Link>
+                  </Button>
+                  <Link to="/books/$slug" params={{ slug: book.slug }} className="text-[13px] text-[#f7f5f4] underline underline-offset-4 max-md:text-xs">
+                    تفاصيل الكتاب
+                  </Link>
                 </div>
               </div>
               <Link
                 to="/books/$slug"
                 params={{ slug: book.slug }}
-                className="hero-cover-link"
+                className="w-[clamp(110px,16vw,170px)] flex-none max-md:w-[86px] max-md:self-start"
                 aria-label={`افتح ${book.title}`}
               >
-                <CoverArt title={book.title} coverPath={book.cover_path} className="hero-cover" />
+                <CoverArt
+                  title={book.title}
+                  coverPath={book.cover_path}
+                  className="rotate-[-3deg] rounded-[14px] shadow-[0_20px_44px_rgba(0,0,0,0.42)] max-md:rotate-2"
+                />
               </Link>
             </div>
           </article>
@@ -88,16 +97,18 @@ export function HeroCarousel({ books, playingId, onPlay }: HeroCarouselProps) {
       </div>
 
       {slides.length > 1 && (
-        <div className="hero-dots" role="group" aria-label="اختر كتابًا من المختار لك">
+        <div className="mt-1.5 flex items-center justify-center gap-0.5" role="group" aria-label="اختر كتابًا من المختار لك">
           {slides.map((book, index) => (
             <button
               key={book.id}
               type="button"
               aria-label={`عرض ${book.title}`}
               aria-current={active === index ? 'true' : undefined}
-              className={`hero-dot ${active === index ? 'is-active' : ''}`}
+              className="grid h-11 w-6 place-items-center bg-transparent"
               onClick={() => goTo(index)}
-            />
+            >
+              <span className={cn('block h-[7px] rounded-full transition-all', active === index ? 'w-6 bg-primary' : 'w-[7px] bg-border')} />
+            </button>
           ))}
         </div>
       )}

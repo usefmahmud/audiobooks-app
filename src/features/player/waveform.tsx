@@ -1,13 +1,16 @@
 import { useRef } from 'react'
+import { cn } from '@/utils/cn'
+import { formatDuration } from '@/utils/format'
 
 type WaveformProps = {
   progress: number
   duration: number
   onSeek: (seconds: number) => void
   bars?: number
+  className?: string
 }
 
-export function Waveform({ progress, duration, onSeek, bars = 56 }: WaveformProps) {
+export function Waveform({ progress, duration, onSeek, bars = 56, className }: WaveformProps) {
   const draggingRef = useRef(false)
   const safeDuration = Math.max(duration, 1)
   const ratio = Math.max(0, Math.min(1, progress / safeDuration))
@@ -24,19 +27,34 @@ export function Waveform({ progress, duration, onSeek, bars = 56 }: WaveformProp
 
   return (
     <div
-      className="waveform"
+      className={cn(
+        'group/wave flex h-16 w-full sm:h-24 lg:h-28 cursor-pointer touch-none select-none items-center gap-[2px] rounded-[var(--radius-md)] outline-none sm:h-28 sm:gap-[3px]',
+        'focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background',
+        className,
+      )}
+      dir="ltr"
       role="slider"
       aria-label="شريط التقدم"
+      aria-orientation="horizontal"
       aria-valuemin={0}
       aria-valuemax={Math.round(safeDuration)}
       aria-valuenow={Math.round(progress)}
-      aria-valuetext={`${Math.round(progress)} ثانية`}
+      aria-valuetext={`${formatDuration(progress)} من ${formatDuration(safeDuration)}`}
       tabIndex={0}
       onKeyDown={(event) => {
-        if (event.key === 'ArrowLeft') onSeek(Math.max(0, progress - 15))
-        if (event.key === 'ArrowRight') onSeek(Math.min(safeDuration, progress + 15))
-        if (event.key === 'Home') onSeek(0)
-        if (event.key === 'End') onSeek(safeDuration)
+        if (event.key === 'ArrowLeft') {
+          event.preventDefault()
+          onSeek(Math.max(0, progress - 15))
+        } else if (event.key === 'ArrowRight') {
+          event.preventDefault()
+          onSeek(Math.min(safeDuration, progress + 15))
+        } else if (event.key === 'Home') {
+          event.preventDefault()
+          onSeek(0)
+        } else if (event.key === 'End') {
+          event.preventDefault()
+          onSeek(safeDuration)
+        }
       }}
       onPointerDown={(event) => {
         draggingRef.current = true
@@ -55,14 +73,26 @@ export function Waveform({ progress, duration, onSeek, bars = 56 }: WaveformProp
       onPointerCancel={() => {
         draggingRef.current = false
       }}
+      onLostPointerCapture={() => {
+        draggingRef.current = false
+      }}
     >
-      {heights.map((height, index) => (
-        <span
-          key={index}
-          className={`waveform-bar ${index / bars <= ratio ? 'is-played' : ''}`}
-          style={{ height: `${height}%` }}
-        />
-      ))}
+      {heights.map((height, index) => {
+        const played = (index + 0.5) / bars <= ratio
+        return (
+          <span
+            key={index}
+            aria-hidden="true"
+            className={cn(
+              'min-w-0 flex-1 rounded-full transition-[background-color,opacity] duration-200',
+              played
+                ? 'bg-accent shadow-[0_0_12px_-2px_rgba(244,113,79,0.55)] group-hover/wave:bg-accent-text'
+                : 'bg-muted-foreground/30 group-hover/wave:bg-muted-foreground/50',
+            )}
+            style={{ height: `${height}%` }}
+          />
+        )
+      })}
     </div>
   )
 }

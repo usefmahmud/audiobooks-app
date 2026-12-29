@@ -16,6 +16,8 @@ import { useAuth } from '@/features/auth'
 import { Logo } from '@/features/shell/logo'
 import { TopbarSearch } from '@/features/shell/topbar-search'
 import { MiniPlayer, PlayerPanel, usePlayer } from '@/features/player'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/utils/cn'
 
 const navItems = [
   { to: '/', label: 'الرئيسية', icon: Home },
@@ -23,6 +25,15 @@ const navItems = [
   { to: '/library', label: 'مكتبتي', icon: LibraryBig },
   { to: '/admin', label: 'الإدارة', icon: Settings },
 ] as const
+
+const sidebarLinkClass =
+  'flex min-h-11 items-center justify-start gap-3 rounded-xl px-3 text-[13px] font-semibold text-muted-foreground transition-[background-color,color,transform] duration-200 hover:bg-surface-raised hover:text-foreground active:scale-[0.98] aria-[current=page]:bg-[color-mix(in_srgb,var(--accent)_15%,var(--surface-raised))] aria-[current=page]:text-accent-text aria-[current=page]:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--accent)_22%,transparent)]'
+
+const sidebarActionClass =
+  'h-11 w-full justify-start gap-2.5 rounded-xl px-3 text-xs font-semibold text-muted-foreground hover:bg-surface-raised hover:text-foreground [&_svg]:size-[18px]'
+
+const mobileNavLinkClass =
+  'flex min-h-12 min-w-0 flex-1 flex-col items-center justify-center gap-[3px] rounded-[var(--radius-md)] px-1 py-1.5 text-[10px] font-medium text-muted-foreground transition-[background-color,color,transform] duration-200 aria-[current=page]:bg-[color-mix(in_srgb,var(--accent)_13%,transparent)] aria-[current=page]:text-accent-text'
 
 function useTheme() {
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -46,78 +57,129 @@ export function AppShell({ children }: { children: ReactNode }) {
   const isAdminArea = pathname === '/admin' || pathname.startsWith('/admin/')
 
   return (
-    <div className={`app-shell${isAdminArea ? ' app-shell--admin' : ''}${current ? ' app-shell--playing' : ''}`}>
-      <aside className="sidebar" aria-label="التنقل الرئيسي">
-        <Link to="/" className="sidebar-brand" aria-label="أصداء — الرئيسية">
+    <div
+      className={cn(
+        'grid min-h-dvh grid-cols-1 bg-background bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,color-mix(in_srgb,var(--accent)_5%,transparent),transparent)]',
+        'min-[761px]:grid-cols-[204px_minmax(0,1fr)]',
+        current ? 'min-[1181px]:grid-cols-[236px_minmax(0,1fr)_340px]' : 'min-[1181px]:grid-cols-[236px_minmax(0,1fr)]',
+      )}
+      data-admin-area={isAdminArea || undefined}
+    >
+      <aside
+        className="sticky top-0 z-10 hidden h-dvh flex-col gap-[22px] border-e border-border bg-[linear-gradient(180deg,#18181d_0%,var(--surface)_45%,#17171b_100%)] px-3.5 py-[22px] min-[761px]:flex"
+        aria-label="التنقل الرئيسي"
+      >
+        <Link to="/" className="flex items-center px-2.5 py-1 text-foreground" aria-label="أصداء — الرئيسية">
           <Logo />
         </Link>
-        <nav className="sidebar-nav">
+        <nav className="flex w-full flex-col gap-1">
           {visibleNav.map(({ to, label, icon: Icon }) => (
-            <Link key={to} to={to} className="sidebar-link" activeProps={{ 'aria-current': 'page' }} aria-label={label} title={label}>
+            <Link key={to} to={to} className={sidebarLinkClass} activeProps={{ 'aria-current': 'page' }} aria-label={label} title={label}>
               <Icon size={20} aria-hidden="true" />
               <span>{label}</span>
             </Link>
           ))}
         </nav>
-        <div className="sidebar-foot">
-          <button type="button" className="sidebar-icon-btn sidebar-action" onClick={toggle} aria-label={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'} title={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}>
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+        <div className="mt-auto flex flex-col gap-1 border-t border-border pt-3.5">
+          <Button
+            type="button"
+            variant="ghost"
+            className={sidebarActionClass}
+            onClick={toggle}
+            aria-label={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
+            title={theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}
+          >
+            {theme === 'dark' ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
             <span>{theme === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن'}</span>
-          </button>
+          </Button>
           {user ? (
-            <button type="button" className="sidebar-icon-btn sidebar-action" onClick={() => void signOut()} aria-label="تسجيل الخروج" title="تسجيل الخروج">
-              <LogOut size={18} />
+            <Button
+              type="button"
+              variant="ghost"
+              className={sidebarActionClass}
+              onClick={() => void signOut()}
+              aria-label="تسجيل الخروج"
+              title="تسجيل الخروج"
+            >
+              <LogOut size={18} aria-hidden="true" />
               <span>تسجيل الخروج</span>
-            </button>
+            </Button>
           ) : (
-            <Link to="/signin" className="sidebar-icon-btn sidebar-action" aria-label="تسجيل الدخول" title="تسجيل الدخول">
-              <LogIn size={18} />
-              <span>تسجيل الدخول</span>
-            </Link>
+            <Button asChild variant="ghost" className={sidebarActionClass}>
+              <Link to="/signin" aria-label="تسجيل الدخول" title="تسجيل الدخول">
+                <LogIn size={18} aria-hidden="true" />
+                <span>تسجيل الدخول</span>
+              </Link>
+            </Button>
           )}
         </div>
       </aside>
 
-      <div className="main-column">
-        <header className="topbar">
-          <Link to="/" className="mobile-brand" aria-label="أصداء — الرئيسية">
-            <Logo />
+      <div className="flex min-h-dvh min-w-0 flex-col">
+        <header className="sticky top-0 z-[15] flex min-h-[58px] items-center justify-between gap-4 border-b border-b-transparent bg-[color-mix(in_srgb,var(--bg)_90%,transparent)] px-4 py-3 backdrop-blur-[18px] min-[761px]:min-h-16 min-[761px]:border-b-[color-mix(in_srgb,var(--border)_55%,transparent)] min-[761px]:bg-[color-mix(in_srgb,var(--bg)_86%,transparent)] min-[761px]:px-6 min-[761px]:py-2.5 min-[1181px]:px-8">
+          <Link to="/" className="min-[761px]:hidden" aria-label="أصداء — الرئيسية">
+            <Logo compact />
           </Link>
           <TopbarSearch />
-          <div className="topbar-actions">
+          <div className="ms-auto flex items-center gap-1.5">
             {pathname !== '/explore' && (
-              <Link to="/explore" className="icon-button mobile-search-link" aria-label="بحث">
-                <Search size={19} />
-              </Link>
+              <Button
+                asChild
+                variant="ghost"
+                size="icon"
+                className="rounded-xl text-muted-foreground hover:bg-surface-raised hover:text-foreground min-[761px]:hidden"
+              >
+                <Link to="/explore" aria-label="بحث">
+                  <Search size={19} />
+                </Link>
+              </Button>
             )}
-            <Link to="/signin" className="avatar-button" aria-label={user ? `الحساب — ${profile?.name || user.email}` : 'الحساب'} title={profile?.name || user?.email || 'الحساب'}>
-              <span>{initial}</span>
+            <Link
+              to="/signin"
+              className="group grid size-11 place-items-center rounded-full"
+              aria-label={user ? `الحساب — ${profile?.name || user.email}` : 'الحساب'}
+              title={profile?.name || user?.email || 'الحساب'}
+            >
+              <span className="grid size-10 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground transition-[transform,box-shadow] duration-150 group-hover:shadow-[0_0_0_4px_color-mix(in_srgb,var(--accent)_16%,transparent)] group-active:scale-95">
+                {initial}
+              </span>
             </Link>
           </div>
         </header>
 
-        <main className="page-content">{children}</main>
+        <main className="mx-auto w-full min-w-0 max-w-[1320px] flex-1 px-4 pb-[calc(176px+env(safe-area-inset-bottom))] pt-2 min-[761px]:px-6 min-[761px]:pb-12 min-[761px]:pt-6 min-[1181px]:px-8 min-[1181px]:pb-14 min-[1181px]:pt-7">
+          {children}
+        </main>
 
-        <MiniPlayer />
+        {pathname !== '/now-playing' && <MiniPlayer />}
 
-        <div className="mobile-bottom-scrim" aria-hidden="true" />
+        <div
+          className="pointer-events-none fixed inset-x-0 bottom-0 z-[28] h-[calc(102px+env(safe-area-inset-bottom))] bg-[linear-gradient(to_top,var(--bg)_30%,color-mix(in_srgb,var(--bg)_72%,transparent)_68%,transparent)] min-[761px]:hidden"
+          aria-hidden="true"
+        />
 
-        <nav className="mobile-nav" aria-label="التنقل">
+        <nav
+          className="fixed inset-x-3.5 bottom-[calc(12px+env(safe-area-inset-bottom))] z-30 flex animate-[mini-in_360ms_cubic-bezier(0.2,0.8,0.2,1)_both] items-center justify-between gap-0.5 rounded-full border border-border bg-[color-mix(in_srgb,var(--surface)_96%,transparent)] p-1.5 shadow-[var(--shadow-soft)] backdrop-blur-[18px] min-[761px]:hidden"
+          aria-label="التنقل"
+        >
           {visibleNav.slice(0, 3).map(({ to, label, icon: Icon }) => (
-            <Link key={to} to={to} className="mobile-nav-link" activeProps={{ 'aria-current': 'page' }}>
+            <Link key={to} to={to} className={mobileNavLinkClass} activeProps={{ 'aria-current': 'page' }}>
               <Icon size={21} aria-hidden="true" />
               <span>{label}</span>
             </Link>
           ))}
-          <Link to="/signin" className="mobile-nav-link">
+          <Link to="/signin" className={mobileNavLinkClass}>
             <UserRound size={21} aria-hidden="true" />
             <span>حسابي</span>
           </Link>
         </nav>
       </div>
 
-      {current && (
-        <aside className="player-column" aria-label="المشغل">
+      {current && pathname !== '/now-playing' && (
+        <aside
+          className="sticky top-0 hidden h-dvh overflow-y-auto border-s border-border bg-[linear-gradient(180deg,#17171c_0%,var(--bg)_100%)] p-5 min-[1181px]:block"
+          aria-label="المشغل"
+        >
           <PlayerPanel />
         </aside>
       )}

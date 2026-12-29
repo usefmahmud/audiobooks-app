@@ -2,6 +2,13 @@ import { useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
 import { ArrowLeft, Mail, LogOut } from 'lucide-react'
 import { useAuth } from '@/features/auth/auth-provider'
+import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+
+const submitMessageClass =
+  'mt-3.5 rounded-[var(--radius-sm)] px-3 py-2.5 text-xs text-foreground'
 
 export function SignInPage() {
   const { user, profile, loading, signInWithGoogle, sendMagicLink, signOut } = useAuth()
@@ -39,52 +46,63 @@ export function SignInPage() {
     }
   }
 
-  if (loading) return <div className="page-loading">جارٍ التحميل…</div>
+  if (loading) return <div className="py-12 text-muted-foreground">جارٍ التحميل…</div>
 
   if (user) {
     return (
-      <section className="signin-page">
-        <div className="signin-card">
-          <p className="eyebrow">أصداء</p>
-          <h1>أهلاً بيك، {profile?.name || user.email}</h1>
-          <p className="signin-note">إنت داخل بالفعل.</p>
-          <div className="signin-actions">
-            <button type="button" className="primary-btn" onClick={() => navigate({ to: '/library' })}>
+      <section className="mx-auto mt-6 max-w-[460px] px-1">
+        <Card className="p-7 shadow-[var(--shadow-soft)]">
+          <p className="mb-2.5 text-xs font-semibold text-accent-text">أصداء</p>
+          <h1 className="mb-2 font-display text-[clamp(25px,5vw,34px)] leading-[1.25]">
+            أهلاً بيك، {profile?.name || user.email}
+          </h1>
+          <p className="mb-[22px] text-muted-foreground">إنت داخل بالفعل.</p>
+          <div className="flex flex-col gap-2.5">
+            <Button type="button" className="h-[46px] w-full" onClick={() => navigate({ to: '/library' })}>
               افتح مكتبتي
-            </button>
-            <button type="button" className="secondary-btn" onClick={() => void signOut()}>
+            </Button>
+            <Button type="button" variant="secondary" className="h-[46px] w-full gap-[9px] [&_svg]:size-[17px]" onClick={() => void signOut()}>
               <LogOut size={17} aria-hidden="true" />
               تسجيل الخروج
-            </button>
+            </Button>
           </div>
-        </div>
+        </Card>
       </section>
     )
   }
 
   return (
-    <section className="signin-page">
-      <Link to="/" className="back-link">
+    <section className="mx-auto mt-6 max-w-[460px] px-1">
+      <Link to="/" className="mb-2.5 inline-flex min-h-11 items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground">
         <ArrowLeft size={17} aria-hidden="true" />
         الرئيسية
       </Link>
-      <div className="signin-card">
-        <p className="eyebrow">أصداء</p>
-        <h1>كمّل حكايتك</h1>
-        <p className="signin-note">سجّل دخولك عشان تحفظ مكانك وتضيف للمفضلة والعلامات.</p>
+      <Card className="p-7 shadow-[var(--shadow-soft)]">
+        <p className="mb-2.5 text-xs font-semibold text-accent-text">أصداء</p>
+        <h1 className="mb-2 font-display text-[clamp(25px,5vw,34px)] leading-[1.25]">كمّل حكايتك</h1>
+        <p className="mb-[22px] text-muted-foreground">سجّل دخولك عشان تحفظ مكانك وتضيف للمفضلة والعلامات.</p>
 
-        <button type="button" className="google-btn" onClick={() => void onGoogle()} disabled={busy !== null}>
-          <span className="google-g" aria-hidden="true">G</span>
+        <Button
+          type="button"
+          className="h-[46px] w-full gap-[9px] bg-foreground text-background hover:bg-foreground/90"
+          onClick={() => void onGoogle()}
+          disabled={busy !== null}
+        >
+          <span className="grid size-[23px] place-items-center rounded-full bg-primary font-display text-sm text-primary-foreground" aria-hidden="true">G</span>
           {busy === 'google' ? 'جارٍ التحويل…' : 'الدخول بجوجل'}
-        </button>
+        </Button>
 
-        <div className="divider"><span>أو</span></div>
+        <div className="my-5 flex items-center gap-3 text-xs text-muted-foreground">
+          <span className="h-px flex-1 bg-border" aria-hidden="true" />
+          <span>أو</span>
+          <span className="h-px flex-1 bg-border" aria-hidden="true" />
+        </div>
 
-        <form className="signin-form" onSubmit={(event) => void onMagicLink(event)}>
-          <label htmlFor="signin-email">البريد الإلكتروني</label>
-          <div className="input-with-icon">
-            <Mail size={17} aria-hidden="true" />
-            <input
+        <form className="flex flex-col gap-2" onSubmit={(event) => void onMagicLink(event)}>
+          <Label htmlFor="signin-email" className="mb-0.5 text-xs font-semibold">البريد الإلكتروني</Label>
+          <div className="flex h-[46px] items-center gap-2 rounded-[var(--radius-md)] border border-border bg-background px-3.5 text-muted-foreground transition-[border-color,box-shadow] focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/30">
+            <Mail size={17} aria-hidden="true" className="shrink-0" />
+            <Input
               id="signin-email"
               type="email"
               autoComplete="email"
@@ -93,16 +111,21 @@ export function SignInPage() {
               onChange={(event) => setEmail(event.target.value)}
               required
               dir="ltr"
+              className="h-auto flex-1 border-0 bg-transparent p-0 focus-visible:border-transparent focus-visible:ring-0 max-[760px]:text-base"
             />
           </div>
-          <button type="submit" className="primary-btn" disabled={busy !== null || !email.trim()}>
+          <Button type="submit" className="mt-1 h-[46px] w-full" disabled={busy !== null || !email.trim()}>
             {busy === 'email' ? 'جارٍ الإرسال…' : 'أرسل لي رابط الدخول'}
-          </button>
+          </Button>
         </form>
 
-        {message && <p className="form-success" role="status">{message}</p>}
-        {error && <p className="form-error" role="alert">{error}</p>}
-      </div>
+        {message && (
+          <p className={`${submitMessageClass} bg-[color-mix(in_srgb,var(--accent)_15%,transparent)]`} role="status">{message}</p>
+        )}
+        {error && (
+          <p className={`${submitMessageClass} bg-[color-mix(in_srgb,#ff5a5a_18%,transparent)]`} role="alert">{error}</p>
+        )}
+      </Card>
     </section>
   )
 }
