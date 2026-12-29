@@ -1,4 +1,4 @@
-import { supabase } from '@/services/api/client'
+import { getCachedAccessToken, supabase, supabaseAnonKey, supabaseUrl } from '@/services/api/client'
 import type { Bookmark, Favorite, Progress } from '@/types'
 
 const CHAPTER_SELECT = 'id, book_id, title, position, audio_path, duration_sec, peaks'
@@ -51,6 +51,37 @@ export async function saveProgress(input: { userId: string; chapterId: string; p
     { onConflict: 'user_id,chapter_id' },
   )
   if (error) throw error
+}
+
+/**
+ * Fire-and-forget progress flush that survives pagehide/beforeunload. Uses the
+ * cached access token so no async session lookup is needed during teardown.
+ */
+export function saveProgressKeepalive(input: { userId: string; chapterId: string; positionSec: number; completed?: boolean }) {
+  const token = getCachedAccessToken()
+  if (!token) return false
+  try {
+    void fetch(`${supabaseUrl}/rest/v1/progress?on_conflict=user_id,chapter_id`, {
+      method: 'POST',
+      keepalive: true,
+      headers: {
+        apikey: supabaseAnonKey,
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=merge-duplicates,return=minimal',
+      },
+      body: JSON.stringify({
+        user_id: input.userId,
+        chapter_id: input.chapterId,
+        position_sec: Math.max(0, Math.round(input.positionSec)),
+        completed: input.completed ?? false,
+        updated_at: new Date().toISOString(),
+      }),
+    }).catch(() => {})
+    return true
+  } catch {
+    return false
+  }
 }
 
 export async function toggleFavorite(userId: string, bookId: string, isFavorite: boolean) {
