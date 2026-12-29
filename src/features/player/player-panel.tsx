@@ -1,5 +1,4 @@
 import { Link } from '@tanstack/react-router'
-import type { CSSProperties } from 'react'
 import {
   ListMusic,
   LoaderCircle,
@@ -19,6 +18,8 @@ import { usePlayer } from '@/features/player/player-provider'
 import { formatDuration } from '@/shared/lib/format'
 import { CoverArt } from '@/features/catalog/cover-art'
 import { QueuePanel } from '@/features/player/queue-panel'
+import { SleepTimerControl } from '@/features/player/sleep-timer-control'
+import { Slider } from '@/shared/components/ui/slider'
 
 export function PlayerPanel() {
   const {
@@ -37,6 +38,8 @@ export function PlayerPanel() {
     togglePlay,
     seek,
     skip,
+    skipBackward,
+    skipForward,
     next,
     previous,
     setSpeed,
@@ -79,15 +82,13 @@ export function PlayerPanel() {
       </div>
 
       <div className="player-seek">
-        <input
-          type="range"
-          min={0}
+        <Slider
+          value={[Math.min(currentTime, Math.max(duration, 1))]}
           max={Math.max(duration, 1)}
           step={0.5}
-          value={Math.min(currentTime, Math.max(duration, 1))}
-          onChange={(event) => seek(Number(event.target.value))}
+          dir="ltr"
+          onValueChange={([value]) => seek(value)}
           aria-label="موضع التشغيل"
-          style={{ '--seek': `${Math.min(100, (currentTime / Math.max(duration, 1)) * 100)}%` } as CSSProperties}
         />
         <div className="time-row">
           <span>{formatDuration(currentTime)}</span>
@@ -102,11 +103,11 @@ export function PlayerPanel() {
           <Shuffle size={17} />
         </button>
         <button type="button" className="control-btn" onClick={previous} aria-label="السابق"><SkipBack size={19} /></button>
-        <button type="button" className="control-btn" onClick={() => skip(-15)} aria-label="رجوع 15 ثانية"><RotateCcw size={17} /></button>
+        <button type="button" className="control-btn" onClick={() => skip(-skipBackward)} aria-label={`رجوع ${skipBackward} ثانية`}><RotateCcw size={17} /></button>
         <button type="button" className="play-btn" onClick={togglePlay} aria-label={isPlaying ? 'إيقاف' : 'تشغيل'}>
           {loading ? <LoaderCircle className="spin" size={22} /> : isPlaying ? <Pause size={23} fill="currentColor" /> : <Play size={23} fill="currentColor" />}
         </button>
-        <button type="button" className="control-btn" onClick={() => skip(30)} aria-label="تقدّم 30 ثانية"><RotateCw size={17} /></button>
+        <button type="button" className="control-btn" onClick={() => skip(skipForward)} aria-label={`تقدّم ${skipForward} ثانية`}><RotateCw size={17} /></button>
         <button type="button" className="control-btn" onClick={next} aria-label="التالي"><SkipForward size={19} /></button>
         <button type="button" className={`control-btn ${repeat !== 'off' ? 'is-active' : ''}`} onClick={cycleRepeat} aria-label="تكرار" aria-pressed={repeat !== 'off'}>
           {repeat === 'chapter' ? <Repeat1 size={17} /> : <Repeat size={17} />}
@@ -114,14 +115,22 @@ export function PlayerPanel() {
       </div>
 
       <div className="player-options">
-        <button type="button" className="chip-btn" onClick={() => setSpeed(speed >= 2 ? 0.75 : Number((speed + 0.25).toFixed(2)))} aria-label="سرعة التشغيل">
+        <button type="button" className="chip-btn" onClick={() => setSpeed(speed >= 3 ? 0.5 : Number((speed + 0.25).toFixed(2)))} aria-label={`سرعة التشغيل ${speed} ضعف`}>
           {speed}x
         </button>
+        <SleepTimerControl />
         <div className="volume-control">
           <button type="button" className="control-btn" onClick={toggleMute} aria-label={muted ? 'إلغاء الكتم' : 'كتم الصوت'}>
             {muted || volume === 0 ? <VolumeX size={17} /> : <Volume2 size={17} />}
           </button>
-          <input type="range" min={0} max={1} step={0.05} value={muted ? 0 : volume} onChange={(event) => setVolume(Number(event.target.value))} aria-label="مستوى الصوت" />
+          <Slider
+            value={[muted ? 0 : volume]}
+            max={1}
+            step={0.05}
+            dir="ltr"
+            onValueChange={([value]) => setVolume(value)}
+            aria-label="مستوى الصوت"
+          />
         </div>
       </div>
     </div>
