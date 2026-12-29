@@ -3,6 +3,7 @@ import { Search } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
 import { fetchBooks } from '@/shared/lib/api'
 import { bookAuthors, bookGenres } from '@/shared/lib/format'
+import { arabicIncludes } from '@/shared/lib/normalize-arabic'
 import { usePlayActions } from '@/features/player/player-actions'
 import { BookGrid } from '@/features/catalog/book-card'
 import { EmptyState, ErrorState, LoadingState } from '@/features/catalog/states'
@@ -22,12 +23,11 @@ export function ExplorePage() {
   }, [books])
 
   const filtered = useMemo(() => {
-    const term = query.trim().toLowerCase()
     return books.filter((book) => {
       if (genre !== 'الكل' && !bookGenres(book).includes(genre)) return false
-      if (!term) return true
-      const haystack = [book.title, bookAuthors(book), book.narrators?.name ?? '', book.description].join(' ').toLowerCase()
-      return haystack.includes(term)
+      if (!query.trim()) return true
+      const haystack = [book.title, bookAuthors(book), book.narrators?.name ?? '', book.description].join(' ')
+      return arabicIncludes(haystack, query)
     })
   }, [books, query, genre])
 
