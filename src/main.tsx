@@ -5,17 +5,7 @@ import { RouterProvider } from '@tanstack/react-router'
 import { AuthProvider } from '@/features/auth'
 import { PlayerProvider } from '@/features/player'
 import { router } from '@/app/router'
-import '@/libs/ui/styles/tokens.css'
-import '@/libs/ui/styles/tailwind.css'
-import '@/libs/ui/styles/global.css'
-import '@/features/shell/shell.css'
-import '@/features/shell/pages.css'
-import '@/features/auth/auth.css'
-import '@/features/player/player.css'
-import '@/features/player/now-playing.css'
-import '@/features/catalog/home.css'
-import '@/features/catalog/catalog.css'
-import '@/features/admin/admin.css'
+import '@/index.css'
 
 const queryClient = new QueryClient({
   defaultOptions: {

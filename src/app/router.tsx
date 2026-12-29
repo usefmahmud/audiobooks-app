@@ -1,7 +1,7 @@
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent, Outlet } from '@tanstack/react-router'
 import { AppShell } from '@/features/shell/app-shell'
 import { HomePage } from '@/features/catalog/home-page'
-import { LoadingState } from '@/shared-features/catalog-ui'
+import { LoadingState } from '@/components'
 
 const ExplorePage = lazyRouteComponent(() => import('@/features/catalog/explore-page'), 'ExplorePage')
 const BookPage = lazyRouteComponent(() => import('@/features/catalog/book-page'), 'BookPage')

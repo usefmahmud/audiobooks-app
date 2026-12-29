@@ -2,15 +2,15 @@ import { useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Play } from 'lucide-react'
-import { fetchAlbums, fetchBooks, fetchFeaturedBook, fetchProgress } from '@/libs/api'
+import { fetchAlbums, fetchBooks, fetchFeaturedBook, fetchProgress } from '@/services/api'
 import { useAuth } from '@/features/auth'
 import { usePlayActions } from '@/features/player'
-import { bookGenres, formatDuration } from '@/libs/domain/format'
-import { BookGrid } from '@/shared-features/catalog-ui'
-import { CoverArt } from '@/shared-features/catalog-ui'
+import { bookGenres, formatDuration } from '@/utils/format'
+import { BookGrid, CoverArt, EmptyState, ErrorState, LoadingState } from '@/components'
 import { HeroCarousel } from '@/features/catalog/hero-carousel'
-import { ErrorState, LoadingState } from '@/shared-features/catalog-ui'
-import type { Book } from '@/libs/domain/types'
+import { FormError, GenreChips, SectionHead } from '@/features/catalog/catalog-ui'
+import type { Book } from '@/types'
+
 export function HomePage() {
   const { user, profile } = useAuth()
   const { playBook, playBookBySlug } = usePlayActions()
@@ -89,11 +89,11 @@ export function HomePage() {
   }
 
   return (
-    <div className="home-page">
-      <div className="home-heading">
+    <div className="flex flex-col gap-6 max-md:gap-6">
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <p className="eyebrow">صباح الخير{profile?.name ? `، ${profile.name}` : ''}</p>
-          <h1>حكايات ترافقك في طريق العودة</h1>
+          <p className="mb-1.5 text-[11px] font-semibold text-accent-text">صباح الخير{profile?.name ? `، ${profile.name}` : ''}</p>
+          <h1 className="m-0 font-display text-[clamp(24px,2.6vw,34px)] leading-tight text-balance">حكايات ترافقك في طريق العودة</h1>
         </div>
       </div>
 
@@ -101,47 +101,34 @@ export function HomePage() {
         <HeroCarousel books={heroBooks} playingId={playing} onPlay={(book) => void startBook(book)} />
       )}
 
-      {playError && <p className="form-error" role="alert">{playError}</p>}
+      <FormError message={playError} />
 
-      {genres.length > 1 && (
-        <div className="genre-chips" role="tablist" aria-label="التصنيفات">
-          {genres.map((genre) => (
-            <button
-              key={genre}
-              type="button"
-              role="tab"
-              aria-selected={activeGenre === genre}
-              className={`genre-chip ${activeGenre === genre ? 'is-active' : ''}`}
-              onClick={() => setActiveGenre(genre)}
-            >
-              {genre}
-            </button>
-          ))}
-        </div>
-      )}
+      {genres.length > 1 && <GenreChips items={genres} value={activeGenre} onChange={setActiveGenre} />}
 
       {continueRows.length > 0 && (
-        <section className="home-section">
-          <div className="section-head"><h2>أكمل الاستماع</h2></div>
-          <div className="continue-grid swipe-row">
+        <section className="flex flex-col gap-3">
+          <SectionHead title="أكمل الاستماع" />
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(230px,1fr))] gap-3 max-md:flex max-md:gap-3 max-md:overflow-x-auto max-md:-mx-4 max-md:snap-x max-md:snap-proximity max-md:scroll-px-4 max-md:px-4 max-md:pb-2.5 max-md:[scrollbar-width:none]">
             {continueRows.map((row) => {
               const chapter = row.chapters!
               const book = chapter.books!
               const total = chapter.duration_sec ?? row.position_sec
               const percent = Math.min(100, (row.position_sec / Math.max(total, 1)) * 100)
               return (
-                <article key={row.chapter_id} className="continue-card">
-                  <Link to="/books/$slug" params={{ slug: book.slug }} className="continue-cover-link">
-                    <CoverArt title={book.title} coverPath={book.cover_path} className="continue-cover" />
+                <article key={row.chapter_id} className="flex items-center gap-3 rounded-[14px] bg-card p-3 max-md:flex-[0_0_86%] max-md:snap-start">
+                  <Link to="/books/$slug" params={{ slug: book.slug }} className="flex-none">
+                    <CoverArt title={book.title} coverPath={book.cover_path} className="w-14 rounded-lg" />
                   </Link>
-                  <div className="continue-body">
-                    <Link to="/books/$slug" params={{ slug: book.slug }} className="continue-title">{book.title}</Link>
-                    <p>
+                  <div className="min-w-0 flex-1">
+                    <Link to="/books/$slug" params={{ slug: book.slug }} className="block truncate text-[13px] font-semibold">{book.title}</Link>
+                    <p className="mb-2 mt-0.5 truncate text-[11px] text-muted-foreground">
                       {chapter.title} · <span dir="ltr">{formatDuration(row.position_sec)} / {formatDuration(chapter.duration_sec)}</span>
                     </p>
-                    <div className="progress-track" aria-label={`تقدم ${book.title}`}><span style={{ width: `${percent}%` }} /></div>
+                    <div className="h-1 overflow-hidden rounded-full bg-border" aria-label={`تقدم ${book.title}`}>
+                      <span className="block h-full rounded-full bg-primary" style={{ width: `${percent}%` }} />
+                    </div>
                   </div>
-                  <button type="button" className="continue-play" onClick={() => void resumeRow(row)} aria-label={`أكمل ${book.title}`}>
+                  <button type="button" className="grid size-11 flex-none place-items-center rounded-full bg-primary text-primary-foreground active:scale-95" onClick={() => void resumeRow(row)} aria-label={`أكمل ${book.title}`}>
                     <Play size={17} fill="currentColor" />
                   </button>
                 </article>
@@ -151,29 +138,29 @@ export function HomePage() {
         </section>
       )}
 
-      <section className="home-section">
-        <div className="section-head">
-          <h2>كتب جديدة</h2>
-          <Link to="/explore" className="section-link">عرض الكل</Link>
-        </div>
-        {visibleBooks.length ? <BookGrid books={visibleBooks} layout="row" onPlay={(book) => void startBook(book)} /> : <p className="muted-line">مفيش كتب في التصنيف ده لسه.</p>}
+      <section className="flex flex-col gap-3">
+        <SectionHead
+          title="كتب جديدة"
+          action={<Link to="/explore" className="text-xs font-semibold text-accent-text">عرض الكل</Link>}
+        />
+        {visibleBooks.length ? <BookGrid books={visibleBooks} layout="row" onPlay={(book) => void startBook(book)} /> : <EmptyState title="مفيش كتب في التصنيف ده لسه." />}
       </section>
 
       {albums.length > 0 && (
-        <section className="home-section">
-          <div className="section-head">
-            <h2>ألبومات مختارة</h2>
-            <Link to="/explore" className="section-link">عرض الكل</Link>
-          </div>
-          <div className="album-grid swipe-row">
+        <section className="flex flex-col gap-3">
+          <SectionHead
+            title="ألبومات مختارة"
+            action={<Link to="/explore" className="text-xs font-semibold text-accent-text">عرض الكل</Link>}
+          />
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3 max-md:flex max-md:gap-3 max-md:overflow-x-auto max-md:-mx-4 max-md:snap-x max-md:snap-proximity max-md:scroll-px-4 max-md:px-4 max-md:pb-2.5 max-md:[scrollbar-width:none]">
             {albums.map((album) => {
               const count = album.album_books?.length ?? 0
               return (
-                <Link key={album.id} to="/albums/$slug" params={{ slug: album.slug }} className="album-card">
-                  <CoverArt title={album.title} coverPath={album.cover_path} className="album-cover" />
-                  <div>
-                    <strong>{album.title}</strong>
-                    <p>{count} {count === 1 ? 'كتاب' : 'كتب'}</p>
+                <Link key={album.id} to="/albums/$slug" params={{ slug: album.slug }} className="flex items-center gap-3 rounded-[14px] bg-card p-3 transition-transform active:scale-[0.98] max-md:flex-[0_0_78%] max-md:snap-start">
+                  <CoverArt title={album.title} coverPath={album.cover_path} className="aspect-square w-[82px] flex-none rounded-xl" />
+                  <div className="min-w-0">
+                    <strong className="block truncate font-display text-sm">{album.title}</strong>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">{count} {count === 1 ? 'كتاب' : 'كتب'}</p>
                   </div>
                 </Link>
               )
@@ -183,12 +170,12 @@ export function HomePage() {
       )}
 
       {!user && (
-        <section className="home-cta">
+        <section className="flex items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-border bg-card p-5 max-md:flex-col max-md:items-start">
           <div>
-            <p className="eyebrow">مكتبتك الصوتية</p>
-            <h2>سجّل دخولك عشان تحفظ مكانك وترجع تكمل من أي جهاز.</h2>
+            <p className="mb-1.5 text-[11px] font-semibold text-accent-text">مكتبتك الصوتية</p>
+            <h2 className="m-0 max-w-[46ch] font-display text-xl leading-snug">سجّل دخولك عشان تحفظ مكانك وترجع تكمل من أي جهاز.</h2>
           </div>
-          <Link to="/signin" className="primary-btn">ابدأ الآن</Link>
+          <Link to="/signin" className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-primary px-5 text-sm font-semibold text-primary-foreground max-md:w-full">ابدأ الآن</Link>
         </section>
       )}
     </div>
