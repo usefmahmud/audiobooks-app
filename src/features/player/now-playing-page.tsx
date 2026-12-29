@@ -252,7 +252,7 @@ export function NowPlayingPage() {
       </div>
 
       <div className="relative z-[1] flex min-h-0 flex-1 flex-col items-center gap-3 overflow-hidden lg:grid lg:flex-none lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-center lg:gap-10 lg:overflow-visible">
-        <div className="relative mx-auto aspect-square w-[min(180px,24dvh)] max-w-[180px] flex-none lg:w-full lg:max-w-[360px]">
+        <div className="relative mx-auto aspect-square size-[160px] flex-none lg:size-auto lg:w-full lg:max-w-[360px]">
           <div className="pointer-events-none absolute inset-6 rounded-full bg-accent/25 blur-[70px]" aria-hidden="true" />
           <svg className="absolute inset-0 z-[1] size-full -rotate-90" viewBox="0 0 300 300" aria-hidden="true">
             <circle cx="150" cy="150" r={radius} className="fill-none stroke-muted-foreground/25" strokeWidth="3" />
@@ -268,10 +268,10 @@ export function NowPlayingPage() {
             />
           </svg>
           <div
-            className="absolute inset-[22px] z-[2] overflow-hidden rounded-[24px] shadow-[0_30px_70px_-20px_rgba(0,0,0,0.8)] lg:inset-[30px]"
+            className="absolute inset-y-[20px] left-1/2 z-[2] aspect-[3/4.2] -translate-x-1/2 overflow-hidden rounded-[18px] shadow-[0_30px_70px_-20px_rgba(0,0,0,0.8)] lg:inset-y-[32px]"
             style={{ viewTransitionName: 'player-cover' }}
           >
-            <CoverArt title={current.bookTitle} coverPath={current.coverPath} className="rounded-[24px]" />
+            <CoverArt title={current.bookTitle} coverPath={current.coverPath} className="h-full w-full rounded-[18px]" />
           </div>
         </div>
 
@@ -281,7 +281,7 @@ export function NowPlayingPage() {
               <p className="m-0 truncate text-[11px] font-semibold text-accent-text">{current.bookTitle}{current.author ? ` · ${current.author}` : ''}</p>
               <span className="flex-none text-[10px] text-muted-foreground">الفصل {currentIndex + 1} من {queue.length}</span>
             </div>
-            <h1 className="m-0 line-clamp-2 text-[18px] leading-tight lg:line-clamp-3 lg:text-[clamp(24px,3vw,36px)]">{current.title}</h1>
+            <h1 className="m-0 line-clamp-2 max-md:h-[46px] text-[18px] leading-tight lg:line-clamp-3 lg:h-auto lg:text-[clamp(24px,3vw,36px)]">{current.title}</h1>
           </div>
 
           <Waveform progress={currentTime} duration={total} onSeek={seek} />
