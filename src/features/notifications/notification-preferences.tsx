@@ -1,7 +1,4 @@
-<<<<<<< HEAD
-=======
 import { useEffect } from 'react'
->>>>>>> origin/feat/dynamic-reminders
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth'
 import { fetchNotificationPreferences, saveNotificationPreferences, type NotificationPreferences as Prefs } from '@/services/api/notification-preferences'
@@ -17,8 +14,6 @@ export function NotificationPreferences() {
     queryFn: () => fetchNotificationPreferences(user!.id),
     enabled: Boolean(user),
   })
-<<<<<<< HEAD
-=======
   useEffect(() => {
     if (!user || !prefsQuery.data) return
     const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Cairo'
@@ -27,7 +22,6 @@ export function NotificationPreferences() {
     }
   }, [user, prefsQuery.data, queryClient])
 
->>>>>>> origin/feat/dynamic-reminders
   if (!user || prefsQuery.isLoading || !prefsQuery.data) return null
   const prefs = prefsQuery.data
 

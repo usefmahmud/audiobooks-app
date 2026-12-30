@@ -1,14 +1,8 @@
 #!/usr/bin/env node
-<<<<<<< HEAD
-// Personalized continue-listening reminders.
-// For each subscribed user: respects notification_preferences, quiet hours (Africa/Cairo),
-// inactivity window, and notification_log dedupe. Run with --dry-run to preview.
-=======
 // Personalized, behavior-aware continue-listening reminders.
 // Runs hourly; for each user it derives: timezone, typical listening hour from progress history,
 // adaptive inactivity threshold (occasional listeners wait longer), quiet hours, and a 72h cap.
 // Run with --dry-run to preview without sending.
->>>>>>> origin/feat/dynamic-reminders
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const webpush = require('web-push')
@@ -26,20 +20,6 @@ const api = async (path, init = {}) => {
   const text = await res.text(); return text ? JSON.parse(text) : null
 }
 
-<<<<<<< HEAD
-function inQuietHours(pref) {
-  if (!pref.quiet_hours) return false
-  const now = new Date()
-  const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(now)
-  const hour = Number(parts.find((p) => p.type === 'hour')?.value ?? 0)
-  const minute = Number(parts.find((p) => p.type === 'minute')?.value ?? 0)
-  const toMin = (value) => { const [h, m] = String(value).split(':').map(Number); return h * 60 + (m || 0) }
-  const current = hour * 60 + minute
-  const start = toMin(pref.quiet_start || '22:00')
-  const end = toMin(pref.quiet_end || '08:00')
-  return start <= end ? current >= start && current < end : current >= start || current < end
-}
-=======
 function localParts(date, timeZone) {
   const parts = new Intl.DateTimeFormat('en-GB', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(date)
   const get = (type) => parts.find((p) => p.type === type)?.value ?? ''
@@ -68,34 +48,10 @@ function typicalHour(rows, tz) {
   const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1])
   return sorted.length ? sorted[0][0] : 19
 }
->>>>>>> origin/feat/dynamic-reminders
 
 const [subs, prefs, progress, log] = await Promise.all([
   api('push_subscriptions?select=user_id,endpoint,p256dh,auth'),
   api('notification_preferences?select=*'),
-<<<<<<< HEAD
-  api('progress?select=user_id,chapter_id,updated_at,completed,chapters(title,books(title,slug))&completed=eq.false&order=updated_at.desc'),
-  api('notification_log?select=user_id,kind,dedupe_key'),
-])
-const prefsByUser = new Map(prefs.map((p) => [p.user_id, p]))
-const sentKeys = new Set(log.map((l) => `${l.user_id}|${l.kind}|${l.dedupe_key}`))
-const latestProgress = new Map()
-for (const row of progress) if (!latestProgress.has(row.user_id)) latestProgress.set(row.user_id, row)
-const subsByUser = new Map()
-for (const sub of subs) subsByUser.set(sub.user_id, [...(subsByUser.get(sub.user_id) || []), sub])
-
-let sent = 0, skipped = 0, failed = 0
-for (const [userId, subList] of subsByUser) {
-  const pref = prefsByUser.get(userId) || { continue_reminders: true, reminder_after_days: 3, quiet_hours: false }
-  if (!pref.continue_reminders) { skipped += subList.length; continue }
-  const row = latestProgress.get(userId)
-  if (!row || !row.chapters?.books) { skipped += subList.length; continue }
-  const inactiveDays = (Date.now() - Date.parse(row.updated_at)) / 86400000
-  if (inactiveDays < Number(pref.reminder_after_days || 3)) { skipped += subList.length; continue }
-  if (inQuietHours(pref)) { skipped += subList.length; continue }
-  const key = `resume:${row.chapter_id}:${String(row.updated_at).slice(0, 10)}`
-  if (sentKeys.has(`${userId}|reminder|${key}`)) { skipped += subList.length; continue }
-=======
   api('progress?select=user_id,chapter_id,updated_at,completed,chapters(title,books(title,slug))&order=updated_at.desc'),
   api('notification_log?select=user_id,kind,dedupe_key,sent_at&order=sent_at.desc'),
 ])
@@ -146,18 +102,13 @@ for (const [userId, subList] of subsByUser) {
   const key = `resume:${row.chapter_id}:${String(row.updated_at).slice(0, 10)}`
   if (sentKeys.has(`${userId}|reminder|${key}`)) { skipped += subList.length; continue }
 
->>>>>>> origin/feat/dynamic-reminders
   const payload = {
     title: `كمّل «${row.chapters.books.title}»`,
     body: `وقفت عند «${row.chapters.title}» — تحب ترجع تكمل من مكانك؟`,
     url: `/books/${row.chapters.books.slug}`,
     tag: `reminder-${row.chapters.books.slug}`,
   }
-<<<<<<< HEAD
-  if (DRY) { console.log('DRY', userId, payload.title); sent += subList.length; continue }
-=======
   if (DRY) { preview.push({ userId, adaptiveWait: Math.round(adaptiveWait * 10) / 10, preferredHour, activeDays, payload }); sent += subList.length; continue }
->>>>>>> origin/feat/dynamic-reminders
   for (const sub of subList) {
     try {
       await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, JSON.stringify(payload))
@@ -169,14 +120,7 @@ for (const [userId, subList] of subsByUser) {
       }
     }
   }
-<<<<<<< HEAD
-  await api('notification_log?on_conflict=user_id,kind,dedupe_key', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: userId, kind: 'reminder', dedupe_key: key }) })
-  sentKeys.add(`${userId}|reminder|${key}`)
-}
-console.log(JSON.stringify({ dryRun: DRY, sent, skipped, failed, users: subsByUser.size }))
-=======
   await api('notification_log?on_conflict=user_id,kind,dedupe_key', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: userId, kind: 'reminder', dedupe_key: key, sent_at: now.toISOString() }) })
   sentKeys.add(`${userId}|reminder|${key}`)
 }
 console.log(JSON.stringify({ dryRun: DRY, now: now.toISOString(), sent, skipped, failed, users: subsByUser.size, preview }))
->>>>>>> origin/feat/dynamic-reminders

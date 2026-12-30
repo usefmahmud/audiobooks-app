@@ -43,8 +43,6 @@ node scripts/send-push.mjs --title "فصل جديد" --body "نزل فصل جد�
 - `notification_log` records each sent notification per user/kind/dedupe key so a reminder for the same paused chapter is not repeated.
 - `scripts/send-reminders.mjs` reads each user’s preferences, latest unfinished progress, Cairo quiet hours and the log, then sends a personalized reminder with the book/chapter name. Preview with `--dry-run`.
 - No broadcast is automatic: admins can still send a one-off with `scripts/send-push.mjs`; scheduled reminders should be run by a cron only after the preferences above are reviewed.
-<<<<<<< HEAD
-=======
 
 
 ## Dynamic hourly schedule
@@ -58,4 +56,3 @@ node scripts/send-push.mjs --title "فصل جديد" --body "نزل فصل جد�
   - a 72-hour cap between reminders and `notification_log` dedupe per paused chapter.
 - It only sends within ±1 hour of the user’s usual listening hour, so different users get reminders at different times.
 - Preview: `scripts/run-reminders.sh --dry-run`; logs: `journalctl --user -u asdaa-reminders.service`.
->>>>>>> origin/feat/dynamic-reminders
