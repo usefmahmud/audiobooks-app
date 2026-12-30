@@ -10,7 +10,8 @@
     "typecheck": "tsc -b --pretty false",
     "test": "vitest run",
     "arch:check": "node scripts/check-architecture.mjs",
-    "verify": "npm run arch:check && npm run typecheck && npm run test && npm run build",
+    "perf:bundle": "node scripts/check-bundle.mjs",
+    "verify": "npm run arch:check && npm run typecheck && npm run test && npm run build && npm run perf:bundle",
     "e2e": "node e2e/smoke.mjs"
   },
   "dependencies": {
