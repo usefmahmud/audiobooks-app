@@ -9,6 +9,7 @@ import {
   fetchBookmarks,
   fetchChapters,
   fetchFavorites,
+  fetchSeriesForBook,
   fetchUserProgressForBook,
   toggleFavorite,
   updateBookmarkNote,
@@ -70,6 +71,11 @@ export function BookPage() {
   const chaptersQuery = useQuery({
     queryKey: ['chapters', book?.id],
     queryFn: () => fetchChapters(book!.id),
+    enabled: Boolean(book),
+  })
+  const bookSeriesQuery = useQuery({
+    queryKey: ['book-series', book?.id],
+    queryFn: () => fetchSeriesForBook(book!.id),
     enabled: Boolean(book),
   })
   const progressQuery = useQuery({
@@ -283,6 +289,16 @@ export function BookPage() {
           <p className="mb-0 mt-2.5 line-clamp-3 max-w-[58ch] text-xs leading-relaxed text-muted-foreground max-md:h-[60px] md:mt-3.5 md:line-clamp-none md:text-sm">
             {book.description}
           </p>
+          {(bookSeriesQuery.data?.length ?? 0) > 0 && (
+            <p className="mb-0 mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+              <span>ضمن سلسلة:</span>
+              {bookSeriesQuery.data!.map((series) => (
+                <Link key={series.id} to="/series/$slug" params={{ slug: series.slug }} className="font-semibold text-accent-text hover:underline">
+                  {series.title}
+                </Link>
+              ))}
+            </p>
+          )}
           <div className="mt-3 grid grid-cols-2 gap-2 md:mt-4 md:flex md:flex-wrap">
             <Button
               type="button"
