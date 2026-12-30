@@ -6,6 +6,11 @@ export type Profile = {
   playback_speed: number
 }
 
+export type Author = {
+  id: string
+  name: string
+}
+
 export type Narrator = {
   id: string
   name: string
@@ -24,7 +29,7 @@ export type Book = {
   rights_note: string | null
   published_at: string | null
   created_at: string
-  authors?: { name: string } | null
+  authors?: { name: string; id?: string } | null
   narrators?: { name: string; id?: string } | null
   book_genres?: { genres: { name: string; slug: string } | null }[]
 }
