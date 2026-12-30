@@ -7,6 +7,7 @@ const ExplorePage = lazyRouteComponent(() => import('@/features/catalog/explore-
 const BookPage = lazyRouteComponent(() => import('@/features/catalog/book-page'), 'BookPage')
 const AlbumPage = lazyRouteComponent(() => import('@/features/catalog/album-page'), 'AlbumPage')
 const NarratorPage = lazyRouteComponent(() => import('@/features/catalog/narrator-page'), 'NarratorPage')
+const AuthorPage = lazyRouteComponent(() => import('@/features/catalog/author-page'), 'AuthorPage')
 const SeriesPage = lazyRouteComponent(() => import('@/features/catalog/series-page'), 'SeriesPage')
 const LibraryPage = lazyRouteComponent(() => import('@/features/library/library-page'), 'LibraryPage')
 const NowPlayingPage = lazyRouteComponent(() => import('@/features/player/now-playing-page'), 'NowPlayingPage')
@@ -111,6 +112,11 @@ const narratorRoute = createRoute({
   path: '/narrators/$narratorId',
   component: NarratorPage,
 })
+const authorRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/authors/$authorId',
+  component: AuthorPage,
+})
 const seriesRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/series/$slug',
@@ -142,6 +148,7 @@ export const router = createRouter({
     bookRoute,
     albumRoute,
     narratorRoute,
+    authorRoute,
     seriesRoute,
     nowPlayingRoute,
   ]),
