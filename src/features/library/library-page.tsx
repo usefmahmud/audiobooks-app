@@ -1,19 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bookmark, Download, Heart, Headphones, Play, Trash2 } from 'lucide-react'
-import { deleteBookmark, fetchBookmarks, fetchFavorites, fetchProgress } from '@/services/api'
+import { Bookmark, Check, Download, Heart, Headphones, Pencil, Play, Trash2, X } from 'lucide-react'
+import { addBookmark, deleteBookmark, fetchBookmarks, fetchFavorites, fetchProgress, updateBookmarkNote } from '@/services/api'
 import { useAuth } from '@/features/auth'
 import { usePlayActions } from '@/features/player'
 import { countLabel, formatDuration } from '@/utils/format'
-import type { Book } from '@/types'
+import type { Book, Bookmark as BookmarkRecord } from '@/types'
 import { BookGrid } from '@/components'
 import { CoverArt } from '@/components'
 import { EmptyState, ErrorState, LoadingState } from '@/components'
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
 import { cn } from '@/utils/cn'
 import { formatBytes, getDownloadedBooks, removeDownloadedBook, type DownloadedBook } from '@/features/downloads'
 import { track } from '@/features/analytics'
+import { useToast } from '@/components/ui/toast'
 
 type Tab = 'continue' | 'favorites' | 'bookmarks' | 'downloads'
 
@@ -26,7 +28,11 @@ export function LibraryPage() {
   const [tab, setTab] = useState<Tab>('continue')
   const [error, setError] = useState('')
   const [deletingId, setDeletingId] = useState<string | null>(null)
+  const [editingBookmarkId, setEditingBookmarkId] = useState<string | null>(null)
+  const [editingBookmarkNote, setEditingBookmarkNote] = useState('')
+  const [savingBookmarkId, setSavingBookmarkId] = useState<string | null>(null)
   const [downloads, setDownloads] = useState<DownloadedBook[]>(() => getDownloadedBooks())
+  const { showToast } = useToast()
 
   useEffect(() => {
     if (tab === 'downloads') setDownloads(getDownloadedBooks())
@@ -87,14 +93,60 @@ export function LibraryPage() {
     }
   }
 
-  async function removeBookmark(bookmarkId: string) {
+  function startEditBookmark(bookmark: BookmarkRecord) {
+    setEditingBookmarkId(bookmark.id)
+    setEditingBookmarkNote(bookmark.note ?? '')
+    setError('')
+  }
+
+  async function saveBookmarkEdit(bookmarkId: string) {
     if (!user) return
-    setDeletingId(bookmarkId)
+    setSavingBookmarkId(bookmarkId)
     setError('')
     try {
-      await deleteBookmark(user.id, bookmarkId)
+      await updateBookmarkNote({ userId: user.id, bookmarkId, note: editingBookmarkNote })
       await queryClient.invalidateQueries({ queryKey: ['bookmarks', user.id] })
-      track('bookmark_deleted', { bookmark_id: bookmarkId, source: 'library' })
+      track('bookmark_updated', { bookmark_id: bookmarkId, source: 'library' })
+      showToast('اتحدثت الملاحظة.')
+      setEditingBookmarkId(null)
+      setEditingBookmarkNote('')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'تعذر تحديث الملاحظة')
+    } finally {
+      setSavingBookmarkId(null)
+    }
+  }
+
+  async function undoDeleteBookmark(deleted: BookmarkRecord) {
+    if (!user) return
+    try {
+      await addBookmark({
+        userId: user.id,
+        chapterId: deleted.chapter_id,
+        positionSec: deleted.position_sec,
+        note: deleted.note,
+      })
+      await queryClient.invalidateQueries({ queryKey: ['bookmarks', user.id] })
+      track('bookmark_undo', { bookmark_id: deleted.id, source: 'library' })
+      showToast('رجعنا العلامة.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'تعذر الرجوع عن الحذف')
+    }
+  }
+
+  async function removeBookmark(bookmark: BookmarkRecord) {
+    if (!user) return
+    setDeletingId(bookmark.id)
+    setError('')
+    try {
+      const deleted = await deleteBookmark(user.id, bookmark.id)
+      await queryClient.invalidateQueries({ queryKey: ['bookmarks', user.id] })
+      track('bookmark_deleted', { bookmark_id: bookmark.id, source: 'library' })
+      if (editingBookmarkId === bookmark.id) {
+        setEditingBookmarkId(null)
+        setEditingBookmarkNote('')
+      }
+      showToast('اتمسحت العلامة.', { label: 'تراجع', onClick: () => void undoDeleteBookmark(deleted) })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'تعذر حذف العلامة')
     } finally {
@@ -239,25 +291,68 @@ export function LibraryPage() {
               if (!chapter || !book) return null
               return (
                 <li key={bookmark.id} className="flex items-stretch gap-1.5">
-                  <button
-                    type="button"
-                    className="flex min-h-11 w-full min-w-0 flex-1 items-center gap-2.5 rounded-[var(--radius-md)] border border-border bg-card px-3 py-2.5 text-start text-xs text-foreground transition-colors hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--border))]"
-                    onClick={() => void resume(bookmark.chapter_id, bookmark.position_sec, book.slug)}
-                  >
-                    <span className="shrink-0 text-xs font-semibold text-accent-text">{formatDuration(bookmark.position_sec)}</span>
-                    <strong className="min-w-0 truncate font-semibold">{chapter.title}</strong>
-                    <em className="ms-auto truncate text-[11px] not-italic text-muted-foreground">{book.title}{bookmark.note ? ` · ${bookmark.note}` : ''}</em>
-                    <Play size={14} className="shrink-0 text-muted-foreground" />
-                  </button>
-                  <button
-                    type="button"
-                    className="grid min-h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] border border-border bg-card p-0 text-muted-foreground transition-colors hover:border-[color-mix(in_srgb,#ff5a5a_40%,var(--border))] hover:text-[#ffb4a8] disabled:opacity-50"
-                    onClick={() => void removeBookmark(bookmark.id)}
-                    disabled={deletingId === bookmark.id}
-                    aria-label={`حذف علامة ${chapter.title}`}
-                  >
-                    <Trash2 size={15} />
-                  </button>
+                  {editingBookmarkId === bookmark.id ? (
+                    <>
+                      <Input
+                        value={editingBookmarkNote}
+                        onChange={(event) => setEditingBookmarkNote(event.target.value)}
+                        placeholder="ملاحظة على العلامة…"
+                        aria-label="تعديل ملاحظة العلامة"
+                        className="h-11 min-w-0 flex-1 rounded-[var(--radius-md)] text-xs"
+                        autoFocus
+                      />
+                      <button
+                        type="button"
+                        className="grid min-h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] bg-primary p-0 text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+                        onClick={() => void saveBookmarkEdit(bookmark.id)}
+                        disabled={savingBookmarkId === bookmark.id}
+                        aria-label="حفظ ملاحظة العلامة"
+                      >
+                        <Check size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        className="grid min-h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] border border-border bg-card p-0 text-muted-foreground transition-colors hover:text-foreground"
+                        onClick={() => {
+                          setEditingBookmarkId(null)
+                          setEditingBookmarkNote('')
+                        }}
+                        aria-label="إلغاء تعديل الملاحظة"
+                      >
+                        <X size={15} />
+                      </button>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        className="flex min-h-11 w-full min-w-0 flex-1 items-center gap-2.5 rounded-[var(--radius-md)] border border-border bg-card px-3 py-2.5 text-start text-xs text-foreground transition-colors hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--border))]"
+                        onClick={() => void resume(bookmark.chapter_id, bookmark.position_sec, book.slug)}
+                      >
+                        <span className="shrink-0 text-xs font-semibold text-accent-text">{formatDuration(bookmark.position_sec)}</span>
+                        <strong className="min-w-0 truncate font-semibold">{chapter.title}</strong>
+                        <em className="ms-auto truncate text-[11px] not-italic text-muted-foreground">{book.title}{bookmark.note ? ` · ${bookmark.note}` : ''}</em>
+                        <Play size={14} className="shrink-0 text-muted-foreground" />
+                      </button>
+                      <button
+                        type="button"
+                        className="grid min-h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] border border-border bg-card p-0 text-muted-foreground transition-colors hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--border))] hover:text-foreground"
+                        onClick={() => startEditBookmark(bookmark)}
+                        aria-label={`تعديل ملاحظة ${chapter.title}`}
+                      >
+                        <Pencil size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        className="grid min-h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] border border-border bg-card p-0 text-muted-foreground transition-colors hover:border-[color-mix(in_srgb,#ff5a5a_40%,var(--border))] hover:text-[#ffb4a8] disabled:opacity-50"
+                        onClick={() => void removeBookmark(bookmark)}
+                        disabled={deletingId === bookmark.id}
+                        aria-label={`حذف علامة ${chapter.title}`}
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </>
+                  )}
                 </li>
               )
             })}
