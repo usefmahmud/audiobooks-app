@@ -26,9 +26,12 @@ git checkout -B feat/my-change origin/dev
 # after merging to dev, watch staging deploy + E2E
 gh run list --workflow deploy-cloudflare.yml --limit 5
 
-# release the current staging batch
+# release the current staging batch (do NOT delete the dev branch)
 gh pr create --base main --head dev --title "release: ..." --body "..."
+gh pr merge <pr-number> --squash
 ```
+
+> لا تستخدم `--delete-branch` مع PR من `dev` إلى `main`؛ لأن ده يحذف فرع `dev` نفسه. لو اتحذف بالغلط: `git branch -f dev origin/main && git push origin dev:dev`.
 
 ## Rollback
 
