@@ -66,6 +66,19 @@ export function LibraryPage() {
       return true
     })
   }, [progressQuery.data])
+  const stats = useMemo(() => {
+    const rows = progressQuery.data ?? []
+    const books = new Set<string>()
+    let completedChapters = 0
+    let seconds = 0
+    for (const row of rows) {
+      const slug = row.chapters?.books?.slug
+      if (slug) books.add(slug)
+      if (row.completed) completedChapters += 1
+      seconds += row.completed ? Number(row.chapters?.duration_sec ?? 0) : Math.min(Number(row.position_sec ?? 0), Number(row.chapters?.duration_sec ?? 0))
+    }
+    return { books: books.size, completedChapters, minutes: Math.round(seconds / 60) }
+  }, [progressQuery.data])
   const favorites = favoritesQuery.data ?? []
   const favoriteBooks = favorites.map((row) => row.books).filter((book): book is Book => Boolean(book))
   const bookmarks = bookmarksQuery.data ?? []
@@ -257,6 +270,20 @@ export function LibraryPage() {
       </div>
 
       {error && <p className={errorClass} role="alert">{error}</p>}
+      {progressQuery.data?.length ? (
+        <div className="grid grid-cols-3 gap-2" aria-label="إحصائيات الاستماع">
+          {[
+            { label: 'كتب بدأتها', value: stats.books },
+            { label: 'فصول خلصتها', value: stats.completedChapters },
+            { label: 'دقائق مسموعة', value: stats.minutes },
+          ].map((item) => (
+            <div key={item.label} className="rounded-[var(--radius-md)] border border-border bg-card px-2 py-3 text-center">
+              <strong className="block font-display text-xl tabular-nums">{item.value}</strong>
+              <span className="text-[10px] text-muted-foreground">{item.label}</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
 
       {tab === 'continue' && (
         <>
