@@ -11,6 +11,7 @@
 - Route-level code splitting for non-home pages.
 
 ## Next (priority order)
+- **Next delivery plan (items 1–5)** — see [NEXT-PLAN.md](NEXT-PLAN.md) for player polish, Bookmarks 2.0, discovery, performance and accessibility.
 - **Mobile native-feel refactor** — see [MOBILE-APP.md](MOBILE-APP.md) for the full phased plan (shell, tab pager, drawers, back stack, PWA).
 - **Capacitor 9 native app** — see [CAPACITOR-PLAN.md](CAPACITOR-PLAN.md) for the feasibility study and phased native roadmap (background audio, offline downloads, auth deep links, store release).
 1. **Playback verification on physical iOS Safari and Android Chrome** — confirm autoplay, background/lock-screen controls and signed-URL expiry on real devices.
