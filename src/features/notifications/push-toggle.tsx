@@ -4,7 +4,7 @@ import { useAuth } from '@/features/auth'
 import { Button } from '@/components/ui/button'
 import { useToast } from '@/components/ui/toast'
 import { track } from '@/features/analytics'
-import { disablePush, enablePush, getPushSubscription, isPushSupported, pushPermission } from '@/features/notifications/push'
+import { disablePush, enablePush, getPushSubscription, isPushSupported, pushPermission } from '@/services/api/push'
 
 export function PushToggle() {
   const { user } = useAuth()
