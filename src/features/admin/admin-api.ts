@@ -110,6 +110,11 @@ export async function setBookStatus(
   if (error) throw new AdminError(error)
 }
 
+export async function queueReleaseNotification(bookId: string, dedupeKey = `publish:${Date.now()}`): Promise<void> {
+  const { error } = await supabase.from('release_notification_queue').insert({ book_id: bookId, dedupe_key: dedupeKey })
+  if (error) throw new AdminError(error)
+}
+
 export async function deleteBook(id: string): Promise<void> {
   const { error } = await supabase.from('books').delete().eq('id', id)
   if (error) throw new AdminError(error)

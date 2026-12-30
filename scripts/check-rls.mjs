@@ -51,7 +51,7 @@ for (const [name, path] of publicQueries) {
 const draft = await get('books?select=id&status=eq.draft&limit=1')
 check('anon cannot read draft books', blocked(draft), `status ${draft.status}`)
 
-for (const table of ['profiles', 'favorites', 'bookmarks', 'progress', 'play_events', 'notification_preferences', 'notification_log', 'push_subscriptions']) {
+for (const table of ['profiles', 'favorites', 'bookmarks', 'progress', 'play_events', 'notification_preferences', 'notification_log', 'push_subscriptions', 'release_notification_queue']) {
   const r = await get(`${table}?select=*&limit=1`)
   check(`anon cannot read ${table}`, blocked(r), `status ${r.status}`)
 }

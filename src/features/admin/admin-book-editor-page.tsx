@@ -9,6 +9,7 @@ import {
   fetchAdminBook,
   fetchTaxonomy,
   setBookGenres,
+  queueReleaseNotification,
   updateBook,
   type AdminBookDetails,
   type BookWriteInput,
@@ -156,10 +157,14 @@ export function AdminBookEditorPage() {
 
       let id = bookId
       const created = !id
+      const becomingPublished = form.status === 'published' && book?.status !== 'published'
       if (id) {
         await updateBook(id, payload)
       } else {
         id = (await createBook(payload)).id
+      }
+      if (becomingPublished && id) {
+        void queueReleaseNotification(id).catch(() => undefined)
       }
 
       let warning = ''
