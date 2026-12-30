@@ -7,6 +7,7 @@ import { useAuth } from '@/features/auth'
 import { usePlayActions } from '@/features/player'
 import { countLabel, formatDuration } from '@/utils/format'
 import { arabicIncludes } from '@/utils/normalize-arabic'
+import { bookmarksFileName, buildBookmarksMarkdown } from '@/utils/bookmark-export'
 import type { Book, Bookmark as BookmarkRecord } from '@/types'
 import { BookGrid } from '@/components'
 import { CoverArt } from '@/components'
@@ -14,7 +15,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/utils/cn'
-import { formatBytes, getDownloadedBooks, removeDownloadedBook, type DownloadedBook } from '@/features/downloads'
+import { formatBytes, getDownloadedBooks, removeAllDownloadedBooks, removeDownloadedBook, totalDownloadedBytes, type DownloadedBook } from '@/features/downloads'
 import { track } from '@/features/analytics'
 import { useToast } from '@/components/ui/toast'
 
@@ -119,6 +120,18 @@ export function LibraryPage() {
         </Button>
       </section>
     )
+  }
+
+  function exportBookmarks() {
+    const blob = new Blob([buildBookmarksMarkdown(bookmarks)], { type: 'text/markdown;charset=utf-8' })
+    const url = URL.createObjectURL(blob)
+    const anchor = document.createElement('a')
+    anchor.href = url
+    anchor.download = bookmarksFileName()
+    anchor.click()
+    URL.revokeObjectURL(url)
+    track('bookmarks_exported', { count: bookmarks.length })
+    showToast('اتنزلت العلامات كملف Markdown.')
   }
 
   async function resume(chapterId?: string, position?: number, slug?: string) {
@@ -284,7 +297,26 @@ export function LibraryPage() {
 
       {tab === 'downloads' && (
         downloads.length ? (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
+          <div className="flex flex-col gap-2.5">
+            <div className="flex items-center justify-between gap-3 rounded-[var(--radius-md)] border border-border bg-card px-3 py-2.5">
+              <span className="text-[11px] text-muted-foreground">المساحة المستخدمة: {formatBytes(totalDownloadedBytes())}</span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="h-10 text-xs"
+                onClick={async () => {
+                  if (!window.confirm('حذف كل التحميلات المحفوظة؟')) return
+                  await removeAllDownloadedBooks()
+                  setDownloads(getDownloadedBooks())
+                  track('download_removed', { slug: 'all', source: 'library' })
+                  showToast('اتحذفت كل التحميلات.')
+                }}
+              >
+                حذف الكل
+              </Button>
+            </div>
+            <ul className="m-0 flex list-none flex-col gap-2 p-0">
             {downloads.map((book) => (
               <li key={book.slug} className="flex items-center gap-2.5 rounded-[var(--radius-md)] border border-border bg-card p-2.5">
                 <CoverArt title={book.title} coverPath={book.coverPath} showTitle={false} className="w-12 shrink-0 rounded-[7px]" />
@@ -316,9 +348,10 @@ export function LibraryPage() {
                 </button>
               </li>
             ))}
-          </ul>
+            </ul>
+          </div>
         ) : <EmptyState title="مفيش تحميلات" note="نزّل أي كتاب من صفحته عشان تسمعه بدون نت." />
-      )}
+        )}
 
       {tab === 'bookmarks' && (
         bookmarks.length ? (
@@ -337,6 +370,9 @@ export function LibraryPage() {
                 className="h-11 min-w-0 rounded-full border-0 bg-transparent px-0 py-0 focus-visible:ring-0"
               />
             </div>
+            <Button type="button" variant="outline" className="h-11 w-fit gap-1.5 text-xs" onClick={exportBookmarks}>
+              <Download size={15} /> تصدير العلامات Markdown
+            </Button>
             {groupedBookmarks.length ? groupedBookmarks.map((group) => (
               <section key={group.slug} className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-3 px-1">
