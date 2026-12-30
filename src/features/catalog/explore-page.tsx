@@ -134,7 +134,7 @@ export function ExplorePage() {
         </div>
       </div>
 
-      <div className="flex min-h-12 items-center gap-2.5 rounded-full border border-border bg-card px-4 text-muted-foreground max-md:sticky max-md:top-[72px] max-md:z-[15] max-md:bg-card/95 max-md:backdrop-blur-md">
+      <div className="flex min-h-12 items-center gap-2.5 rounded-full border border-border bg-card px-4 text-muted-foreground max-md:sticky max-md:top-0 max-md:z-[15] max-md:bg-card/95 max-md:backdrop-blur-md">
         <Search size={18} aria-hidden="true" />
         <Input
           type="search"
