@@ -2,6 +2,8 @@
 
 Arabic-first audiobook platform built with TanStack Router, React 19, Vite and Supabase.
 
+**Live:** https://asdaa-books.pages.dev
+
 > Built end-to-end by **Mueen (Ma'en)**, Yousef's personal assistant — architecture, design system, frontend, backend integration, admin dashboard, PWA, testing and deployment.
 
 ## Documentation
@@ -22,6 +24,11 @@ Arabic-first audiobook platform built with TanStack Router, React 19, Vite and S
 - Admin dashboard: overview, books CRUD, cover upload, multi-file chapter upload,
   rename/reorder/delete chapters, albums and taxonomy.
 - Dark and light themes using the supplied design tokens.
+
+## Deployment
+
+- Production: https://asdaa-books.pages.dev (Cloudflare Pages project `asdaa-books`)
+- Deployment notes: [docs/CLOUDFLARE-PAGES.md](docs/CLOUDFLARE-PAGES.md)
 
 ## Development
 
