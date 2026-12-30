@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Search, X } from 'lucide-react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
-import { fetchBooks } from '@/services/api'
+import { fetchBooks, searchBookIds } from '@/services/api'
 import { bookAuthors, bookGenres, countLabel } from '@/utils/format'
 import { arabicIncludes } from '@/utils/normalize-arabic'
 import { usePlayActions } from '@/features/player'
@@ -30,6 +30,18 @@ export function ExplorePage() {
   const [playError, setPlayError] = useState('')
   const lastSearchRef = useRef('')
   const booksQuery = useQuery({ queryKey: ['books'], queryFn: fetchBooks })
+  const deferredQuery = useDeferredValue(query.trim())
+  const serverSearchQuery = useQuery({
+    queryKey: ['search-books', deferredQuery, genre, authorFilter, narratorFilter, sort],
+    queryFn: () => searchBookIds({
+      search: deferredQuery,
+      genre: genre === 'الكل' ? null : genre,
+      author: authorFilter === 'الكل' ? null : authorFilter,
+      narrator: narratorFilter === 'الكل' ? null : narratorFilter,
+      sort,
+    }),
+    enabled: deferredQuery.length >= 2,
+  })
 
   useEffect(() => {
     setQuery(q)
@@ -67,6 +79,12 @@ export function ExplorePage() {
     if (sort === 'title') return [...result].sort((a, b) => a.title.localeCompare(b.title, 'ar'))
     return [...result].sort((a, b) => (b.published_at ?? '').localeCompare(a.published_at ?? ''))
   }, [books, query, genre, authorFilter, narratorFilter, sort])
+
+  const serverFiltered = useMemo(() => {
+    if (deferredQuery.length < 2 || deferredQuery !== query.trim() || !serverSearchQuery.data) return filtered
+    const order = new Map(serverSearchQuery.data.map((id, index) => [id, index]))
+    return filtered.filter((book) => order.has(book.id)).sort((a, b) => order.get(a.id)! - order.get(b.id)!)
+  }, [filtered, deferredQuery, query, serverSearchQuery.data])
 
   useEffect(() => {
     const term = query.trim()
@@ -112,6 +130,7 @@ export function ExplorePage() {
         <div className="flex shrink-0 gap-1.5">
           <Link to="/authors" className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-3 text-[11px] text-muted-foreground transition-colors hover:text-foreground">المؤلفون</Link>
           <Link to="/narrators" className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-3 text-[11px] text-muted-foreground transition-colors hover:text-foreground">الرواة</Link>
+          <Link to="/collections" className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-3 text-[11px] text-muted-foreground transition-colors hover:text-foreground">مجموعات</Link>
         </div>
       </div>
 
@@ -205,8 +224,8 @@ export function ExplorePage() {
 
       <FormError message={playError} />
 
-      <SectionHead title="النتائج" meta={countLabel(filtered.length, { one: 'كتاب واحد', two: 'كتابان', few: '{n} كتب', many: '{n} كتابًا' })} />
-      {filtered.length ? <BookGrid books={filtered} onPlay={(book) => void startBook(book)} /> : <EmptyState title="مفيش نتائج" note="جرّب كلمة تانية أو غيّر التصنيف." />}
+      <SectionHead title="النتائج" meta={countLabel(serverFiltered.length, { one: 'كتاب واحد', two: 'كتابان', few: '{n} كتب', many: '{n} كتابًا' })} />
+      {serverFiltered.length ? <BookGrid books={serverFiltered} onPlay={(book) => void startBook(book)} /> : <EmptyState title="مفيش نتائج" note="جرّب كلمة تانية أو غيّر التصنيف." />}
     </div>
   )
 }

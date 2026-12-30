@@ -7,9 +7,11 @@ import { ToastProvider } from '@/components/ui/toast'
 import { PlayerProvider } from '@/features/player'
 import { router } from '@/app/router'
 import { initAnalytics } from '@/features/analytics'
+import { initOfflineSync } from '@/services/api/offline-queue'
 import '@/index.css'
 
 initAnalytics()
+initOfflineSync()
 
 const queryClient = new QueryClient({
   defaultOptions: {

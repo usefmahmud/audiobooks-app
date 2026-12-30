@@ -1,6 +1,7 @@
 import { getCachedAccessToken, supabase, supabaseAnonKey, supabaseUrl } from '@/services/api/client'
 import type { Bookmark, Favorite, Progress } from '@/types'
 import { cleanBookmarkNote } from '@/utils/bookmark-note'
+import { isOffline, queueOfflineMutation } from '@/services/api/offline-queue'
 
 const CHAPTER_SELECT = 'id, book_id, title, position, audio_path, duration_sec, peaks'
 const BOOK_SELECT = '*, authors(name), narrators(name), book_genres(genres(name, slug))'
@@ -41,6 +42,7 @@ export async function fetchUserProgressForBook(userId: string, bookId: string): 
 }
 
 export async function saveProgress(input: { userId: string; chapterId: string; positionSec: number; completed?: boolean }) {
+  if (isOffline()) { queueOfflineMutation({ type: 'progress', ...input }); return }
   const { error } = await supabase.from('progress').upsert(
     {
       user_id: input.userId,
@@ -86,6 +88,7 @@ export function saveProgressKeepalive(input: { userId: string; chapterId: string
 }
 
 export async function toggleFavorite(userId: string, bookId: string, isFavorite: boolean) {
+  if (isOffline()) { queueOfflineMutation({ type: 'favorite', userId, bookId, isFavorite }); return }
   if (isFavorite) {
     const { error } = await supabase.from('favorites').delete().eq('user_id', userId).eq('book_id', bookId)
     if (error) throw error
@@ -96,6 +99,7 @@ export async function toggleFavorite(userId: string, bookId: string, isFavorite:
 }
 
 export async function addBookmark(input: { userId: string; chapterId: string; positionSec: number; note?: string }) {
+  if (isOffline()) { queueOfflineMutation({ type: 'bookmark_add', userId: input.userId, chapterId: input.chapterId, positionSec: input.positionSec, note: cleanBookmarkNote(input.note) }); return }
   const { error } = await supabase.from('bookmarks').insert({
     user_id: input.userId,
     chapter_id: input.chapterId,
@@ -106,7 +110,9 @@ export async function addBookmark(input: { userId: string; chapterId: string; po
     }
 
     export async function updateBookmarkNote(input: { userId: string; bookmarkId: string; note: string }) {
-    const { data, error } = await supabase
+      const note = cleanBookmarkNote(input.note)
+      if (isOffline()) { queueOfflineMutation({ type: 'bookmark_note', userId: input.userId, bookmarkId: input.bookmarkId, note }); return { id: input.bookmarkId, note } }
+      const { data, error } = await supabase
     .from('bookmarks')
     .update({ note: cleanBookmarkNote(input.note) })
     .eq('user_id', input.userId)
