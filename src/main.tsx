@@ -6,7 +6,10 @@ import { AuthProvider } from '@/features/auth'
 import { ToastProvider } from '@/components/ui/toast'
 import { PlayerProvider } from '@/features/player'
 import { router } from '@/app/router'
+import { initAnalytics } from '@/features/analytics'
 import '@/index.css'
+
+initAnalytics()
 
 const queryClient = new QueryClient({
   defaultOptions: {

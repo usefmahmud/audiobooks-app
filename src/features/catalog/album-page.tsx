@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Play } from 'lucide-react'
@@ -9,6 +9,7 @@ import { chaptersToQueue } from '@/features/player'
 import { bookAuthors, countLabel } from '@/utils/format'
 import { CoverArt, ErrorState, LoadingState } from '@/components'
 import { Button } from '@/components/ui/button'
+import { track } from '@/features/analytics'
 
 export function AlbumPage() {
   const { slug } = useParams({ strict: false }) as { slug: string }
@@ -18,6 +19,12 @@ export function AlbumPage() {
   const albumQuery = useQuery({ queryKey: ['album', slug], queryFn: () => fetchAlbum(slug) })
   const album = albumQuery.data
   const books = (album?.album_books ?? []).map((row) => row.books).filter(Boolean)
+  const trackedAlbumId = useRef<string | null>(null)
+  useEffect(() => {
+    if (!album || trackedAlbumId.current === album.id) return
+    trackedAlbumId.current = album.id
+    track('album_opened', { album_id: album.id, slug: album.slug, title: album.title, books: books.length })
+  }, [album, books.length])
 
   function requireUser() {
     if (user) return true
@@ -34,7 +41,10 @@ export function AlbumPage() {
         return chaptersToQueue(book!, chapters)
       }))
       const queue = parts.flat()
-      if (queue.length) playQueue(queue, 0)
+      if (queue.length) {
+        track('album_play_clicked', { album_id: album.id, chapters: queue.length })
+        playQueue(queue, 0)
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'تعذر تشغيل الألبوم')
     }
@@ -45,6 +55,7 @@ export function AlbumPage() {
     setError('')
     try {
       const chapters = await fetchChapters(book.id)
+      track('album_book_play_clicked', { album_id: album?.id ?? '', book_id: book.id })
       playQueue(chaptersToQueue(book, chapters), 0)
     } catch (err) {
       setError(err instanceof Error ? err.message : 'تعذر تشغيل الكتاب')

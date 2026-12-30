@@ -12,6 +12,7 @@ import { coverUrl, createSignedAudioUrl, recordPlay, saveProgress, saveProgressK
 import { useAuth } from '@/features/auth'
 import { nextQueueIndex } from '@/features/player/queue-utils'
 import { getDownloadedAudioUrl } from '@/features/downloads'
+import { track } from '@/features/analytics'
 
 export type QueueItem = {
   chapterId: string
@@ -269,6 +270,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     originalQueue.current = []
     retryCountRef.current = 0
     setError('')
+    const first = items[index]
+    track('play_queue_started', {
+      book_id: first.bookId,
+      book_title: first.bookTitle,
+      chapter_id: first.chapterId,
+      chapters: items.length,
+      start_index: index,
+      start_at: Math.round(startAt),
+    })
     setLoadNonce((n) => n + 1)
   }, [persistProgress])
 
@@ -286,9 +296,11 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setSleep(next)
     localStorage.setItem(SLEEP_KEY, JSON.stringify(next))
     setSleepRemaining(mode === 'minutes' ? minutes * 60 : 0)
+    track('sleep_timer_set', { mode, minutes: mode === 'minutes' ? minutes : 0 })
   }, [])
 
   const cancelSleepTimer = useCallback(() => {
+    track('sleep_timer_cancelled')
     clearSleep()
     if (audioRef.current) audioRef.current.volume = volumeRef.current
   }, [clearSleep])
@@ -305,6 +317,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       if (remaining <= 0) {
         audio?.pause()
         persistProgress()
+        track('sleep_timer_finished', { minutes: sleepRef.current.minutes ?? 0 })
         clearSleep()
         if (audio) audio.volume = volumeRef.current
       }
@@ -504,6 +517,12 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         setError('تعذر تشغيل الصوت. جرّب تاني.')
       })
     } else {
+      const item = currentRef.current
+      track('playback_paused', {
+        book_id: item.bookId,
+        chapter_id: item.chapterId,
+        position_sec: Math.round(timeRef.current),
+      })
       audio.pause()
     }
   }, [])
@@ -519,6 +538,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [duration, persistProgress])
 
   const skip = useCallback((delta: number) => {
+    track('skip_used', { direction: delta < 0 ? 'back' : 'forward', seconds: Math.abs(delta) })
     seek(timeRef.current + delta)
   }, [seek])
 
@@ -533,15 +553,26 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
     pendingPlay.current = true
     pendingStart.current = 0
+    const nextItem = queue[target]
+    if (nextItem) {
+      track('chapter_changed', {
+        direction: completed ? 'auto' : 'next',
+        from_chapter_id: currentRef.current?.chapterId ?? '',
+        to_chapter_id: nextItem.chapterId,
+        book_id: nextItem.bookId,
+        chapter_title: nextItem.title,
+      })
+    }
     setCurrentIndex(target)
     setLoadNonce((n) => n + 1)
-  }, [queue.length, currentIndex, shuffle, repeat, persistProgress])
+  }, [queue, currentIndex, shuffle, repeat, persistProgress])
 
   const next = useCallback(() => advance(false), [advance])
 
   const previous = useCallback(() => {
     if (!queue.length) return
     if (timeRef.current > 3) {
+      track('chapter_restarted', { reason: 'position', chapter_id: currentRef.current?.chapterId ?? '' })
       seek(0)
       return
     }
@@ -549,14 +580,35 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       persistProgress()
       pendingPlay.current = true
       pendingStart.current = 0
+      const prevItem = queue[currentIndex - 1]
+      if (prevItem) {
+        track('chapter_changed', {
+          direction: 'previous',
+          from_chapter_id: currentRef.current?.chapterId ?? '',
+          to_chapter_id: prevItem.chapterId,
+          book_id: prevItem.bookId,
+          chapter_title: prevItem.title,
+        })
+      }
       setCurrentIndex(currentIndex - 1)
       setLoadNonce((n) => n + 1)
     } else {
+      track('chapter_restarted', { reason: 'start', chapter_id: currentRef.current?.chapterId ?? '' })
       seek(0)
     }
   }, [queue.length, currentIndex, seek, persistProgress])
 
   const handleEnded = useCallback(() => {
+    const finished = queue[currentIndex]
+    if (finished) {
+      track('chapter_completed', {
+        book_id: finished.bookId,
+        book_title: finished.bookTitle,
+        chapter_id: finished.chapterId,
+        chapter_title: finished.title,
+        duration_sec: Math.round(duration || finished.durationSec || 0),
+      })
+    }
     persistProgress(true)
     if (sleepRef.current.mode === 'end') {
       audioRef.current?.pause()
@@ -573,6 +625,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const setSpeed = useCallback((nextSpeed: number) => {
     const clamped = clamp(nextSpeed, 0.5, 3)
+    track('playback_speed_changed', { speed: clamped })
     setSpeedState(clamped)
     if (userRef.current) {
       void updatePlaybackSpeed(userRef.current.id, clamped).catch((err) => console.error('speed save failed', err))
@@ -587,6 +640,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const toggleMute = useCallback(() => setMuted((value) => !value), [])
 
   const toggleShuffle = useCallback(() => {
+    track('shuffle_toggled', { enabled: !shuffle })
     if (!shuffle) {
       if (queue.length < 3) {
         setShuffle(true)
@@ -613,8 +667,10 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [shuffle, queue, currentIndex])
 
   const cycleRepeat = useCallback(() => {
-    setRepeat((mode) => (mode === 'off' ? 'queue' : mode === 'queue' ? 'chapter' : 'off'))
-  }, [])
+    const nextMode = repeat === 'off' ? 'queue' : repeat === 'queue' ? 'chapter' : 'off'
+    track('repeat_changed', { mode: nextMode })
+    setRepeat(nextMode)
+  }, [repeat])
 
   const setSkipPreferences = useCallback((back: number, forward: number) => {
     const next = {
@@ -622,6 +678,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       forward: clamp(Math.round(forward), 5, 90),
     }
     setSkipPrefs(next)
+    track('skip_preferences_changed', { back_sec: next.back, forward_sec: next.forward })
     try {
       localStorage.setItem(SKIP_KEY, JSON.stringify(next))
     } catch {
@@ -630,6 +687,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const addNext = useCallback((item: QueueItem) => {
+    track('queue_item_added', { position: 'next', book_id: item.bookId, chapter_id: item.chapterId })
     setQueue((items) => {
       if (items.some((entry) => entry.chapterId === item.chapterId)) return items
       const index = items.findIndex((entry) => entry.chapterId === currentRef.current?.chapterId)
@@ -640,11 +698,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const addLast = useCallback((item: QueueItem) => {
+    track('queue_item_added', { position: 'last', book_id: item.bookId, chapter_id: item.chapterId })
     setQueue((items) => (items.some((entry) => entry.chapterId === item.chapterId) ? items : [...items, item]))
   }, [])
 
   const removeAt = useCallback((index: number) => {
     if (index < 0 || index >= queue.length) return
+    track('queue_item_removed', { index, chapter_id: queue[index]?.chapterId ?? '' })
     const newQueue = queue.filter((_, i) => i !== index)
     if (!newQueue.length) {
       audioRef.current?.pause()
@@ -672,6 +732,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const moveItem = useCallback((from: number, to: number) => {
     if (from === to || from < 0 || to < 0 || from >= queue.length || to >= queue.length) return
+    track('queue_reordered', { from, to })
     const activeId = currentRef.current?.chapterId
     const newQueue = [...queue]
     const [moved] = newQueue.splice(from, 1)
@@ -683,6 +744,13 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
 
   const jumpTo = useCallback((index: number) => {
     if (index < 0 || index >= queue.length) return
+    track('chapter_changed', {
+      direction: 'queue',
+      from_chapter_id: currentRef.current?.chapterId ?? '',
+      to_chapter_id: queue[index]?.chapterId ?? '',
+      book_id: queue[index]?.bookId ?? '',
+      chapter_title: queue[index]?.title ?? '',
+    })
     persistProgress()
     pendingPlay.current = true
     pendingStart.current = 0
@@ -882,6 +950,16 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         preload="metadata"
         playsInline
         onPlay={() => {
+          const item = currentRef.current
+          if (item) {
+            track('play_started', {
+              book_id: item.bookId,
+              book_title: item.bookTitle,
+              chapter_id: item.chapterId,
+              chapter_title: item.title,
+              speed,
+            })
+          }
           setIsPlaying(true)
           setBuffering(false)
         }}

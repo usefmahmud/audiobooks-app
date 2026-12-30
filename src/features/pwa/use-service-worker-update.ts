@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { track } from '@/features/analytics'
 
 /**
  * Registers the service worker and surfaces a waiting update so the UI can ask
@@ -19,6 +20,7 @@ export function useServiceWorkerUpdate() {
       registrationRef.current = registration
 
       if (registration.waiting && navigator.serviceWorker.controller) {
+        track('pwa_update_available')
         setWaitingWorker(registration.waiting)
       }
 
@@ -27,6 +29,7 @@ export function useServiceWorkerUpdate() {
         if (!installing) return
         installing.addEventListener('statechange', () => {
           if (installing.state === 'installed' && navigator.serviceWorker.controller) {
+            track('pwa_update_available')
             setWaitingWorker(installing)
           }
         })
@@ -64,6 +67,7 @@ export function useServiceWorkerUpdate() {
 
   const applyUpdate = useCallback(() => {
     if (!waitingWorker) return
+    track('pwa_update_applied')
     reloadingRef.current = true
     waitingWorker.postMessage({ type: 'SKIP_WAITING' })
   }, [waitingWorker])
