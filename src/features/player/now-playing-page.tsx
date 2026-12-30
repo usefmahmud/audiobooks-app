@@ -281,7 +281,7 @@ export function NowPlayingPage() {
           </svg>
           <div
             className="cover-spin absolute inset-[14px] z-[2] overflow-hidden rounded-full shadow-[0_24px_60px_-22px_rgba(0,0,0,0.85)] ring-1 ring-white/10 lg:inset-[30px]"
-            data-paused={!(isPlaying && !loading && !buffering)}
+            data-paused={!isPlaying}
             style={{ viewTransitionName: 'player-cover', transform: `rotate(${progress * 360}deg)` }}
           >
             <CoverArt title={current.bookTitle} coverPath={current.coverPath} className="h-full w-full rounded-full object-cover" />
