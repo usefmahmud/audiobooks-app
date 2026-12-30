@@ -51,7 +51,7 @@ for (const [name, path] of publicQueries) {
 const draft = await get('books?select=id&status=eq.draft&limit=1')
 check('anon cannot read draft books', blocked(draft), `status ${draft.status}`)
 
-for (const table of ['profiles', 'favorites', 'bookmarks', 'progress', 'play_events']) {
+for (const table of ['profiles', 'favorites', 'bookmarks', 'progress', 'play_events', 'notification_preferences', 'notification_log', 'push_subscriptions']) {
   const r = await get(`${table}?select=*&limit=1`)
   check(`anon cannot read ${table}`, blocked(r), `status ${r.status}`)
 }
@@ -64,6 +64,9 @@ check('anon cannot insert a bookmark', writeBookmark.status >= 400, `status ${wr
 
 const writeProgress = await post('/rest/v1/progress', { user_id: crypto.randomUUID(), book_id: crypto.randomUUID(), chapter_number: 1, position_seconds: 1 })
 check('anon cannot insert progress', writeProgress.status >= 400, `status ${writeProgress.status}`)
+
+const writePush = await post('/rest/v1/push_subscriptions', { user_id: crypto.randomUUID(), endpoint: 'https://example.invalid/x', p256dh: 'x', auth: 'x' })
+check('anon cannot insert push subscription', writePush.status >= 400, `status ${writePush.status}`)
 
 const signed = await post('/storage/v1/object/sign/audio/rls-check.mp3', { expiresIn: 60 })
 check('anon cannot sign a private audio URL', signed.status >= 400, `status ${signed.status}`)
