@@ -75,7 +75,7 @@ export function TransportControls({ variant = 'panel' }: TransportControlsProps)
         title="السابق"
         className={cn(BASE_BUTTON, secondarySize, 'hover:bg-transparent hover:text-foreground')}
       >
-        <SkipBack size={20} aria-hidden="true" />
+        <SkipBack size={20} aria-hidden="true" className="icon-directional" />
       </button>
 
       <button
@@ -135,7 +135,7 @@ export function TransportControls({ variant = 'panel' }: TransportControlsProps)
         title="التالي"
         className={cn(BASE_BUTTON, secondarySize, 'hover:bg-transparent hover:text-foreground')}
       >
-        <SkipForward size={20} aria-hidden="true" />
+        <SkipForward size={20} aria-hidden="true" className="icon-directional" />
       </button>
 
       {stage && (
