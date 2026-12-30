@@ -137,6 +137,19 @@ export async function removeDownloadedBook(slug: string) {
   writeDownloads(books.filter((book) => book.slug !== slug))
 }
 
+export async function removeAllDownloadedBooks() {
+  const books = readDownloads()
+  if (typeof caches !== 'undefined') {
+    try {
+      const cache = await caches.open(CACHE_NAME)
+      await Promise.all(books.flatMap((book) => book.chapters.map((chapter) => cache.delete(audioKey(chapter.chapterId)))))
+    } catch {
+      // Metadata still gets cleared if Cache Storage cleanup fails.
+    }
+  }
+  writeDownloads([])
+}
+
 export function formatBytes(bytes: number) {
   if (!Number.isFinite(bytes) || bytes <= 0) return '0 MB'
   if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`
