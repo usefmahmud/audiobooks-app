@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
-import { useRouterState } from '@tanstack/react-router'
+import { Link, useRouterState } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { fetchBooks } from '@/services/api'
 import { bookAuthors, bookGenres, countLabel } from '@/utils/format'
@@ -95,6 +95,10 @@ export function ExplorePage() {
         <div>
           <p className="mb-1.5 text-[11px] font-semibold text-accent-text">المكتبة</p>
           <h1 className="m-0 font-display text-[clamp(24px,2.6vw,34px)] leading-tight text-balance">استكشف</h1>
+        </div>
+        <div className="flex shrink-0 gap-1.5">
+          <Link to="/authors" className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-3 text-[11px] text-muted-foreground transition-colors hover:text-foreground">المؤلفون</Link>
+          <Link to="/narrators" className="inline-flex min-h-10 items-center rounded-full border border-border bg-card px-3 text-[11px] text-muted-foreground transition-colors hover:text-foreground">الرواة</Link>
         </div>
       </div>
 
