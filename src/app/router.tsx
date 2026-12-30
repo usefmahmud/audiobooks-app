@@ -24,6 +24,8 @@ const AdminAlbumsPage = lazyRouteComponent(() => import('@/features/admin/admin-
 const AdminAlbumEditorPage = lazyRouteComponent(() => import('@/features/admin/admin-album-editor-page'), 'AdminAlbumEditorPage')
 const AdminTaxonomyPage = lazyRouteComponent(() => import('@/features/admin/admin-taxonomy-page'), 'AdminTaxonomyPage')
 const AdminSeriesPage = lazyRouteComponent(() => import('@/features/admin/admin-series-page'), 'AdminSeriesPage')
+const AdminUsersPage = lazyRouteComponent(() => import('@/features/admin/admin-users-page'), 'AdminUsersPage')
+const AdminUserDetailPage = lazyRouteComponent(() => import('@/features/admin/admin-user-detail-page'), 'AdminUserDetailPage')
 
 const rootRoute = createRootRoute({
   component: () => (
@@ -96,6 +98,16 @@ const adminSeriesRoute = createRoute({
   path: 'series',
   component: AdminSeriesPage,
 })
+const adminUsersRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'users',
+  component: AdminUsersPage,
+})
+const adminUserDetailRoute = createRoute({
+  getParentRoute: () => adminRoute,
+  path: 'users/$userId',
+  component: AdminUserDetailPage,
+})
 const signInRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/signin',
@@ -167,6 +179,8 @@ export const router = createRouter({
       adminAlbumEditorRoute,
       adminTaxonomyRoute,
       adminSeriesRoute,
+      adminUsersRoute,
+      adminUserDetailRoute,
     ]),
     signInRoute,
     accountRoute,
