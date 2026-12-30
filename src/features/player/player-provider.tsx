@@ -80,6 +80,7 @@ type PlayerContextValue = {
   setSkipPreferences: (back: number, forward: number) => void
   setSleepTimer: (mode: 'end' | 'minutes', minutes?: number) => void
   cancelSleepTimer: () => void
+  closePlayer: () => void
 }
 
 const PlayerContext = createContext<PlayerContextValue | null>(null)
@@ -830,6 +831,24 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setCurrentIndex(newIndex >= 0 ? newIndex : 0)
   }, [queue])
 
+  const closePlayer = useCallback(() => {
+    const item = currentRef.current
+    persistProgress()
+    audioRef.current?.pause()
+    pendingPlay.current = false
+    clearSleep()
+    setQueue([])
+    setCurrentIndex(0)
+    setCurrentTime(0)
+    setDuration(0)
+    setQueueOpen(false)
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = null
+      navigator.mediaSession.playbackState = 'none'
+    }
+    track('player_closed', { book_id: item?.bookId ?? '', chapter_id: item?.chapterId ?? '' })
+  }, [persistProgress, clearSleep])
+
   const jumpTo = useCallback((index: number) => {
     if (index < 0 || index >= queue.length) return
     track('chapter_changed', {
@@ -981,6 +1000,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setSkipPreferences,
       setSleepTimer,
       cancelSleepTimer,
+      closePlayer,
     }),
     [
       queue,
@@ -1020,6 +1040,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
       setSkipPreferences,
       setSleepTimer,
       cancelSleepTimer,
+      closePlayer,
     ],
   )
 

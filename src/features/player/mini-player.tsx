@@ -23,6 +23,9 @@ const OPEN_DISTANCE = 56
 const OPEN_VELOCITY = 0.45
 const MAX_DRAG = 96
 const MAX_UP_DRAG = 72
+const CLOSE_DISTANCE = 52
+const CLOSE_VELOCITY = 0.4
+const MAX_DOWN_DRAG = 120
 const HINT_KEY = 'audiobooks-mini-swipe-hint'
 
 type ViewTransitionDocument = Document & {
@@ -44,6 +47,7 @@ export function MiniPlayer() {
     togglePlay,
     next,
     previous,
+    closePlayer,
   } = usePlayer()
   const navigate = useNavigate()
   const [dragX, setDragX] = useState(0)
@@ -133,12 +137,7 @@ export function MiniPlayer() {
 
     if (!gesture.locked) {
       if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return
-      if (Math.abs(dx) >= Math.abs(dy)) gesture.axis = 'x'
-      else if (dy < 0) gesture.axis = 'y'
-      else {
-        gestureRef.current = null
-        return
-      }
+      gesture.axis = Math.abs(dx) >= Math.abs(dy) ? 'x' : 'y'
       gesture.locked = true
       setDragging(true)
       try {
@@ -153,7 +152,7 @@ export function MiniPlayer() {
     gesture.lastY = event.clientY
     gesture.lastTime = event.timeStamp
     if (gesture.axis === 'x') setDragX(Math.max(-MAX_DRAG, Math.min(MAX_DRAG, dx)))
-    else setDragY(Math.max(-MAX_UP_DRAG, Math.min(0, dy)))
+    else setDragY(Math.max(-MAX_UP_DRAG, Math.min(MAX_DOWN_DRAG, dy)))
   }
 
   function onPointerUp(event: ReactPointerEvent<HTMLDivElement>) {
@@ -190,6 +189,11 @@ export function MiniPlayer() {
         opened = true
         haptic(10)
         openNowPlaying()
+      } else if (dy >= CLOSE_DISTANCE || (velocity >= CLOSE_VELOCITY && dy >= 28)) {
+        opened = true
+        haptic(8)
+        dismissHint()
+        closePlayer()
       }
     }
 
@@ -214,7 +218,7 @@ export function MiniPlayer() {
       {showHint && (
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(164px+env(safe-area-inset-bottom))] z-[calc(var(--z-mini)+1)] flex justify-center px-4 md:hidden">
           <span className="rounded-full border border-border bg-popover/95 px-3 py-1.5 text-[10px] font-medium text-foreground shadow-xl backdrop-blur-xl">
-            اسحب يمينًا للتالي ويسارًا للسابق
+            اسحب يمينًا/يسارًا للتنقل، ولأسفل للإغلاق
           </span>
         </div>
       )}
