@@ -61,5 +61,6 @@ jobs:
           export E2E_BASE="https://asdaa-staging.pages.dev"
           export E2E_SUPABASE_URL="$SUPABASE_URL"
           export E2E_SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY"
-          sleep 5
+          # Give the Pages alias a moment to point at the new deployment.
+          sleep 15
           npm run e2e
