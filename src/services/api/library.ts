@@ -1,5 +1,6 @@
 import { getCachedAccessToken, supabase, supabaseAnonKey, supabaseUrl } from '@/services/api/client'
 import type { Bookmark, Favorite, Progress } from '@/types'
+import { cleanBookmarkNote } from '@/utils/bookmark-note'
 
 const CHAPTER_SELECT = 'id, book_id, title, position, audio_path, duration_sec, peaks'
 const BOOK_SELECT = '*, authors(name), narrators(name), book_genres(genres(name, slug))'
@@ -99,15 +100,34 @@ export async function addBookmark(input: { userId: string; chapterId: string; po
     user_id: input.userId,
     chapter_id: input.chapterId,
     position_sec: Math.max(0, Math.round(input.positionSec)),
-    note: input.note ?? '',
-  })
-  if (error) throw error
-}
+    note: cleanBookmarkNote(input.note),
+    })
+    if (error) throw error
+    }
 
-export async function deleteBookmark(userId: string, bookmarkId: string) {
-  const { error } = await supabase.from('bookmarks').delete().eq('user_id', userId).eq('id', bookmarkId)
-  if (error) throw error
-}
+    export async function updateBookmarkNote(input: { userId: string; bookmarkId: string; note: string }) {
+    const { data, error } = await supabase
+    .from('bookmarks')
+    .update({ note: cleanBookmarkNote(input.note) })
+    .eq('user_id', input.userId)
+    .eq('id', input.bookmarkId)
+    .select('id, note')
+    .single()
+    if (error) throw error
+    return data as { id: string; note: string }
+    }
+
+    export async function deleteBookmark(userId: string, bookmarkId: string) {
+    const { data, error } = await supabase
+    .from('bookmarks')
+    .delete()
+    .eq('user_id', userId)
+    .eq('id', bookmarkId)
+    .select('id, user_id, chapter_id, position_sec, note, created_at')
+    .single()
+    if (error) throw error
+    return data as Bookmark
+    }
 
 export async function recordPlay(userId: string, chapterId: string) {
   const { error } = await supabase.from('play_events').insert({ user_id: userId, chapter_id: chapterId })
