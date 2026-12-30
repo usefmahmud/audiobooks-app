@@ -17,17 +17,21 @@ jobs:
     runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: npm ci
       - name: Build and deploy to Cloudflare Pages
         env:
           WRANGLER_SEND_METRICS: "false"
         run: |
           set -euo pipefail
-          set -a
-          . /home/usefmahmud/.hermes/secrets/audiobooks-supabase.env
-          . /home/usefmahmud/.hermes/secrets/audiobooks-webpush.env
-          set +a
+          SUPABASE_URL=$(grep '^SUPABASE_URL=' /home/usefmahmud/.hermes/secrets/audiobooks-supabase.env | cut -d= -f2-)
+          SUPABASE_ANON_KEY=$(grep '^SUPABASE_ANON_KEY=' /home/usefmahmud/.hermes/secrets/audiobooks-supabase.env | cut -d= -f2-)
+          VAPID_PUBLIC_KEY=$(grep '^VAPID_PUBLIC_KEY=' /home/usefmahmud/.hermes/secrets/audiobooks-webpush.env | cut -d= -f2-)
           UMAMI_URL=$(grep '^UMAMI_URL=' /home/usefmahmud/.hermes/secrets/umami-admin.txt | cut -d= -f2-)
           UMAMI_ID=$(grep '^UMAMI_WEBSITE_ID=' /home/usefmahmud/.hermes/secrets/umami-admin.txt | cut -d= -f2-)
+          umask 077
           cat > .env <<EOF
           VITE_SUPABASE_URL=$SUPABASE_URL
           VITE_SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
@@ -35,6 +39,5 @@ jobs:
           VITE_UMAMI_WEBSITE_ID=$UMAMI_ID
           VITE_VAPID_PUBLIC_KEY=$VAPID_PUBLIC_KEY
           EOF
-          npm ci
           npm run build
           npx --yes wrangler@latest pages deploy dist --project-name asdaa-books --branch main --commit-dirty=false
