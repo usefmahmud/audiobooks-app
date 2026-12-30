@@ -1,6 +1,7 @@
 export * from '@/services/api/books'
 export * from '@/services/api/albums'
 export * from '@/services/api/narrators'
+export * from '@/services/api/series'
 export * from '@/services/api/library'
 export * from '@/services/api/profile'
 export * from '@/services/api/storage'
