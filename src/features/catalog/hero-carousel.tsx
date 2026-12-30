@@ -88,6 +88,7 @@ export function HeroCarousel({ books, playingId, onPlay }: HeroCarouselProps) {
                 <CoverArt
                   title={book.title}
                   coverPath={book.cover_path}
+                  priority
                   className="rotate-[-3deg] rounded-[14px] shadow-[0_20px_44px_rgba(0,0,0,0.42)] max-md:rotate-2"
                 />
               </Link>

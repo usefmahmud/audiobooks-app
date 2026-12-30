@@ -72,7 +72,7 @@ export function AlbumPage() {
       </Link>
 
       <section className="grid grid-cols-[100px_minmax(0,1fr)] items-start gap-3.5 rounded-[var(--radius-lg)] border border-border bg-card p-4 md:flex md:gap-6 md:p-6">
-        <CoverArt title={album.title} coverPath={album.cover_path} className="w-full rounded-[14px] shadow-[var(--shadow-soft)] md:w-[clamp(150px,22vw,230px)] md:flex-none" />
+        <CoverArt title={album.title} coverPath={album.cover_path} priority className="w-full rounded-[14px] shadow-[var(--shadow-soft)] md:w-[clamp(150px,22vw,230px)] md:flex-none" />
         <div className="min-w-0 flex-1">
           <p className="mb-1.5 text-[11px] font-semibold text-accent-text">ألبوم · {books.length} كتب</p>
           <h1 className="mb-1 mt-0 line-clamp-2 max-md:h-[56px] font-display text-[22px] leading-tight md:text-[clamp(27px,4vw,42px)]">{album.title}</h1>
