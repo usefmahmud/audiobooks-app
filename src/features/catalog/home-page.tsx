@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Play } from 'lucide-react'
-import { fetchAlbums, fetchBooks, fetchFeaturedBook, fetchProgress } from '@/services/api'
+import { fetchAlbums, fetchBooks, fetchFeaturedBook, fetchProgress, fetchSeriesList } from '@/services/api'
 import { useAuth } from '@/features/auth'
 import { usePlayActions } from '@/features/player'
 import { bookGenres, countLabel, formatDuration } from '@/utils/format'
@@ -23,6 +23,7 @@ export function HomePage() {
 
   const booksQuery = useQuery({ queryKey: ['books'], queryFn: fetchBooks })
   const albumsQuery = useQuery({ queryKey: ['albums'], queryFn: fetchAlbums })
+  const seriesQuery = useQuery({ queryKey: ['series-list'], queryFn: fetchSeriesList })
   const featuredQuery = useQuery({ queryKey: ['featured-book'], queryFn: fetchFeaturedBook })
   const progressQuery = useQuery({
     queryKey: ['progress', user?.id],
@@ -32,6 +33,7 @@ export function HomePage() {
 
   const books = booksQuery.data ?? []
   const albums = albumsQuery.data ?? []
+  const seriesList = seriesQuery.data ?? []
   const featured = featuredQuery.data ?? books[0] ?? null
   const heroBooks = useMemo(
     () => (featured ? [featured, ...books.filter((book) => book.id !== featured.id)] : books),
@@ -210,6 +212,26 @@ export function HomePage() {
         />
         {visibleBooks.length ? <BookGrid books={visibleBooks} layout="row" onPlay={(book) => void startBook(book)} /> : <EmptyState title="مفيش كتب في التصنيف ده لسه." />}
       </section>
+
+      {seriesList.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <SectionHead title="سلاسل مختارة" />
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3 max-md:flex max-md:gap-3 max-md:overflow-x-auto max-md:-mx-4 max-md:snap-x max-md:snap-proximity max-md:scroll-px-4 max-md:px-4 max-md:pb-2.5 max-md:[scrollbar-width:none]">
+            {seriesList.map((series) => {
+              const count = series.book_series?.length ?? 0
+              return (
+                <Link key={series.id} to="/series/$slug" params={{ slug: series.slug }} className="flex items-center gap-3 rounded-[14px] bg-card p-3 transition-transform active:scale-[0.98] max-md:flex-[0_0_78%] max-md:snap-start">
+                  <CoverArt title={series.title} coverPath={series.cover_path} showTitle={false} className="w-[66px] flex-none rounded-xl" />
+                  <div className="min-w-0">
+                    <strong className="block truncate font-display text-sm">{series.title}</strong>
+                    <p className="mt-0.5 truncate text-[11px] text-muted-foreground">{countLabel(count, { one: 'كتاب واحد', two: 'كتابان', few: '{n} كتب', many: '{n} كتابًا' })}</p>
+                  </div>
+                </Link>
+              )
+            })}
+          </div>
+        </section>
+      )}
 
       {albums.length > 0 && (
         <section className="flex flex-col gap-3">
