@@ -14,6 +14,7 @@ const SeriesPage = lazyRouteComponent(() => import('@/features/catalog/series-pa
 const LibraryPage = lazyRouteComponent(() => import('@/features/library/library-page'), 'LibraryPage')
 const NowPlayingPage = lazyRouteComponent(() => import('@/features/player/now-playing-page'), 'NowPlayingPage')
 const SignInPage = lazyRouteComponent(() => import('@/features/auth/sign-in-page'), 'SignInPage')
+const AccountPage = lazyRouteComponent(() => import('@/features/account/account-page'), 'AccountPage')
 const AdminLayout = lazyRouteComponent(() => import('@/features/admin/admin-layout'), 'AdminLayout')
 const AdminOverviewPage = lazyRouteComponent(() => import('@/features/admin/admin-overview-page'), 'AdminOverviewPage')
 const AdminBooksPage = lazyRouteComponent(() => import('@/features/admin/admin-books-page'), 'AdminBooksPage')
@@ -94,10 +95,15 @@ const adminSeriesRoute = createRoute({
   path: 'series',
   component: AdminSeriesPage,
 })
-const signinRoute = createRoute({
+const signInRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/signin',
   component: SignInPage,
+})
+const accountRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/account',
+  component: AccountPage,
 })
 const bookRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -156,7 +162,8 @@ export const router = createRouter({
       adminTaxonomyRoute,
       adminSeriesRoute,
     ]),
-    signinRoute,
+    signInRoute,
+    accountRoute,
     bookRoute,
     albumRoute,
     narratorsIndexRoute,
