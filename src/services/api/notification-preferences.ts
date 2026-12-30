@@ -8,10 +8,7 @@ export type NotificationPreferences = {
   quiet_hours: boolean
   quiet_start: string
   quiet_end: string
-<<<<<<< HEAD
-=======
   timezone: string
->>>>>>> origin/feat/dynamic-reminders
 }
 
 export const DEFAULT_NOTIFICATION_PREFERENCES = {
@@ -21,10 +18,7 @@ export const DEFAULT_NOTIFICATION_PREFERENCES = {
   quiet_hours: false,
   quiet_start: '22:00',
   quiet_end: '08:00',
-<<<<<<< HEAD
-=======
   timezone: 'Africa/Cairo',
->>>>>>> origin/feat/dynamic-reminders
 }
 
 export async function fetchNotificationPreferences(userId: string): Promise<NotificationPreferences> {
