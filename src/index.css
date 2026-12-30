@@ -195,7 +195,25 @@
   }
 }
 
-@keyframes sheet-up {
+@keyframes cover-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.cover-spin {
+  animation: cover-spin 28s linear infinite;
+  animation-play-state: running;
+  will-change: transform;
+}
+.cover-spin[data-paused='true'] {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cover-spin {
+    animation: none !important;
+  }
+}
+@keyframes fade-up {
   from {
     opacity: 0;
     transform: translateY(28px);

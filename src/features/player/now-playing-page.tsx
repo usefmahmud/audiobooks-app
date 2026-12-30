@@ -41,6 +41,7 @@ export function NowPlayingPage() {
     current,
     currentTime,
     duration,
+    isPlaying,
     loading,
     buffering,
     error,
@@ -268,10 +269,11 @@ export function NowPlayingPage() {
             />
           </svg>
           <div
-            className="absolute inset-y-[16px] left-1/2 z-[2] aspect-[3/4.2] -translate-x-1/2 overflow-hidden rounded-[18px] shadow-[0_30px_70px_-20px_rgba(0,0,0,0.8)] lg:inset-y-[30px]"
-            style={{ viewTransitionName: 'player-cover' }}
+            className="cover-spin absolute inset-[14px] z-[2] overflow-hidden rounded-full shadow-[0_24px_60px_-22px_rgba(0,0,0,0.85)] ring-1 ring-white/10 lg:inset-[30px]"
+            data-paused={!(isPlaying && !loading && !buffering)}
+            style={{ viewTransitionName: 'player-cover', transform: `rotate(${progress * 360}deg)` }}
           >
-            <CoverArt title={current.bookTitle} coverPath={current.coverPath} className="h-full w-full rounded-[18px]" />
+            <CoverArt title={current.bookTitle} coverPath={current.coverPath} className="h-full w-full rounded-full object-cover" />
           </div>
         </div>
 
