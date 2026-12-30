@@ -262,7 +262,20 @@ export function BookPage() {
           <h1 className="mb-1 mt-0 line-clamp-2 max-md:h-[56px] font-display text-[22px] leading-tight md:text-[clamp(27px,4vw,42px)]">{book.title}</h1>
           <p className="m-0 truncate text-xs font-semibold md:text-sm">
             {bookAuthors(book)}
-            {book.narrators?.name ? ` · بصوت ${book.narrators.name}` : ''}
+            {book.narrators?.name && book.narrator_id ? (
+              <>
+                {' · بصوت '}
+                <Link
+                  to="/narrators/$narratorId"
+                  params={{ narratorId: book.narrator_id }}
+                  className="text-accent-text hover:underline"
+                >
+                  {book.narrators.name}
+                </Link>
+              </>
+            ) : book.narrators?.name ? (
+              ` · بصوت ${book.narrators.name}`
+            ) : null}
           </p>
           <p className="mt-1.5 text-[11px] text-muted-foreground md:text-xs">
             {countLabel(chapters.length, { one: 'فصل واحد', two: 'فصلان', few: '{n} فصول', many: '{n} فصلًا' })}{totalDuration ? ` · ${formatLongDuration(totalDuration)}` : ''}
