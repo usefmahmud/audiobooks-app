@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth'
 import { fetchNotificationPreferences, saveNotificationPreferences, type NotificationPreferences as Prefs } from '@/services/api/notification-preferences'
@@ -13,6 +14,14 @@ export function NotificationPreferences() {
     queryFn: () => fetchNotificationPreferences(user!.id),
     enabled: Boolean(user),
   })
+  useEffect(() => {
+    if (!user || !prefsQuery.data) return
+    const browserTz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Africa/Cairo'
+    if (prefsQuery.data.timezone !== browserTz) {
+      void saveNotificationPreferences(user.id, { timezone: browserTz }).then(() => queryClient.invalidateQueries({ queryKey: ['notification-preferences', user.id] })).catch(() => undefined)
+    }
+  }, [user, prefsQuery.data, queryClient])
+
   if (!user || prefsQuery.isLoading || !prefsQuery.data) return null
   const prefs = prefsQuery.data
 

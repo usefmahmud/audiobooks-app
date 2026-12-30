@@ -8,6 +8,7 @@ export type NotificationPreferences = {
   quiet_hours: boolean
   quiet_start: string
   quiet_end: string
+  timezone: string
 }
 
 export const DEFAULT_NOTIFICATION_PREFERENCES = {
@@ -17,6 +18,7 @@ export const DEFAULT_NOTIFICATION_PREFERENCES = {
   quiet_hours: false,
   quiet_start: '22:00',
   quiet_end: '08:00',
+  timezone: 'Africa/Cairo',
 }
 
 export async function fetchNotificationPreferences(userId: string): Promise<NotificationPreferences> {
