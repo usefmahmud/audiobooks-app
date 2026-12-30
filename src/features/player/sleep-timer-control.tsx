@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { PlayerSheet } from '@/features/player/player-sheet'
 import { Input } from '@/components/ui/input'
 import { formatDuration } from '@/utils/format'
+import { parseLastSleepMinutes } from '@/utils/sleep-timer'
 import { cn } from '@/utils/cn'
 
 const PRESETS = [5, 15, 30, 45, 60, 90]
@@ -14,8 +15,7 @@ export function SleepTimerControl({ className = '' }: { className?: string }) {
   const [open, setOpen] = useState(false)
   const [customMinutes, setCustomMinutes] = useState(() => {
     try {
-      const saved = Number(localStorage.getItem('audiobooks-sleep-last-minutes'))
-      return Number.isFinite(saved) && saved >= 5 && saved <= 120 ? Math.round(saved) : 20
+      return parseLastSleepMinutes(localStorage.getItem('audiobooks-sleep-last-minutes')) ?? 20
     } catch {
       return 20
     }
