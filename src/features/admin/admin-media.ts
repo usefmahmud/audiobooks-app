@@ -42,6 +42,28 @@ export function readAudioDuration(file: File): Promise<number | null> {
   })
 }
 
+async function optimizeCoverImage(file: File): Promise<{ blob: Blob; contentType: string; ext: string }> {
+  try {
+    const bitmap = await createImageBitmap(file)
+    const maxWidth = 900
+    const scale = Math.min(1, maxWidth / bitmap.width)
+    const width = Math.max(1, Math.round(bitmap.width * scale))
+    const height = Math.max(1, Math.round(bitmap.height * scale))
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    const context = canvas.getContext('2d')
+    if (!context) return { blob: file, contentType: file.type || 'image/jpeg', ext: fileExtension(file.name, 'jpg') }
+    context.drawImage(bitmap, 0, 0, width, height)
+    bitmap.close?.()
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/webp', 0.82))
+    if (!blob || blob.size === 0) return { blob: file, contentType: file.type || 'image/jpeg', ext: fileExtension(file.name, 'jpg') }
+    return { blob, contentType: 'image/webp', ext: 'webp' }
+  } catch {
+    return { blob: file, contentType: file.type || 'image/jpeg', ext: fileExtension(file.name, 'jpg') }
+  }
+}
+
 export async function uploadCover(file: File): Promise<string> {
   if (!file.type.startsWith('image/')) {
     throw new Error('الملف المختار مش صورة.')
@@ -49,9 +71,10 @@ export async function uploadCover(file: File): Promise<string> {
   if (file.size > MAX_COVER_BYTES) {
     throw new Error('حجم صورة الغلاف أكبر من 8 ميجا.')
   }
-  const path = `books/${uid()}.${fileExtension(file.name, 'jpg')}`
-  const { error } = await supabase.storage.from('covers').upload(path, file, {
-    contentType: file.type || 'image/jpeg',
+  const optimized = await optimizeCoverImage(file)
+  const path = `books/${uid()}.${optimized.ext}`
+  const { error } = await supabase.storage.from('covers').upload(path, optimized.blob, {
+    contentType: optimized.contentType,
     cacheControl: '31536000',
     upsert: false,
   })

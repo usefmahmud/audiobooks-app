@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react'
+import { useEffect, useState, type CSSProperties } from 'react'
 import { BookOpen } from 'lucide-react'
 import { cn } from '@/utils/cn'
 
@@ -14,6 +14,7 @@ type CoverArtProps = {
   className?: string
   style?: CSSProperties
   showTitle?: boolean
+  priority?: boolean
 }
 
 const gradients = [
@@ -31,32 +32,59 @@ function hash(value: string) {
   return n
 }
 
-export function CoverArt({ title, coverPath, className, style, showTitle = true }: CoverArtProps) {
+export function CoverArt({ title, coverPath, className, style, showTitle = true, priority = false }: CoverArtProps) {
   const src = coverUrl(coverPath)
-  if (src) {
+  const [loaded, setLoaded] = useState(false)
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    setLoaded(false)
+    setFailed(false)
+  }, [src])
+
+  const [from, to] = gradients[hash(title) % gradients.length]
+  const gradient = { background: `linear-gradient(145deg, ${from}, ${to})` }
+  const placeholder = (
+    <div
+      className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 overflow-hidden p-2.5 text-center font-display text-[13px] leading-snug text-[#fff8ef]"
+      aria-hidden="true"
+    >
+      <BookOpen size={22} aria-hidden="true" className="shrink-0" />
+      {showTitle && <span className="line-clamp-3 max-w-full break-words">{title}</span>}
+    </div>
+  )
+
+  if (src && !failed) {
     return (
-      <img
-        className={cn('block aspect-[3/4.2] w-full rounded-md bg-surface-raised object-cover', className)}
-        src={src}
-        alt={`غلاف ${title}`}
-        loading="lazy"
-        decoding="async"
-        style={style}
-      />
+      <div
+        className={cn('relative aspect-[3/4.2] w-full overflow-hidden rounded-md bg-surface-raised', className)}
+        style={{ ...gradient, ...style }}
+      >
+        {!loaded && placeholder}
+        <img
+          className={cn(
+            'absolute inset-0 h-full w-full object-cover transition-opacity duration-300 ease-out',
+            loaded ? 'opacity-100' : 'opacity-0',
+          )}
+          src={src}
+          alt={`غلاف ${title}`}
+          loading={priority ? 'eager' : 'lazy'}
+          fetchPriority={priority ? 'high' : 'auto'}
+          decoding="async"
+          onLoad={() => setLoaded(true)}
+          onError={() => setFailed(true)}
+        />
+      </div>
     )
   }
-  const [from, to] = gradients[hash(title) % gradients.length]
+
   return (
     <div
       className={cn('relative aspect-[3/4.2] w-full overflow-hidden rounded-md bg-surface-raised', className)}
-      style={{ background: `linear-gradient(145deg, ${from}, ${to})`, ...style }}
+      style={{ ...gradient, ...style }}
       role="img"
       aria-label={`غلاف ${title}`}
     >
-      <div className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 overflow-hidden p-2.5 text-center font-display text-[13px] leading-snug text-[#fff8ef]">
-        <BookOpen size={22} aria-hidden="true" className="shrink-0" />
-        {showTitle && <span className="line-clamp-3 max-w-full break-words">{title}</span>}
-      </div>
+      {placeholder}
     </div>
   )
 }
