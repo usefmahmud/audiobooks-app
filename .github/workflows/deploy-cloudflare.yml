@@ -2,11 +2,11 @@ name: Deploy Cloudflare Pages
 
 on:
   push:
-    branches: [main]
+    branches: [dev, main]
   workflow_dispatch:
 
 concurrency:
-  group: cloudflare-pages-production
+  group: cloudflare-pages-${{ github.ref_name }}
   cancel-in-progress: false
 
 permissions:
@@ -15,6 +15,9 @@ permissions:
 jobs:
   deploy:
     runs-on: [self-hosted, linux, x64]
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || 'staging' }}
+      url: ${{ github.ref_name == 'main' && 'https://asdaa-books.pages.dev' || 'https://asdaa-staging.pages.dev' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -29,15 +32,34 @@ jobs:
           SUPABASE_URL=$(grep '^SUPABASE_URL=' /home/usefmahmud/.hermes/secrets/audiobooks-supabase.env | cut -d= -f2-)
           SUPABASE_ANON_KEY=$(grep '^SUPABASE_ANON_KEY=' /home/usefmahmud/.hermes/secrets/audiobooks-supabase.env | cut -d= -f2-)
           VAPID_PUBLIC_KEY=$(grep '^VAPID_PUBLIC_KEY=' /home/usefmahmud/.hermes/secrets/audiobooks-webpush.env | cut -d= -f2-)
-          UMAMI_URL=$(grep '^UMAMI_URL=' /home/usefmahmud/.hermes/secrets/umami-admin.txt | cut -d= -f2-)
-          UMAMI_ID=$(grep '^UMAMI_WEBSITE_ID=' /home/usefmahmud/.hermes/secrets/umami-admin.txt | cut -d= -f2-)
           umask 077
           cat > .env <<EOF
           VITE_SUPABASE_URL=$SUPABASE_URL
           VITE_SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
-          VITE_UMAMI_SRC=${UMAMI_URL%/}/script.js
-          VITE_UMAMI_WEBSITE_ID=$UMAMI_ID
           VITE_VAPID_PUBLIC_KEY=$VAPID_PUBLIC_KEY
           EOF
+          if [ "${GITHUB_REF_NAME}" = "main" ]; then
+            UMAMI_URL=$(grep '^UMAMI_URL=' /home/usefmahmud/.hermes/secrets/umami-admin.txt | cut -d= -f2-)
+            UMAMI_ID=$(grep '^UMAMI_WEBSITE_ID=' /home/usefmahmud/.hermes/secrets/umami-admin.txt | cut -d= -f2-)
+            {
+              echo "VITE_UMAMI_SRC=${UMAMI_URL%/}/script.js"
+              echo "VITE_UMAMI_WEBSITE_ID=$UMAMI_ID"
+            } >> .env
+            PROJECT="asdaa-books"
+          else
+            # Staging must not pollute production analytics.
+            PROJECT="asdaa-staging"
+          fi
           npm run build
-          npx --yes wrangler@latest pages deploy dist --project-name asdaa-books --branch main --commit-dirty=false
+          npx --yes wrangler@latest pages deploy dist --project-name "$PROJECT" --branch "$GITHUB_REF_NAME" --commit-dirty=false
+      - name: E2E smoke against staging
+        if: github.ref == 'refs/heads/dev'
+        run: |
+          set -euo pipefail
+          SUPABASE_URL=$(grep '^SUPABASE_URL=' /home/usefmahmud/.hermes/secrets/audiobooks-supabase.env | cut -d= -f2-)
+          SUPABASE_SERVICE_ROLE_KEY=$(grep '^SUPABASE_SERVICE_ROLE_KEY=' /home/usefmahmud/.hermes/secrets/audiobooks-supabase.env | cut -d= -f2-)
+          export E2E_BASE="https://asdaa-staging.pages.dev"
+          export E2E_SUPABASE_URL="$SUPABASE_URL"
+          export E2E_SUPABASE_SERVICE_ROLE_KEY="$SUPABASE_SERVICE_ROLE_KEY"
+          sleep 5
+          npm run e2e
