@@ -4,6 +4,7 @@ import {
   Disc3,
   LayoutDashboard,
   LibraryBig,
+  ListOrdered,
   LogIn,
   LogOut,
   ShieldAlert,
@@ -13,7 +14,7 @@ import { useAuth } from '@/features/auth'
 import { Button } from '@/components/ui/button'
 
 type AdminTab = {
-  to: '/admin' | '/admin/books' | '/admin/albums' | '/admin/taxonomy'
+  to: '/admin' | '/admin/books' | '/admin/albums' | '/admin/series' | '/admin/taxonomy'
   label: string
   icon: typeof LayoutDashboard
   exact?: boolean
@@ -23,6 +24,7 @@ const tabs: AdminTab[] = [
   { to: '/admin', label: 'نظرة عامة', icon: LayoutDashboard, exact: true },
   { to: '/admin/books', label: 'الكتب', icon: LibraryBig },
   { to: '/admin/albums', label: 'الألبومات', icon: Disc3 },
+  { to: '/admin/series', label: 'السلاسل', icon: ListOrdered },
   { to: '/admin/taxonomy', label: 'التصنيفات', icon: Tags },
 ]
 
