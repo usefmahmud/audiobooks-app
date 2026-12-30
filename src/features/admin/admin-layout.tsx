@@ -9,12 +9,13 @@ import {
   LogOut,
   ShieldAlert,
   Tags,
+  Users,
 } from 'lucide-react'
 import { useAuth } from '@/features/auth'
 import { Button } from '@/components/ui/button'
 
 type AdminTab = {
-  to: '/admin' | '/admin/books' | '/admin/albums' | '/admin/series' | '/admin/taxonomy'
+  to: '/admin' | '/admin/books' | '/admin/albums' | '/admin/series' | '/admin/taxonomy' | '/admin/users'
   label: string
   icon: typeof LayoutDashboard
   exact?: boolean
@@ -26,6 +27,7 @@ const tabs: AdminTab[] = [
   { to: '/admin/albums', label: 'الألبومات', icon: Disc3 },
   { to: '/admin/series', label: 'السلاسل', icon: ListOrdered },
   { to: '/admin/taxonomy', label: 'التصنيفات', icon: Tags },
+  { to: '/admin/users', label: 'المستخدمون', icon: Users },
 ]
 
 function GateCard({
