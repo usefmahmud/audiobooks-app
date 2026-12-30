@@ -95,8 +95,19 @@ export function NowPlayingPage() {
   const activeChapterId = current.chapterId
 
   function closeNowPlaying() {
-    if (router.history.canGoBack()) router.history.back()
-    else void navigate({ to: '/', replace: true })
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const viewDocument = document as Document & {
+      startViewTransition?: (update: () => Promise<void> | void) => unknown
+    }
+    const goBack = () => {
+      if (router.history.canGoBack()) router.history.back()
+      else void navigate({ to: '/', replace: true })
+    }
+    if (typeof viewDocument.startViewTransition === 'function' && !reduceMotion) {
+      viewDocument.startViewTransition(goBack)
+    } else {
+      goBack()
+    }
   }
 
   function resetDismissGesture() {
