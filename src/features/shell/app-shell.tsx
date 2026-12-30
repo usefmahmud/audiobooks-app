@@ -19,9 +19,11 @@ import { TopbarSearch } from '@/features/shell/topbar-search'
 import { TAB_ROUTES } from '@/features/shell/tab-routes'
 import { useIsMobile } from '@/features/shell/use-is-mobile'
 import { LazyPlayerPanel, MiniPlayer, usePlayer } from '@/features/player'
-import { PwaStatus, usePwaInstall } from '@/features/pwa'
+import { usePwaInstall } from '@/features/shell/use-pwa-install'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utils/cn'
+
+const PwaStatus = lazy(() => import('@/features/shell/lazy-pwa-status'))
 
 const MobileTabsPager = lazy(() =>
   import('@/features/shell/mobile-tabs-pager').then((module) => ({ default: module.MobileTabsPager })),
@@ -219,7 +221,9 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         {pathname !== '/now-playing' && <MiniPlayer />}
 
-        <PwaStatus isMobile={isMobile} hasMiniPlayer={Boolean(current) && pathname !== '/now-playing'} isNowPlaying={isNowPlaying} />
+        <Suspense fallback={null}>
+          <PwaStatus isMobile={isMobile} hasMiniPlayer={Boolean(current) && pathname !== '/now-playing'} isNowPlaying={isNowPlaying} canInstall={canInstall} promptInstall={promptInstall} />
+        </Suspense>
 
         {!isNowPlaying && (
           <div
