@@ -291,14 +291,15 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const setSleepTimer = useCallback((mode: 'end' | 'minutes', minutes = 15) => {
+    const safeMinutes = Math.min(120, Math.max(5, Math.round(minutes)))
     const next: SleepState =
       mode === 'end'
         ? { mode: 'end', minutes: null, endsAt: null }
-        : { mode: 'minutes', minutes, endsAt: Date.now() + minutes * 60_000 }
+        : { mode: 'minutes', minutes: safeMinutes, endsAt: Date.now() + safeMinutes * 60_000 }
     setSleep(next)
     localStorage.setItem(SLEEP_KEY, JSON.stringify(next))
-    setSleepRemaining(mode === 'minutes' ? minutes * 60 : 0)
-    track('sleep_timer_set', { mode, minutes: mode === 'minutes' ? minutes : 0 })
+    setSleepRemaining(mode === 'minutes' ? safeMinutes * 60 : 0)
+    track('sleep_timer_set', { mode, minutes: mode === 'minutes' ? safeMinutes : 0 })
   }, [])
 
   const cancelSleepTimer = useCallback(() => {
@@ -693,6 +694,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
     persistProgress(true)
     if (sleepRef.current.mode === 'end') {
+      track('sleep_timer_finished', { mode: 'end', minutes: 0 })
       audioRef.current?.pause()
       clearSleep()
       return
