@@ -47,6 +47,7 @@ export function BookPage() {
   const [downloadProgress, setDownloadProgress] = useState<{ done: number; total: number } | null>(null)
   const [downloadError, setDownloadError] = useState('')
   const trackedBookId = useRef<string | null>(null)
+  const downloadAbort = useRef<AbortController | null>(null)
 
   useEffect(() => {
     setDownloaded(isBookDownloaded(slug))
@@ -130,15 +131,22 @@ export function BookPage() {
     }
     setDownloadError('')
     setDownloadProgress({ done: 0, total: chapters.length })
+    const controller = new AbortController()
+    downloadAbort.current = controller
     track('download_started', { book_id: book.id, slug: book.slug, chapters: chapters.length })
     try {
-      await downloadBookAudio(book, chapters, (done, total) => setDownloadProgress({ done, total }))
+      await downloadBookAudio(book, chapters, (done, total) => setDownloadProgress({ done, total }), { signal: controller.signal })
       setDownloaded(true)
       track('download_completed', { book_id: book.id, slug: book.slug, chapters: chapters.length })
     } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        showToast('وقفنا التنزيل. اضغط تنزيل تاني لما تحب تكمل.')
+        return
+      }
       track('download_failed', { book_id: book.id, slug: book.slug })
       setDownloadError(err instanceof Error ? err.message : 'تعذر تنزيل الكتاب')
     } finally {
+      if (downloadAbort.current === controller) downloadAbort.current = null
       setDownloadProgress(null)
     }
   }
@@ -347,14 +355,14 @@ export function BookPage() {
                 type="button"
                 variant="outline"
                 className="h-11 min-w-0 gap-1.5 px-2 text-xs md:flex-none md:gap-2 md:px-5 md:text-sm"
-                onClick={() => void onDownload()}
-                disabled={Boolean(downloadProgress) || !chapters.length}
-                aria-label="تنزيل بدون نت للكتاب"
+                onClick={() => (downloadProgress ? downloadAbort.current?.abort() : void onDownload())}
+                disabled={!chapters.length}
+                aria-label={downloadProgress ? 'إيقاف التنزيل مؤقتًا' : 'تنزيل بدون نت للكتاب'}
               >
-                <Download size={17} />
-                <span className="truncate md:hidden">{downloadProgress ? `${downloadProgress.done}/${downloadProgress.total}` : 'تنزيل'}</span>
+                {downloadProgress ? <X size={17} /> : <Download size={17} />}
+                <span className="truncate md:hidden">{downloadProgress ? `إيقاف ${downloadProgress.done}/${downloadProgress.total}` : 'تنزيل'}</span>
                 <span className="truncate max-md:hidden">
-                  {downloadProgress ? `جارٍ التنزيل ${downloadProgress.done}/${downloadProgress.total}` : 'تنزيل بدون نت'}
+                  {downloadProgress ? `إيقاف مؤقت ${downloadProgress.done}/${downloadProgress.total}` : 'تنزيل بدون نت'}
                 </span>
               </Button>
             )}
