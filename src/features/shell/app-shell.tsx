@@ -191,7 +191,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {theme === 'dark' ? <Sun size={19} aria-hidden="true" /> : <Moon size={19} aria-hidden="true" />}
             </Button>
             <Link
-              to="/signin"
+              to={user ? '/account' : '/signin'}
               className="group grid size-11 place-items-center rounded-full"
               aria-label={user ? `الحساب — ${profile?.name || user.email}` : 'الحساب'}
               title={profile?.name || user?.email || 'الحساب'}
@@ -238,7 +238,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               <span>{label}</span>
             </Link>
           ))}
-          <Link to="/signin" className={mobileNavLinkClass}>
+          <Link to={user ? '/account' : '/signin'} className={mobileNavLinkClass} activeProps={{ 'aria-current': 'page' }}>
             <UserRound size={21} aria-hidden="true" />
             <span>حسابي</span>
           </Link>
