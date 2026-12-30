@@ -89,6 +89,7 @@ function clamp(value: number, min: number, max: number) {
 }
 
 const SLEEP_KEY = 'audiobooks-sleep-timer'
+const SLEEP_LAST_KEY = 'audiobooks-sleep-last-minutes'
 const SKIP_KEY = 'audiobooks-skip'
 const VOLUME_KEY = 'audiobooks-volume'
 const SESSION_KEY = 'audiobooks-player-session'
@@ -298,6 +299,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         : { mode: 'minutes', minutes: safeMinutes, endsAt: Date.now() + safeMinutes * 60_000 }
     setSleep(next)
     localStorage.setItem(SLEEP_KEY, JSON.stringify(next))
+    if (mode === 'minutes') localStorage.setItem(SLEEP_LAST_KEY, String(safeMinutes))
     setSleepRemaining(mode === 'minutes' ? safeMinutes * 60 : 0)
     track('sleep_timer_set', { mode, minutes: mode === 'minutes' ? safeMinutes : 0 })
   }, [])
@@ -314,8 +316,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const tick = () => {
       const remaining = Math.max(0, (sleep.endsAt! - Date.now()) / 1000)
       setSleepRemaining(remaining)
-      if (audio && !audio.paused && remaining > 0 && remaining <= 15) {
-        audio.volume = volumeRef.current * (remaining / 15)
+      if (audio && !audio.paused && remaining > 0 && remaining <= 30) {
+        audio.volume = volumeRef.current * (remaining / 30)
       }
       if (remaining <= 0) {
         audio?.pause()

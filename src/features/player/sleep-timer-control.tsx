@@ -12,7 +12,14 @@ const PRESETS = [5, 15, 30, 45, 60, 90]
 export function SleepTimerControl({ className = '' }: { className?: string }) {
   const { sleepTimer, setSleepTimer, cancelSleepTimer } = usePlayer()
   const [open, setOpen] = useState(false)
-  const [customMinutes, setCustomMinutes] = useState(20)
+  const [customMinutes, setCustomMinutes] = useState(() => {
+    try {
+      const saved = Number(localStorage.getItem('audiobooks-sleep-last-minutes'))
+      return Number.isFinite(saved) && saved >= 5 && saved <= 120 ? Math.round(saved) : 20
+    } catch {
+      return 20
+    }
+  })
 
   const label =
     sleepTimer.mode === 'off'
@@ -44,7 +51,7 @@ export function SleepTimerControl({ className = '' }: { className?: string }) {
         open={open}
         onOpenChange={setOpen}
         title="مؤقت النوم"
-        description="هنوقف الصوت لوحده، ونحفظ مكانك. يمكنك الإلغاء في أي وقت."
+        description="هنوقف الصوت لوحده مع تلاشي آخر 30 ثانية، ونحفظ مكانك. يمكنك الإلغاء في أي وقت."
       >
 
           {sleepTimer.mode !== 'off' && (
