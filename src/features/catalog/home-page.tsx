@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { Play } from 'lucide-react'
@@ -10,6 +10,7 @@ import { BookGrid, CoverArt, EmptyState, ErrorState, LoadingState } from '@/comp
 import { HeroCarousel } from '@/features/catalog/hero-carousel'
 import { FormError, GenreChips, SectionHead } from '@/features/catalog/catalog-ui'
 import type { Book } from '@/types'
+import { track } from '@/features/analytics'
 
 export function HomePage() {
   const { user, profile } = useAuth()
@@ -49,6 +50,58 @@ export function HomePage() {
       return bookGenres(book).includes(activeGenre)
     })
   }, [books, activeGenre, featured])
+
+  const recommendations = useMemo(() => {
+    if (!user || !progressQuery.data?.length) return []
+    const listened = new Set(
+      progressQuery.data.map((row) => row.chapters?.books?.slug).filter((slug): slug is string => Boolean(slug)),
+    )
+    const recentSlugs = progressQuery.data
+      .slice(0, 5)
+      .map((row) => row.chapters?.books?.slug)
+      .filter((slug): slug is string => Boolean(slug))
+    const seedBooks = recentSlugs
+      .map((slug) => books.find((book) => book.slug === slug))
+      .filter((book): book is Book => Boolean(book))
+    if (!seedBooks.length) return []
+    const authors = new Set(seedBooks.map((book) => book.authors?.name).filter((name): name is string => Boolean(name)))
+    const narrators = new Set(seedBooks.map((book) => book.narrators?.name).filter((name): name is string => Boolean(name)))
+    const genres = new Set(seedBooks.flatMap((book) => bookGenres(book)))
+    const candidates = books.filter((book) => !listened.has(book.slug) && book.id !== featured?.id)
+    const scored = candidates
+      .map((book) => {
+        let score = 0
+        if (book.authors?.name && authors.has(book.authors.name)) score += 2
+        if (book.narrators?.name && narrators.has(book.narrators.name)) score += 2
+        score += bookGenres(book).filter((genre) => genres.has(genre)).length
+        return { book, score }
+      })
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((entry) => entry.book)
+    // Metadata can be sparse in a small catalogue; fill the shelf with unseen
+    // published books so the shelf still gives the listener something useful.
+    if (scored.length < 6) {
+      const picked = new Set(scored.map((book) => book.id))
+      for (const book of candidates) {
+        if (scored.length >= 6) break
+        if (!picked.has(book.id)) {
+          scored.push(book)
+          picked.add(book.id)
+        }
+      }
+    }
+    return scored
+  }, [books, featured, progressQuery.data, user])
+
+  const recommendationImpression = useRef('')
+  useEffect(() => {
+    if (!recommendations.length) return
+    const key = recommendations.map((book) => book.id).join(',')
+    if (recommendationImpression.current === key) return
+    recommendationImpression.current = key
+    track('recommendation_impression', { top_book_id: recommendations[0].id, count: recommendations.length })
+  }, [recommendations])
 
   const continueRows = useMemo(() => {
     const seen = new Set<string>()
@@ -140,6 +193,13 @@ export function HomePage() {
               )
             })}
           </div>
+        </section>
+      )}
+
+      {recommendations.length > 0 && (
+        <section className="flex flex-col gap-3">
+          <SectionHead title="لأنك استمعت" />
+          <BookGrid books={recommendations} layout="row" onPlay={(book) => void startBook(book)} />
         </section>
       )}
 
