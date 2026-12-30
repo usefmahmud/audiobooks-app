@@ -32,3 +32,14 @@ node scripts/send-push.mjs --title "فصل جديد" --body "نزل فصل جد�
 - Push requires HTTPS (production or localhost), a secure context, and the user's permission.
 - iOS Safari requires the PWA to be installed to the Home Screen before Web Push works.
 - Listening reminders (C2) are not scheduled yet; they should reuse `scripts/send-push.mjs` plus a daily cron selecting inactive `progress` rows.
+
+
+## Per-user dynamic preferences (added)
+
+- `/account` now has user-level settings stored in `notification_preferences`:
+  - «إصدارات جديدة» on/off.
+  - «تذكير كمّل كتابك» on/off + after how many days (1/3/7/14).
+  - «ساعات الهدوء» on/off with start/end times.
+- `notification_log` records each sent notification per user/kind/dedupe key so a reminder for the same paused chapter is not repeated.
+- `scripts/send-reminders.mjs` reads each user’s preferences, latest unfinished progress, Cairo quiet hours and the log, then sends a personalized reminder with the book/chapter name. Preview with `--dry-run`.
+- No broadcast is automatic: admins can still send a one-off with `scripts/send-push.mjs`; scheduled reminders should be run by a cron only after the preferences above are reviewed.
