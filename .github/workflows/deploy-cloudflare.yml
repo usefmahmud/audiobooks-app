@@ -1,0 +1,40 @@
+name: Deploy Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: cloudflare-pages-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: [self-hosted, linux, x64]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and deploy to Cloudflare Pages
+        env:
+          WRANGLER_SEND_METRICS: "false"
+        run: |
+          set -euo pipefail
+          set -a
+          . /home/usefmahmud/.hermes/secrets/audiobooks-supabase.env
+          . /home/usefmahmud/.hermes/secrets/audiobooks-webpush.env
+          set +a
+          UMAMI_URL=$(grep '^UMAMI_URL=' /home/usefmahmud/.hermes/secrets/umami-admin.txt | cut -d= -f2-)
+          UMAMI_ID=$(grep '^UMAMI_WEBSITE_ID=' /home/usefmahmud/.hermes/secrets/umami-admin.txt | cut -d= -f2-)
+          cat > .env <<EOF
+          VITE_SUPABASE_URL=$SUPABASE_URL
+          VITE_SUPABASE_ANON_KEY=$SUPABASE_ANON_KEY
+          VITE_UMAMI_SRC=${UMAMI_URL%/}/script.js
+          VITE_UMAMI_WEBSITE_ID=$UMAMI_ID
+          VITE_VAPID_PUBLIC_KEY=$VAPID_PUBLIC_KEY
+          EOF
+          npm ci
+          npm run build
+          npx --yes wrangler@latest pages deploy dist --project-name asdaa-books --branch main --commit-dirty=false
