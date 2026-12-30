@@ -19,17 +19,17 @@ Target: replace Vercel production with Cloudflare Pages (stable `*.pages.dev` UR
 2. Create the Pages project once:
    ```bash
    cd ~/stacks/audiobooks-app
-   npx wrangler pages project create asdaa --production-branch main
+   npx wrangler pages project create asdaa-books --production-branch main
    ```
 
 3. Build and deploy:
    ```bash
    npm ci
    npm run build
-   npx wrangler pages deploy dist --project-name asdaa --branch main
+   npx wrangler pages deploy dist --project-name asdaa-books --branch main
    ```
 
-The first deploy prints the stable URL (`https://asdaa.pages.dev` unless taken). `public/_redirects` is copied into `dist` and gives SPA fallback (`/* /index.html 200`).
+The first deploy prints the stable URL (`https://asdaa-books.pages.dev` unless taken). `public/_redirects` is copied into `dist` and gives SPA fallback (`/* /index.html 200`).
 
 ## Env vars
 
