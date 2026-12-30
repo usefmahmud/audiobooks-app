@@ -267,7 +267,17 @@ export function BookPage() {
           <p className="mb-1.5 text-[11px] font-semibold text-accent-text">{bookGenres(book).join(' · ') || 'كتب صوتية'}</p>
           <h1 className="mb-1 mt-0 line-clamp-2 max-md:h-[56px] font-display text-[22px] leading-tight md:text-[clamp(27px,4vw,42px)]">{book.title}</h1>
           <p className="m-0 truncate text-xs font-semibold md:text-sm">
-            {bookAuthors(book)}
+            {book.authors?.name && book.author_id ? (
+              <Link
+                to="/authors/$authorId"
+                params={{ authorId: book.author_id }}
+                className="text-accent-text hover:underline"
+              >
+                {book.authors.name}
+              </Link>
+            ) : (
+              bookAuthors(book)
+            )}
             {book.narrators?.name && book.narrator_id ? (
               <>
                 {' · بصوت '}
