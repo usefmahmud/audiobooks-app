@@ -51,7 +51,7 @@ Steps:
 Acceptance:
 
 - Public tracker URL survives a server/tunnel restart without a Vercel redeploy.
-- Production pageview + one custom event land under `audiobooks-app-henna.vercel.app` with a normal user agent.
+- Production pageview + one custom event land under `asdaa-books.pages.dev` with a normal user agent.
 - Dashboard timeout/alert exists if the analytics endpoint stops responding.
 
 Blocked on: owner providing/collaborating on a domain or named-tunnel credentials (or enabling Tailscale Funnel). Until then keep the Quick Tunnel and avoid publishing its URL.

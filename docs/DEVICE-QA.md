@@ -50,7 +50,7 @@ Status: **not yet run on physical devices** — fill each row with device/OS/bro
 
 - [ ] Production tracker requests succeed over HTTPS (no mixed content/CORS).
 - [ ] SPA pageview on navigation (no double counting).
-- [ ] Sample custom events land under `audiobooks-app-henna.vercel.app`.
+- [ ] Sample custom events land under `asdaa-books.pages.dev`.
 - [ ] Recorder replay/heatmap sample works; sign-in/admin are excluded.
 - [ ] No tracking errors in console.
 
