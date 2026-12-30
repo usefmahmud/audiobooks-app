@@ -18,6 +18,7 @@ import { cn } from '@/utils/cn'
 import { formatBytes, getDownloadedBooks, removeAllDownloadedBooks, removeDownloadedBook, totalDownloadedBytes, type DownloadedBook } from '@/features/downloads'
 import { track } from '@/features/analytics'
 import { useToast } from '@/components/ui/toast'
+import { PushToggle } from '@/features/notifications'
 
 type Tab = 'continue' | 'favorites' | 'bookmarks' | 'downloads'
 
@@ -270,6 +271,7 @@ export function LibraryPage() {
       </div>
 
       {error && <p className={errorClass} role="alert">{error}</p>}
+      <PushToggle />
       {progressQuery.data?.length ? (
         <div className="grid grid-cols-3 gap-2" aria-label="إحصائيات الاستماع">
           {[
