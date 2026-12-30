@@ -45,7 +45,8 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
-  const target = event.notification.data?.url || '/'
+  const rawTarget = String(event.notification.data?.url || '/')
+  const target = rawTarget.startsWith('/') && !rawTarget.startsWith('//') ? rawTarget : '/'
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
       for (const client of clientList) {
