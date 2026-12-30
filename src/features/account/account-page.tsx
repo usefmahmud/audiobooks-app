@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Headphones, LogOut, Mail, UserRound } from 'lucide-react'
 import { fetchProgress } from '@/services/api'
 import { useAuth } from '@/features/auth'
-import { PushToggle } from '@/features/notifications'
+import { NotificationPreferences, PushToggle } from '@/features/notifications'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 
@@ -89,6 +89,7 @@ export function AccountPage() {
       <section className="flex flex-col gap-2" aria-label="الإشعارات">
         <h2 className="m-0 text-xs font-semibold text-muted-foreground">الإشعارات</h2>
         <PushToggle />
+        <NotificationPreferences />
       </section>
 
       <div className="flex flex-wrap gap-2">
