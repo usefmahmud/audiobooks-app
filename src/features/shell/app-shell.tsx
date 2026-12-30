@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import {
   Compass,
@@ -16,12 +16,16 @@ import {
 import { useAuth } from '@/features/auth'
 import { Logo } from '@/features/shell/logo'
 import { TopbarSearch } from '@/features/shell/topbar-search'
-import { MobileTabsPager, TAB_ROUTES } from '@/features/shell/mobile-tabs-pager'
+import { TAB_ROUTES } from '@/features/shell/tab-routes'
 import { useIsMobile } from '@/features/shell/use-is-mobile'
-import { MiniPlayer, PlayerPanel, usePlayer } from '@/features/player'
+import { LazyPlayerPanel, MiniPlayer, usePlayer } from '@/features/player'
 import { PwaStatus, usePwaInstall } from '@/features/pwa'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utils/cn'
+
+const MobileTabsPager = lazy(() =>
+  import('@/features/shell/mobile-tabs-pager').then((module) => ({ default: module.MobileTabsPager })),
+)
 
 const navItems = [
   { to: '/', label: 'الرئيسية', icon: Home },
@@ -210,7 +214,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 : 'max-[760px]:min-h-0 max-[760px]:overflow-y-auto max-[760px]:overflow-x-hidden max-[760px]:overscroll-y-none max-[760px]:[scrollbar-width:none] max-[760px]:[&::-webkit-scrollbar]:hidden',
           )}
         >
-          {pagerActive ? <MobileTabsPager /> : children}
+          {pagerActive ? <Suspense fallback={children}><MobileTabsPager /></Suspense> : children}
         </main>
 
         {pathname !== '/now-playing' && <MiniPlayer />}
@@ -246,7 +250,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           className="sticky top-0 hidden h-dvh overflow-y-auto border-s border-border bg-[linear-gradient(180deg,#17171c_0%,var(--bg)_100%)] p-5 min-[1181px]:block"
           aria-label="المشغل"
         >
-          <PlayerPanel />
+          <LazyPlayerPanel />
         </aside>
       )}
     </div>

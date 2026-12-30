@@ -2,9 +2,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import useEmblaCarousel from 'embla-carousel-react'
 import { useNavigate, useRouterState } from '@tanstack/react-router'
 import { LoadingState } from '@/components'
-
-export const TAB_ROUTES = ['/', '/explore', '/library', '/signin'] as const
-export type TabRoute = (typeof TAB_ROUTES)[number]
+import { TAB_ROUTES, type TabRoute } from '@/features/shell/tab-routes'
 
 const HomePage = lazy(() => import('@/features/catalog').then((module) => ({ default: module.HomePage })))
 const ExplorePage = lazy(() => import('@/features/catalog').then((module) => ({ default: module.ExplorePage })))
