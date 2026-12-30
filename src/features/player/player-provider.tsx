@@ -88,6 +88,8 @@ function clamp(value: number, min: number, max: number) {
   return Math.min(max, Math.max(min, value))
 }
 
+import { sleepFadeFactor } from '@/utils/sleep-timer'
+
 const SLEEP_KEY = 'audiobooks-sleep-timer'
 const SLEEP_LAST_KEY = 'audiobooks-sleep-last-minutes'
 const SKIP_KEY = 'audiobooks-skip'
@@ -316,8 +318,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     const tick = () => {
       const remaining = Math.max(0, (sleep.endsAt! - Date.now()) / 1000)
       setSleepRemaining(remaining)
-      if (audio && !audio.paused && remaining > 0 && remaining <= 30) {
-        audio.volume = volumeRef.current * (remaining / 30)
+      if (audio && !audio.paused && remaining > 0) {
+        audio.volume = volumeRef.current * sleepFadeFactor(remaining)
       }
       if (remaining <= 0) {
         audio?.pause()
