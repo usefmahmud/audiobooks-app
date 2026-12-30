@@ -140,7 +140,7 @@ export function AdminLayout() {
   }
 
   return (
-    <section className="flex min-w-0 flex-col gap-3.5 text-[13px]">
+    <section className="analytics-block flex min-w-0 flex-col gap-3.5 text-[13px]">
       <header className="flex flex-wrap items-end justify-between gap-3 max-[760px]:flex-col max-[760px]:items-start max-[760px]:gap-1.5">
         <div>
           <p className="m-0 mb-1 text-xs font-semibold text-accent-text">

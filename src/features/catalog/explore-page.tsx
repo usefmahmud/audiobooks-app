@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
 import { useRouterState } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -9,6 +9,7 @@ import { usePlayActions } from '@/features/player'
 import { BookGrid, EmptyState, ErrorState, LoadingState } from '@/components'
 import { Input } from '@/components/ui/input'
 import { FormError, GenreChips, SectionHead } from '@/features/catalog/catalog-ui'
+import { track } from '@/features/analytics'
 
 export function ExplorePage() {
   const { playBook } = usePlayActions()
@@ -19,6 +20,7 @@ export function ExplorePage() {
   const [narratorFilter, setNarratorFilter] = useState('الكل')
   const [sort, setSort] = useState<'newest' | 'oldest' | 'title'>('newest')
   const [playError, setPlayError] = useState('')
+  const lastSearchRef = useRef('')
   const booksQuery = useQuery({ queryKey: ['books'], queryFn: fetchBooks })
 
   useEffect(() => {
@@ -58,6 +60,23 @@ export function ExplorePage() {
     return [...result].sort((a, b) => (b.published_at ?? '').localeCompare(a.published_at ?? ''))
   }, [books, query, genre, authorFilter, narratorFilter, sort])
 
+  useEffect(() => {
+    const term = query.trim()
+    if (term.length < 2 || term === lastSearchRef.current) return
+    const timer = window.setTimeout(() => {
+      lastSearchRef.current = term
+      track('search_performed', {
+        query: term.slice(0, 80),
+        results: filtered.length,
+        genre: genre === 'الكل' ? '' : genre,
+        author: authorFilter === 'الكل' ? '' : authorFilter,
+        narrator: narratorFilter === 'الكل' ? '' : narratorFilter,
+        sort,
+      })
+    }, 700)
+    return () => window.clearTimeout(timer)
+  }, [query, filtered.length, genre, authorFilter, narratorFilter, sort])
+
   async function startBook(book: NonNullable<typeof books>[number]) {
     setPlayError('')
     try {
@@ -94,13 +113,25 @@ export function ExplorePage() {
         />
       </div>
 
-      {genres.length > 1 && <GenreChips items={genres} value={genre} onChange={setGenre} />}
+      {genres.length > 1 && (
+        <GenreChips
+          items={genres}
+          value={genre}
+          onChange={(value) => {
+            setGenre(value)
+            track('filter_changed', { filter: 'genre', value })
+          }}
+        />
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         {authors.length > 1 && (
           <select
             value={authorFilter}
-            onChange={(event) => setAuthorFilter(event.target.value)}
+            onChange={(event) => {
+              setAuthorFilter(event.target.value)
+              track('filter_changed', { filter: 'author', value: event.target.value })
+            }}
             aria-label="فلترة بالمؤلف"
             className="h-11 rounded-full border border-border bg-card px-3 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
@@ -112,7 +143,10 @@ export function ExplorePage() {
         {narrators.length > 1 && (
           <select
             value={narratorFilter}
-            onChange={(event) => setNarratorFilter(event.target.value)}
+            onChange={(event) => {
+              setNarratorFilter(event.target.value)
+              track('filter_changed', { filter: 'narrator', value: event.target.value })
+            }}
             aria-label="فلترة بالراوي"
             className="h-11 rounded-full border border-border bg-card px-3 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
@@ -123,7 +157,10 @@ export function ExplorePage() {
         )}
         <select
           value={sort}
-          onChange={(event) => setSort(event.target.value as 'newest' | 'oldest' | 'title')}
+          onChange={(event) => {
+            setSort(event.target.value as 'newest' | 'oldest' | 'title')
+            track('filter_changed', { filter: 'sort', value: event.target.value })
+          }}
           aria-label="ترتيب النتائج"
           className="h-11 rounded-full border border-border bg-card px-3 text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >

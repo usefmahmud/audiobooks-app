@@ -50,7 +50,7 @@ export function SignInPage() {
 
   if (user) {
     return (
-      <section className="mx-auto mt-6 max-w-[460px] px-1">
+      <section className="analytics-block mx-auto mt-6 max-w-[460px] px-1">
         <Card className="p-7 shadow-[var(--shadow-soft)]">
           <p className="mb-2.5 text-xs font-semibold text-accent-text">حسابك</p>
           <h1 className="mb-2 line-clamp-2 max-md:min-h-[63px] font-display text-[clamp(25px,5vw,34px)] leading-[1.25]">
@@ -79,7 +79,7 @@ export function SignInPage() {
   }
 
   return (
-    <section className="mx-auto mt-6 max-w-[460px] px-1">
+    <section className="analytics-block mx-auto mt-6 max-w-[460px] px-1">
       <Link to="/" className="mb-2.5 inline-flex min-h-11 items-center gap-1.5 text-[13px] text-muted-foreground transition-colors hover:text-foreground">
         <ArrowRight size={17} aria-hidden="true" />
         الرئيسية

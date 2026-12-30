@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, Bookmark, Download, Heart, Play, Trash2 } from 'lucide-react'
@@ -22,6 +22,7 @@ import { Input } from '@/components/ui/input'
 import { SectionHead } from '@/features/catalog/catalog-ui'
 import { cn } from '@/utils/cn'
 import { downloadBookAudio, isBookDownloaded, removeDownloadedBook } from '@/features/downloads'
+import { track } from '@/features/analytics'
 
 export function BookPage() {
   const { slug } = useParams({ strict: false }) as { slug: string }
@@ -37,6 +38,7 @@ export function BookPage() {
   const [downloaded, setDownloaded] = useState(() => isBookDownloaded(slug))
   const [downloadProgress, setDownloadProgress] = useState<{ done: number; total: number } | null>(null)
   const [downloadError, setDownloadError] = useState('')
+  const trackedBookId = useRef<string | null>(null)
 
   useEffect(() => {
     setDownloaded(isBookDownloaded(slug))
@@ -46,6 +48,18 @@ export function BookPage() {
 
   const bookQuery = useQuery({ queryKey: ['book', slug], queryFn: () => fetchBook(slug) })
   const book = bookQuery.data
+  useEffect(() => {
+    if (!book || trackedBookId.current === book.id) return
+    trackedBookId.current = book.id
+    track('book_opened', {
+      book_id: book.id,
+      slug: book.slug,
+      title: book.title,
+      author: book.authors?.name ?? '',
+      narrator: book.narrators?.name ?? '',
+      genres: bookGenres(book).join(','),
+    })
+  }, [book])
   const chaptersQuery = useQuery({
     queryKey: ['chapters', book?.id],
     queryFn: () => fetchChapters(book!.id),
@@ -103,10 +117,13 @@ export function BookPage() {
     }
     setDownloadError('')
     setDownloadProgress({ done: 0, total: chapters.length })
+    track('download_started', { book_id: book.id, slug: book.slug, chapters: chapters.length })
     try {
       await downloadBookAudio(book, chapters, (done, total) => setDownloadProgress({ done, total }))
       setDownloaded(true)
+      track('download_completed', { book_id: book.id, slug: book.slug, chapters: chapters.length })
     } catch (err) {
+      track('download_failed', { book_id: book.id, slug: book.slug })
       setDownloadError(err instanceof Error ? err.message : 'تعذر تنزيل الكتاب')
     } finally {
       setDownloadProgress(null)
@@ -118,6 +135,7 @@ export function BookPage() {
     try {
       await removeDownloadedBook(book?.slug ?? slug)
       setDownloaded(false)
+      track('download_removed', { slug: book?.slug ?? slug })
     } catch (err) {
       setDownloadError(err instanceof Error ? err.message : 'تعذر حذف التنزيل')
     }
@@ -133,6 +151,7 @@ export function BookPage() {
     try {
       await toggleFavorite(user.id, book.id, isFavorite)
       await queryClient.invalidateQueries({ queryKey: ['favorites', user.id] })
+      track('favorite_toggled', { book_id: book.id, slug: book.slug, favorited: !isFavorite })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'تعذر تحديث المفضلة')
     } finally {
@@ -148,6 +167,7 @@ export function BookPage() {
     if (!bookmarkChapterId) return
     try {
       await addBookmark({ userId: user.id, chapterId: bookmarkChapterId, positionSec: bookmarkPosition, note: bookmarkNote.trim() })
+      track('bookmark_created', { book_id: book.id, chapter_id: bookmarkChapterId, has_note: Boolean(bookmarkNote.trim()) })
       setBookmarkState('اتحفظت العلامة.')
       setBookmarkNote('')
       await queryClient.invalidateQueries({ queryKey: ['bookmarks', user.id] })
@@ -162,6 +182,7 @@ export function BookPage() {
     try {
       await deleteBookmark(user.id, bookmarkId)
       await queryClient.invalidateQueries({ queryKey: ['bookmarks', user.id] })
+      track('bookmark_deleted', { book_id: book?.id ?? '', bookmark_id: bookmarkId })
     } catch (err) {
       setBookmarkState(err instanceof Error ? err.message : 'تعذر حذف العلامة')
     } finally {
