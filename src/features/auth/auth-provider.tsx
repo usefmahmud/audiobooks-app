@@ -1,7 +1,8 @@
-import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Session, User } from '@supabase/supabase-js'
 import { fetchProfile } from '@/services/api'
 import { supabase } from '@/services/api/client'
+import { track } from '@/features/analytics'
 import type { Profile } from '@/types'
 
 type AuthContextValue = {
@@ -25,6 +26,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null)
   const [profile, setProfile] = useState<Profile | null>(null)
   const [loading, setLoading] = useState(true)
+  const signedInTracked = useRef<string | null>(null)
 
   async function loadProfile(userId: string) {
     try {
@@ -44,11 +46,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (active) setLoading(false)
     })
 
-    const { data } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    const { data } = supabase.auth.onAuthStateChange((event, nextSession) => {
       setSession(nextSession)
       if (nextSession?.user) {
+        if (event === 'SIGNED_IN' && signedInTracked.current !== nextSession.user.id) {
+          signedInTracked.current = nextSession.user.id
+          const provider = nextSession.user.app_metadata?.provider as string | undefined
+          track('sign_in_completed', { method: provider === 'google' ? 'google' : 'email' })
+        }
         void loadProfile(nextSession.user.id)
       } else {
+        signedInTracked.current = null
         setProfile(null)
       }
     })
@@ -66,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       profile,
       loading,
       signInWithGoogle: async (next = '/') => {
+        track('sign_in_started', { method: 'google' })
         const { error } = await supabase.auth.signInWithOAuth({
           provider: 'google',
           options: { redirectTo: redirectUrl(next) },
@@ -73,6 +82,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error) throw error
       },
       sendMagicLink: async (email, next = '/') => {
+        track('sign_in_started', { method: 'magic_link' })
         const { error } = await supabase.auth.signInWithOtp({
           email,
           options: { emailRedirectTo: redirectUrl(next) },
@@ -80,6 +90,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (error) throw error
       },
       signOut: async () => {
+        track('signed_out')
         const { error } = await supabase.auth.signOut()
         if (error) throw error
       },
