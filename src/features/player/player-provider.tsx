@@ -220,6 +220,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const playingRef = useRef(false)
   const retryCountRef = useRef(0)
   const loadedChapterRef = useRef<string | null>(null)
+  const urlCacheRef = useRef<Map<string, { url: string; expiresAt: number; objectUrl?: boolean }>>(new Map())
+  const preloaderRef = useRef<HTMLAudioElement | null>(null)
 
   const current = queue[currentIndex] ?? null
   currentRef.current = current
@@ -330,6 +332,38 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     }
   }, [sleep.mode, sleep.endsAt, persistProgress, clearSleep])
 
+  const resolveAudioUrl = useCallback(async (item: QueueItem) => {
+    const cached = urlCacheRef.current.get(item.chapterId)
+    if (cached && cached.expiresAt > Date.now()) return cached.url
+    const downloadedUrl = await getDownloadedAudioUrl(item.chapterId)
+    if (downloadedUrl) {
+      urlCacheRef.current.set(item.chapterId, {
+        url: downloadedUrl,
+        expiresAt: Date.now() + 60 * 60_000,
+        objectUrl: true,
+      })
+      return downloadedUrl
+    }
+    const signedUrl = await createSignedAudioUrl(item.audioPath)
+    urlCacheRef.current.set(item.chapterId, { url: signedUrl, expiresAt: Date.now() + 50 * 60_000 })
+    return signedUrl
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      const preloader = preloaderRef.current
+      if (preloader) {
+        preloader.pause()
+        preloader.removeAttribute('src')
+        preloaderRef.current = null
+      }
+      for (const entry of urlCacheRef.current.values()) {
+        if (entry.objectUrl) URL.revokeObjectURL(entry.url)
+      }
+      urlCacheRef.current.clear()
+    }
+  }, [])
+
   useEffect(() => {
     const audio = audioRef.current
     const item = queue[currentIndex]
@@ -343,8 +377,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     setBuffering(false)
     setError('')
 
-    getDownloadedAudioUrl(item.chapterId)
-      .then((downloadedUrl) => downloadedUrl ?? createSignedAudioUrl(item.audioPath))
+    resolveAudioUrl(item)
       .then((url) => {
         if (cancelled) return
         const startAt = pendingStart.current
@@ -377,6 +410,7 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
         console.error('signed url failed', err)
         if (retryCountRef.current < 1) {
           retryCountRef.current += 1
+          urlCacheRef.current.delete(item.chapterId)
           pendingPlay.current = true
           pendingStart.current = pendingStart.current || timeRef.current
           setLoadNonce((n) => n + 1)
@@ -389,7 +423,55 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     return () => {
       cancelled = true
     }
-  }, [current?.chapterId, loadNonce])
+  }, [current?.chapterId, loadNonce, resolveAudioUrl])
+
+  // Warm the next chapter's metadata while the current one is playing. The
+  // signed URL goes into the same cache used by the active loader so advancing
+  // does not wait for another token round-trip.
+  useEffect(() => {
+    if (!isPlaying || loading || buffering) return
+    let nextIndex = currentIndex + 1
+    if (nextIndex >= queue.length) {
+      if (repeat === 'queue' && queue.length > 1) nextIndex = 0
+      else return
+    }
+    const nextItem = queue[nextIndex]
+    if (!nextItem || nextItem.chapterId === current?.chapterId) return
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      if (cancelled) return
+      void resolveAudioUrl(nextItem)
+        .then((url) => {
+          if (cancelled) return
+          try {
+            const preloader = new Audio()
+            preloader.preload = 'metadata'
+            preloader.src = url
+            preloader.load()
+            preloaderRef.current = preloader
+            track('next_chapter_preloaded', {
+              book_id: nextItem.bookId,
+              chapter_id: nextItem.chapterId,
+            })
+          } catch {
+            // Preloading is an optimisation; normal playback still works.
+          }
+        })
+        .catch(() => {
+          track('preload_failed', { book_id: nextItem.bookId, chapter_id: nextItem.chapterId })
+        })
+    }, 1800)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+      const preloader = preloaderRef.current
+      if (preloader) {
+        preloader.pause()
+        preloader.removeAttribute('src')
+        preloaderRef.current = null
+      }
+    }
+  }, [isPlaying, loading, buffering, currentIndex, queue, repeat, current?.chapterId, resolveAudioUrl])
 
   useEffect(() => {
     if (!loading) return
