@@ -175,7 +175,9 @@ export function MiniPlayer() {
       if (passed) {
         haptic(8)
         dismissHint()
-        if (dx < 0) {
+        // RTL: the next chapter sits on the left, so dragging right brings it in;
+        // dragging left goes back to the previous chapter.
+        if (dx > 0) {
           if (canGoNext) next()
         } else {
           previous()
@@ -212,7 +214,7 @@ export function MiniPlayer() {
       {showHint && (
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(164px+env(safe-area-inset-bottom))] z-[calc(var(--z-mini)+1)] flex justify-center px-4 md:hidden">
           <span className="rounded-full border border-border bg-popover/95 px-3 py-1.5 text-[10px] font-medium text-foreground shadow-xl backdrop-blur-xl">
-            اسحب يمين أو شمال بين الفصول
+            اسحب يمينًا للتالي ويسارًا للسابق
           </span>
         </div>
       )}
@@ -273,7 +275,7 @@ export function MiniPlayer() {
               aria-label="التالي"
               className="grid size-11 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-raised hover:text-foreground"
             >
-              <SkipForward size={18} />
+              <SkipForward size={18} aria-hidden="true" className="icon-directional" />
             </button>
           </div>
         </div>
