@@ -76,6 +76,7 @@ export async function downloadBookAudio(
   book: Book,
   chapters: Chapter[],
   onProgress?: (done: number, total: number, bytes: number) => void,
+  options?: { signal?: AbortSignal },
 ): Promise<DownloadedBook> {
   if (!('caches' in window)) throw new Error('التنزيل غير مدعوم في المتصفح ده.')
   if (!chapters.length) throw new Error('مفيش فصول لتنزيلها.')
@@ -86,8 +87,17 @@ export async function downloadBookAudio(
 
   for (let index = 0; index < chapters.length; index += 1) {
     const chapter = chapters[index]
+    if (options?.signal?.aborted) throw new DOMException('Aborted', 'AbortError')
+    const cached = await cache.match(audioKey(chapter.id))
+    if (cached) {
+      const cachedBlob = await cached.blob()
+      totalBytes += cachedBlob.size
+      downloaded.push({ chapterId: chapter.id, title: chapter.title, durationSec: chapter.duration_sec, bytes: cachedBlob.size })
+      onProgress?.(index + 1, chapters.length, totalBytes)
+      continue
+    }
     const signedUrl = await createSignedAudioUrl(chapter.audio_path)
-    const response = await fetch(signedUrl)
+    const response = await fetch(signedUrl, { signal: options?.signal })
     if (!response.ok) throw new Error(`تعذر تنزيل الفصل «${chapter.title}».`)
     const blob = await response.blob()
     await cache.put(
