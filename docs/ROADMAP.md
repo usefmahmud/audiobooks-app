@@ -12,6 +12,7 @@
 
 ## Next (priority order)
 - **Mobile native-feel refactor** — see [MOBILE-APP.md](MOBILE-APP.md) for the full phased plan (shell, tab pager, drawers, back stack, PWA).
+- **Capacitor 9 native app** — see [CAPACITOR-PLAN.md](CAPACITOR-PLAN.md) for the feasibility study and phased native roadmap (background audio, offline downloads, auth deep links, store release).
 1. **Playback verification on physical iOS Safari and Android Chrome** — confirm autoplay, background/lock-screen controls and signed-URL expiry on real devices.
 2. **Player polish** — next-chapter preload, sleep-timer fade UX and skip preference UI.
 3. **Offline audio** — optional downloads with storage quota and explicit remove controls; keep shell offline fallback.
