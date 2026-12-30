@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { track } from '@/features/analytics'
 
 type InstallPromptEvent = Event & {
   prompt: () => Promise<void>
@@ -22,10 +23,12 @@ export function usePwaInstall() {
     const onPrompt = (event: Event) => {
       event.preventDefault()
       setPromptEvent(event as InstallPromptEvent)
+      track('pwa_install_available')
     }
     const onInstalled = () => {
       setPromptEvent(null)
       setInstalled(true)
+      track('pwa_installed')
     }
 
     window.addEventListener('beforeinstallprompt', onPrompt)
@@ -38,9 +41,11 @@ export function usePwaInstall() {
 
   const promptInstall = useCallback(async () => {
     if (!promptEvent) return
+    track('pwa_install_clicked')
     await promptEvent.prompt()
     try {
-      await promptEvent.userChoice
+      const choice = await promptEvent.userChoice
+      track('pwa_install_choice', { outcome: choice.outcome })
     } catch {
       // The prompt can be dismissed or invalidated; either way it is consumed.
     }

@@ -13,6 +13,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/components'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/utils/cn'
 import { formatBytes, getDownloadedBooks, removeDownloadedBook, type DownloadedBook } from '@/features/downloads'
+import { track } from '@/features/analytics'
 
 type Tab = 'continue' | 'favorites' | 'bookmarks' | 'downloads'
 
@@ -93,6 +94,7 @@ export function LibraryPage() {
     try {
       await deleteBookmark(user.id, bookmarkId)
       await queryClient.invalidateQueries({ queryKey: ['bookmarks', user.id] })
+      track('bookmark_deleted', { bookmark_id: bookmarkId, source: 'library' })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'تعذر حذف العلامة')
     } finally {
@@ -128,7 +130,10 @@ export function LibraryPage() {
               'inline-flex min-h-11 shrink-0 snap-start items-center gap-[7px] whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition-colors',
               tab === id ? 'bg-primary text-primary-foreground' : 'bg-card text-foreground/70 hover:text-foreground',
             )}
-            onClick={() => setTab(id)}
+            onClick={() => {
+              setTab(id)
+              track('library_tab_changed', { tab: id })
+            }}
           >
             <Icon size={16} className="shrink-0" />
             {label}
@@ -213,6 +218,7 @@ export function LibraryPage() {
                   onClick={async () => {
                     await removeDownloadedBook(book.slug)
                     setDownloads(getDownloadedBooks())
+                    track('download_removed', { slug: book.slug, source: 'library' })
                   }}
                   aria-label={`حذف تنزيل ${book.title}`}
                 >
