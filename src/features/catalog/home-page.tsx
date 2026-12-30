@@ -55,8 +55,20 @@ export function HomePage() {
 
   const recommendations = useMemo(() => {
     if (!user || !progressQuery.data?.length) return []
-    const listened = new Set(
-      progressQuery.data.map((row) => row.chapters?.books?.slug).filter((slug): slug is string => Boolean(slug)),
+    const booksProgress = new Map<string, { total: number; completed: number }>()
+    for (const row of progressQuery.data) {
+      const slug = row.chapters?.books?.slug
+      if (!slug) continue
+      const entry = booksProgress.get(slug) ?? { total: 0, completed: 0 }
+      entry.total += 1
+      if (row.completed) entry.completed += 1
+      booksProgress.set(slug, entry)
+    }
+    const finished = new Set(
+      Array.from(booksProgress.entries()).filter(([, entry]) => entry.total > 0 && entry.completed === entry.total).map(([slug]) => slug),
+    )
+    const inProgress = new Set(
+      Array.from(booksProgress.entries()).filter(([slug, entry]) => !finished.has(slug) && entry.completed < entry.total).map(([slug]) => slug),
     )
     const recentSlugs = progressQuery.data
       .slice(0, 5)
@@ -69,10 +81,11 @@ export function HomePage() {
     const authors = new Set(seedBooks.map((book) => book.authors?.name).filter((name): name is string => Boolean(name)))
     const narrators = new Set(seedBooks.map((book) => book.narrators?.name).filter((name): name is string => Boolean(name)))
     const genres = new Set(seedBooks.flatMap((book) => bookGenres(book)))
-    const candidates = books.filter((book) => !listened.has(book.slug) && book.id !== featured?.id)
+    const candidates = books.filter((book) => !finished.has(book.slug) && book.id !== featured?.id)
     const scored = candidates
       .map((book) => {
         let score = 0
+        if (inProgress.has(book.slug)) score -= 1
         if (book.authors?.name && authors.has(book.authors.name)) score += 2
         if (book.narrators?.name && narrators.has(book.narrators.name)) score += 2
         score += bookGenres(book).filter((genre) => genres.has(genre)).length

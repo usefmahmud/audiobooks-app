@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Search } from 'lucide-react'
+import { Search, X } from 'lucide-react'
 import { Link, useRouterState } from '@tanstack/react-router'
 import { useQuery } from '@tanstack/react-query'
 import { fetchBooks } from '@/services/api'
@@ -15,6 +15,14 @@ export function ExplorePage() {
   const { playBook } = usePlayActions()
   const q = useRouterState({ select: (state) => (state.location.search as { q?: string }).q ?? '' })
   const [query, setQuery] = useState(q)
+  const [recentSearches, setRecentSearches] = useState<string[]>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('asdaa-recent-searches') || '[]') as unknown
+      return Array.isArray(saved) ? saved.filter((item): item is string => typeof item === 'string').slice(0, 5) : []
+    } catch {
+      return []
+    }
+  })
   const [genre, setGenre] = useState('الكل')
   const [authorFilter, setAuthorFilter] = useState('الكل')
   const [narratorFilter, setNarratorFilter] = useState('الكل')
@@ -65,6 +73,11 @@ export function ExplorePage() {
     if (term.length < 2 || term === lastSearchRef.current) return
     const timer = window.setTimeout(() => {
       lastSearchRef.current = term
+      setRecentSearches((previous) => {
+        const next = [term, ...previous.filter((item) => item !== term)].slice(0, 5)
+        try { localStorage.setItem('asdaa-recent-searches', JSON.stringify(next)) } catch { /* storage unavailable */ }
+        return next
+      })
       track('search_performed', {
         query: term.slice(0, 80),
         results: filtered.length,
@@ -115,7 +128,23 @@ export function ExplorePage() {
           spellCheck={false}
           className="h-11 min-w-0 rounded-full border-0 bg-transparent px-0 py-0 focus-visible:ring-0"
         />
+        {query && (
+          <button type="button" onClick={() => setQuery('')} aria-label="مسح البحث" className="grid size-10 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-foreground">
+            <X size={16} />
+          </button>
+        )}
       </div>
+
+      {!query.trim() && recentSearches.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] text-muted-foreground">آخر بحث:</span>
+          {recentSearches.map((term) => (
+            <button key={term} type="button" onClick={() => setQuery(term)} className="inline-flex min-h-9 items-center rounded-full border border-border bg-card px-3 text-[11px] text-foreground hover:border-accent/40">
+              {term}
+            </button>
+          ))}
+        </div>
+      )}
 
       {genres.length > 1 && (
         <GenreChips
