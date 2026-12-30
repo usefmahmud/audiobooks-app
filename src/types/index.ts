@@ -39,6 +39,18 @@ export type Chapter = {
   peaks: number[] | null
 }
 
+export type Series = {
+  id: string
+  title: string
+  slug: string
+  description: string
+  cover_path: string | null
+  status: 'draft' | 'published'
+  published_at: string | null
+  created_at: string
+  book_series?: { position: number; books: Book | null }[]
+}
+
 export type Album = {
   id: string
   title: string
