@@ -40,6 +40,7 @@ export function CoverArt({ title, coverPath, className, style, showTitle = true 
         src={src}
         alt={`غلاف ${title}`}
         loading="lazy"
+        decoding="async"
         style={style}
       />
     )
