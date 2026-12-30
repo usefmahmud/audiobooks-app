@@ -4,7 +4,9 @@
 
 - `npm run e2e` runs Playwright + axe on home, book, album, library, now-playing and desktop/mobile; current run: **15/15**, zero axe violations on checked pages.
 - `npm run verify` now includes `npm run perf:bundle`.
-- Initial JS budget: **196.5 kB gzip** (budget 200 kB), measured from `dist/index.html` module preloads.
+- Initial JS budget: **197.0 kB gzip** (budget 200 kB), measured from `dist/index.html` module preloads.
+- New routes checked with axe on mobile (2026-12-30): author page, narrator page — **0 violations** each.
+- CI workflow `.github/workflows/ci.yml` runs `npm run verify` (architecture, typecheck, unit tests, build, bundle budget) on every PR/push.
 
 ## What changed
 
