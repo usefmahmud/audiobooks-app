@@ -12,7 +12,7 @@ import {
   Search,
   Trash2,
 } from 'lucide-react'
-import { deleteBook, fetchAdminBooks, setBookStatus, type AdminBook } from '@/features/admin/admin-api'
+import { deleteBook, fetchAdminBooks, queueReleaseNotification, setBookStatus, type AdminBook } from '@/features/admin/admin-api'
 import { errorMessage, filterAdminBooks, type StatusFilter } from '@/features/admin/admin-utils'
 import { CoverArt } from '@/components'
 import { Badge } from '@/components/ui/badge'
@@ -51,6 +51,7 @@ export function AdminBooksPage() {
       setBookStatus(book.id, book.status === 'published' ? 'draft' : 'published', book.published_at),
     onSuccess: (_data, book) => {
       setActionError('')
+      if (book.status !== 'published') void queueReleaseNotification(book.id).catch(() => undefined)
       invalidateLists()
       void queryClient.invalidateQueries({ queryKey: ['admin', 'book', book.id] })
     },
