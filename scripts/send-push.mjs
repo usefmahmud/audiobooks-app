@@ -2,7 +2,13 @@
 // Send a Web Push notification to every stored subscription.
 // Usage: node scripts/send-push.mjs --title "عنوان" --body "نص" [--url /books/slug]
 // Env: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY, VAPID_SUBJECT
+<<<<<<< HEAD
 import webpush from 'web-push'
+=======
+import { createRequire } from 'node:module'
+const require = createRequire(import.meta.url)
+const webpush = require('web-push')
+>>>>>>> origin/dev
 
 const args = Object.fromEntries(process.argv.slice(2).reduce((pairs, arg, index, all) => {
   if (arg.startsWith('--')) pairs.push([arg.slice(2), all[index + 1] ?? ''])
