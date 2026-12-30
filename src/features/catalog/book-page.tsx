@@ -413,7 +413,10 @@ export function BookPage() {
                     <>
                       <button
                         type="button"
-                        onClick={() => void startFrom(bookmark.chapter_id, bookmark.position_sec)}
+                        onClick={() => {
+                          track('bookmark_jumped', { bookmark_id: bookmark.id, source: 'book' })
+                          void startFrom(bookmark.chapter_id, bookmark.position_sec)
+                        }}
                         className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[14px] border border-border bg-card px-3 py-2.5 text-start text-xs text-foreground transition-colors hover:border-accent/40"
                       >
                         <span className="flex-none text-xs font-semibold text-accent-text">{formatDuration(bookmark.position_sec)}</span>

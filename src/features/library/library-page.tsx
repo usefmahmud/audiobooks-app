@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Bookmark, Check, Download, Heart, Headphones, Pencil, Play, Trash2, X } from 'lucide-react'
+import { Bookmark, Check, Download, Heart, Headphones, Pencil, Play, Search, Trash2, X } from 'lucide-react'
 import { addBookmark, deleteBookmark, fetchBookmarks, fetchFavorites, fetchProgress, updateBookmarkNote } from '@/services/api'
 import { useAuth } from '@/features/auth'
 import { usePlayActions } from '@/features/player'
 import { countLabel, formatDuration } from '@/utils/format'
+import { arabicIncludes } from '@/utils/normalize-arabic'
 import type { Book, Bookmark as BookmarkRecord } from '@/types'
 import { BookGrid } from '@/components'
 import { CoverArt } from '@/components'
@@ -31,6 +32,7 @@ export function LibraryPage() {
   const [editingBookmarkId, setEditingBookmarkId] = useState<string | null>(null)
   const [editingBookmarkNote, setEditingBookmarkNote] = useState('')
   const [savingBookmarkId, setSavingBookmarkId] = useState<string | null>(null)
+  const [bookmarkQuery, setBookmarkQuery] = useState('')
   const [downloads, setDownloads] = useState<DownloadedBook[]>(() => getDownloadedBooks())
   const { showToast } = useToast()
 
@@ -66,6 +68,42 @@ export function LibraryPage() {
   const favorites = favoritesQuery.data ?? []
   const favoriteBooks = favorites.map((row) => row.books).filter((book): book is Book => Boolean(book))
   const bookmarks = bookmarksQuery.data ?? []
+  const groupedBookmarks = useMemo(() => {
+    const term = bookmarkQuery.trim()
+    const visible = term
+      ? bookmarks.filter((bookmark) =>
+          arabicIncludes(`${bookmark.note} ${bookmark.chapters?.title ?? ''} ${bookmark.chapters?.books?.title ?? ''}`, term),
+        )
+      : bookmarks
+    const groups = new Map<string, { slug: string; title: string; latest: number; items: BookmarkRecord[] }>()
+    for (const bookmark of visible) {
+      const book = bookmark.chapters?.books
+      if (!book) continue
+      const key = book.slug
+      const group = groups.get(key) ?? { slug: book.slug, title: book.title, latest: 0, items: [] }
+      group.items.push(bookmark)
+      group.latest = Math.max(group.latest, Date.parse(bookmark.created_at) || 0)
+      groups.set(key, group)
+    }
+    return Array.from(groups.values())
+      .map((group) => ({
+        ...group,
+        items: [...group.items].sort((a, b) => {
+          const chapterA = a.chapters?.position ?? 0
+          const chapterB = b.chapters?.position ?? 0
+          if (chapterA !== chapterB) return chapterA - chapterB
+          return a.position_sec - b.position_sec
+        }),
+      }))
+      .sort((a, b) => b.latest - a.latest)
+  }, [bookmarks, bookmarkQuery])
+  useEffect(() => {
+    if (!bookmarkQuery.trim()) return
+    const timer = window.setTimeout(() => {
+      track('bookmark_filtered', { query: bookmarkQuery.trim().slice(0, 80), results: groupedBookmarks.length })
+    }, 600)
+    return () => window.clearTimeout(timer)
+  }, [bookmarkQuery, groupedBookmarks.length])
 
   if (!user) {
     return (
@@ -284,79 +322,109 @@ export function LibraryPage() {
 
       {tab === 'bookmarks' && (
         bookmarks.length ? (
-          <ul className="m-0 flex list-none flex-col gap-2 p-0">
-            {bookmarks.map((bookmark) => {
-              const chapter = bookmark.chapters
-              const book = chapter?.books
-              if (!chapter || !book) return null
-              return (
-                <li key={bookmark.id} className="flex items-stretch gap-1.5">
-                  {editingBookmarkId === bookmark.id ? (
-                    <>
-                      <Input
-                        value={editingBookmarkNote}
-                        onChange={(event) => setEditingBookmarkNote(event.target.value)}
-                        placeholder="ملاحظة على العلامة…"
-                        aria-label="تعديل ملاحظة العلامة"
-                        className="h-11 min-w-0 flex-1 rounded-[var(--radius-md)] text-xs"
-                        autoFocus
-                      />
-                      <button
-                        type="button"
-                        className="grid min-h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] bg-primary p-0 text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
-                        onClick={() => void saveBookmarkEdit(bookmark.id)}
-                        disabled={savingBookmarkId === bookmark.id}
-                        aria-label="حفظ ملاحظة العلامة"
-                      >
-                        <Check size={15} />
-                      </button>
-                      <button
-                        type="button"
-                        className="grid min-h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] border border-border bg-card p-0 text-muted-foreground transition-colors hover:text-foreground"
-                        onClick={() => {
-                          setEditingBookmarkId(null)
-                          setEditingBookmarkNote('')
-                        }}
-                        aria-label="إلغاء تعديل الملاحظة"
-                      >
-                        <X size={15} />
-                      </button>
-                    </>
-                  ) : (
-                    <>
-                      <button
-                        type="button"
-                        className="flex min-h-11 w-full min-w-0 flex-1 items-center gap-2.5 rounded-[var(--radius-md)] border border-border bg-card px-3 py-2.5 text-start text-xs text-foreground transition-colors hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--border))]"
-                        onClick={() => void resume(bookmark.chapter_id, bookmark.position_sec, book.slug)}
-                      >
-                        <span className="shrink-0 text-xs font-semibold text-accent-text">{formatDuration(bookmark.position_sec)}</span>
-                        <strong className="min-w-0 truncate font-semibold">{chapter.title}</strong>
-                        <em className="ms-auto truncate text-[11px] not-italic text-muted-foreground">{book.title}{bookmark.note ? ` · ${bookmark.note}` : ''}</em>
-                        <Play size={14} className="shrink-0 text-muted-foreground" />
-                      </button>
-                      <button
-                        type="button"
-                        className="grid min-h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] border border-border bg-card p-0 text-muted-foreground transition-colors hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--border))] hover:text-foreground"
-                        onClick={() => startEditBookmark(bookmark)}
-                        aria-label={`تعديل ملاحظة ${chapter.title}`}
-                      >
-                        <Pencil size={15} />
-                      </button>
-                      <button
-                        type="button"
-                        className="grid min-h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] border border-border bg-card p-0 text-muted-foreground transition-colors hover:border-[color-mix(in_srgb,#ff5a5a_40%,var(--border))] hover:text-[#ffb4a8] disabled:opacity-50"
-                        onClick={() => void removeBookmark(bookmark)}
-                        disabled={deletingId === bookmark.id}
-                        aria-label={`حذف علامة ${chapter.title}`}
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
+          <div className="flex flex-col gap-3">
+            <div className="flex min-h-12 items-center gap-2.5 rounded-full border border-border bg-card px-4 text-muted-foreground">
+              <Search size={18} aria-hidden="true" />
+              <Input
+                type="search"
+                value={bookmarkQuery}
+                onChange={(event) => setBookmarkQuery(event.target.value)}
+                placeholder="ابحث في العلامات والكتب…"
+                aria-label="بحث في العلامات"
+                enterKeyHint="search"
+                autoComplete="off"
+                spellCheck={false}
+                className="h-11 min-w-0 rounded-full border-0 bg-transparent px-0 py-0 focus-visible:ring-0"
+              />
+            </div>
+            {groupedBookmarks.length ? groupedBookmarks.map((group) => (
+              <section key={group.slug} className="flex flex-col gap-2">
+                <div className="flex items-center justify-between gap-3 px-1">
+                  <Link to="/books/$slug" params={{ slug: group.slug }} className="min-w-0 truncate text-[13px] font-semibold text-foreground">
+                    {group.title}
+                  </Link>
+                  <span className="shrink-0 text-[11px] text-muted-foreground">
+                    {countLabel(group.items.length, { one: 'علامة واحدة', two: 'علامتان', few: '{n} علامات', many: '{n} علامة' })}
+                  </span>
+                </div>
+                <ul className="m-0 flex list-none flex-col gap-2 p-0">
+                  {group.items.map((bookmark) => {
+                    const chapter = bookmark.chapters
+                    if (!chapter) return null
+                    return (
+                      <li key={bookmark.id} className="flex items-stretch gap-1.5">
+                        {editingBookmarkId === bookmark.id ? (
+                          <>
+                            <Input
+                              value={editingBookmarkNote}
+                              onChange={(event) => setEditingBookmarkNote(event.target.value)}
+                              placeholder="ملاحظة على العلامة…"
+                              aria-label="تعديل ملاحظة العلامة"
+                              className="h-11 min-w-0 flex-1 rounded-[var(--radius-md)] text-xs"
+                              autoFocus
+                            />
+                            <button
+                              type="button"
+                              className="grid min-h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] bg-primary p-0 text-primary-foreground transition-colors hover:bg-primary/90 disabled:opacity-50"
+                              onClick={() => void saveBookmarkEdit(bookmark.id)}
+                              disabled={savingBookmarkId === bookmark.id}
+                              aria-label="حفظ ملاحظة العلامة"
+                            >
+                              <Check size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              className="grid min-h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] border border-border bg-card p-0 text-muted-foreground transition-colors hover:text-foreground"
+                              onClick={() => {
+                                setEditingBookmarkId(null)
+                                setEditingBookmarkNote('')
+                              }}
+                              aria-label="إلغاء تعديل الملاحظة"
+                            >
+                              <X size={15} />
+                            </button>
+                          </>
+                        ) : (
+                          <>
+                            <button
+                              type="button"
+                              className="flex min-h-11 w-full min-w-0 flex-1 items-center gap-2.5 rounded-[var(--radius-md)] border border-border bg-card px-3 py-2.5 text-start text-xs text-foreground transition-colors hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--border))]"
+                              onClick={() => {
+                                track('bookmark_jumped', { bookmark_id: bookmark.id, source: 'library' })
+                                void resume(bookmark.chapter_id, bookmark.position_sec, group.slug)
+                              }}
+                            >
+                              <span className="shrink-0 text-xs font-semibold text-accent-text">{formatDuration(bookmark.position_sec)}</span>
+                              <strong className="min-w-0 truncate font-semibold">{chapter.title}</strong>
+                              {bookmark.note && <em className="ms-auto truncate text-[11px] not-italic text-muted-foreground">{bookmark.note}</em>}
+                              <Play size={14} className="shrink-0 text-muted-foreground" />
+                            </button>
+                            <button
+                              type="button"
+                              className="grid min-h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] border border-border bg-card p-0 text-muted-foreground transition-colors hover:border-[color-mix(in_srgb,var(--accent)_40%,var(--border))] hover:text-foreground"
+                              onClick={() => startEditBookmark(bookmark)}
+                              aria-label={`تعديل ملاحظة ${chapter.title}`}
+                            >
+                              <Pencil size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              className="grid min-h-11 w-11 shrink-0 place-items-center rounded-[var(--radius-md)] border border-border bg-card p-0 text-muted-foreground transition-colors hover:border-[color-mix(in_srgb,#ff5a5a_40%,var(--border))] hover:text-[#ffb4a8] disabled:opacity-50"
+                              onClick={() => void removeBookmark(bookmark)}
+                              disabled={deletingId === bookmark.id}
+                              aria-label={`حذف علامة ${chapter.title}`}
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </>
+                        )}
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            )) : <EmptyState title="مفيش نتائج" note="جرّب كلمة تانية من عنوان الكتاب أو الملاحظة." />}
+          </div>
         ) : <EmptyState title="مفيش علامات" note="احفظ أي لحظة من المشغل وهتلاقيها هنا." />
       )}
     </div>
