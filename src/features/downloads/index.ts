@@ -5,6 +5,7 @@ export {
   getDownloadedBook,
   getDownloadedBooks,
   isBookDownloaded,
+  removeAllDownloadedBooks,
   removeDownloadedBook,
   totalDownloadedBytes,
 } from '@/features/downloads/download-store'
