@@ -130,7 +130,7 @@ export function PlayerPanel() {
         className="flex items-center gap-2.5 rounded-[14px] border border-border bg-background/40 px-3 py-2.5 text-start transition-colors hover:border-accent/35 hover:bg-surface-raised disabled:pointer-events-none disabled:opacity-70"
       >
         <span className="grid size-8 flex-none place-items-center rounded-full bg-surface-raised text-muted-foreground" aria-hidden="true">
-          <SkipForward size={14} />
+          <SkipForward size={14} aria-hidden="true" className="icon-directional" />
         </span>
         <span className="min-w-0 flex-1">
           <span className="block text-[10px] font-semibold text-muted-foreground">التالي</span>

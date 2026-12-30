@@ -195,6 +195,10 @@
   }
 }
 
+[dir='rtl'] .icon-directional {
+  transform: scaleX(-1);
+}
+
 @keyframes cover-spin {
   to {
     transform: rotate(360deg);
